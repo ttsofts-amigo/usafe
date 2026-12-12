@@ -7,5 +7,5 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "usafe"
-# Dán database_id mà lệnh `npx wrangler d1 create usafe` in ra:
-database_id = "DAN-DATABASE-ID-VAO-DAY"
+# database_id của cơ sở dữ liệu usafe đã tạo trên Cloudflare (12/2026):
+database_id = "fc211995-effe-4a4e-b2bd-ff2b965eaf45"
