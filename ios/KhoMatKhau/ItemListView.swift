@@ -1,0 +1,52 @@
+import SwiftUI
+import VaultCore
+
+struct ItemListView: View {
+    @Environment(AppModel.self) private var model
+    @State private var query = ""
+    @State private var adding = false
+    @State private var showSettings = false
+
+    private var shown: [Entry] {
+        let words = query.lowercased().split(separator: " ")
+        guard !words.isEmpty else { return model.entries }
+        return model.entries.filter { e in
+            let hay = "\(e.item.title) \(e.item.username) \(e.item.urls.joined(separator: " ")) \(e.item.notes)".lowercased()
+            return words.allSatisfy { hay.contains($0) }
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List(shown) { e in
+                NavigationLink(value: e.id) {
+                    VStack(alignment: .leading) {
+                        Text(e.item.title.isEmpty ? "(không tên)" : e.item.title)
+                        Text(e.item.username).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .overlay {
+                if model.entries.isEmpty {
+                    ContentUnavailableView("Kho đang trống", systemImage: "key", description: Text("Bấm + để thêm mục đầu tiên."))
+                } else if shown.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                }
+            }
+            .searchable(text: $query, prompt: "Tìm")
+            .navigationTitle("Kho mật khẩu")
+            .navigationDestination(for: String.self) { id in ItemDetailView(id: id) }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { model.lock() } label: { Image(systemName: "lock") }.accessibilityLabel("Khoá")
+                }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button { showSettings = true } label: { Image(systemName: "gearshape") }.accessibilityLabel("Cài đặt")
+                    Button { adding = true } label: { Image(systemName: "plus") }.accessibilityLabel("Thêm mục")
+                }
+            }
+            .sheet(isPresented: $adding) { ItemEditView(id: nil, original: VaultItem()) }
+            .sheet(isPresented: $showSettings) { SettingsView() }
+        }
+    }
+}

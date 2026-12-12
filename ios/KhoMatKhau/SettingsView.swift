@@ -1,0 +1,103 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var biometrics = false
+    @State private var exporting = false
+    @State private var importing = false
+    @State private var importData: Data?
+    @State private var confirmDelete = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Toggle("Mở khoá bằng \(BiometricKeyStore.biometryName)", isOn: $biometrics)
+                        .disabled(!BiometricKeyStore.isAvailable)
+                        .onChange(of: biometrics) { _, on in
+                            guard on != model.biometricsEnabled else { return }
+                            Task { await model.setBiometrics(on); biometrics = model.biometricsEnabled }
+                        }
+                } footer: {
+                    Text("Khoá được giữ trong Keychain của máy này, chỉ lấy ra sau khi \(BiometricKeyStore.biometryName) thành công.")
+                }
+
+                Section("Tự động điền") {
+                    Text("Để điền mật khẩu trong Safari, Chrome và các app: mở Cài đặt > Cài đặt chung > Tự động điền & mật khẩu (iOS 18 trở lên) hoặc Cài đặt > Mật khẩu > Tuỳ chọn mật khẩu (iOS 17), rồi bật Kho mật khẩu.")
+                        .font(.callout)
+                }
+
+                Section {
+                    Button("Xuất file vault") { exporting = true }
+                    Button("Nhập file vault…") { importing = true }
+                } header: {
+                    Text("Sao lưu và chuyển máy")
+                } footer: {
+                    Text("File xuất ra vẫn được mã hoá bằng master password. Nhập file sẽ thay toàn bộ kho hiện tại.")
+                }
+
+                Section { NavigationLink("Đổi master password") { ChangePasswordView() } }
+
+                Section { Button("Xoá kho trên iPhone", role: .destructive) { confirmDelete = true } }
+                ErrorText(message: model.errorMessage)
+            }
+            .navigationTitle("Cài đặt")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
+            .onAppear { biometrics = model.biometricsEnabled }
+            .fileExporter(isPresented: $exporting, document: VaultDocument(data: model.exportData() ?? Data()),
+                          contentType: .json, defaultFilename: "kho-mat-khau.pmvault.json") { _ in }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .data]) { importData = readPicked($0) }
+            .sheet(isPresented: Binding(get: { importData != nil }, set: { if !$0 { importData = nil } })) {
+                ImportPasswordSheet(data: importData ?? Data())
+            }
+            .confirmationDialog("Xoá vĩnh viễn kho trên iPhone? Không lấy lại được nếu bạn chưa xuất file.",
+                                isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Xoá kho", role: .destructive) { Task { await model.deleteVault(); dismiss() } }
+            }
+        }
+    }
+}
+
+struct ChangePasswordView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var old = ""
+    @State private var new = ""
+    @State private var confirm = ""
+    @State private var localError: String?
+
+    var body: some View {
+        Form {
+            SecureField("Mật khẩu hiện tại", text: $old).textContentType(.password)
+            SecureField("Mật khẩu mới", text: $new).textContentType(.newPassword)
+            SecureField("Nhập lại mật khẩu mới", text: $confirm).textContentType(.newPassword)
+            Text("File đã xuất trước đây vẫn mở bằng mật khẩu cũ. Nếu dùng cả extension Chrome, hãy xuất file mới và nhập lại vào Chrome.")
+                .font(.caption).foregroundStyle(.secondary)
+            ErrorText(message: localError ?? model.errorMessage)
+            Button {
+                Task {
+                    localError = nil
+                    guard new.count >= AppModel.minMasterLength else { localError = "Mật khẩu mới cần ít nhất \(AppModel.minMasterLength) ký tự."; return }
+                    guard new == confirm else { localError = "Hai lần nhập không giống nhau."; return }
+                    if await model.changePassword(old: old, new: new) { dismiss() }
+                }
+            } label: {
+                if model.busy { ProgressView() } else { Text("Đổi").bold() }
+            }
+            .disabled(model.busy)
+        }
+        .navigationTitle("Đổi master password")
+    }
+}
+
+/// Bọc dữ liệu vault để dùng với hộp thoại lưu file của iOS.
+struct VaultDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+    var data: Data
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
+}

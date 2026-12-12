@@ -1,0 +1,14 @@
+// Cấu hình dùng chung cho app và phần AutoFill.
+// TRƯỚC KHI CHẠY: sửa 2 dòng dưới đây (xem README.md, mục "Cấu hình").
+
+// Team ID trong tài khoản Apple Developer (10 ký tự, xem ở developer.apple.com > Membership).
+DEVELOPMENT_TEAM =
+
+// Tiền tố bundle ID, phải là của bạn, ví dụ com.tenban
+BUNDLE_PREFIX = com.example
+
+// Không cần sửa các dòng dưới.
+APP_BUNDLE_ID = $(BUNDLE_PREFIX).khomatkhau
+APP_GROUP = group.$(BUNDLE_PREFIX).khomatkhau
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1

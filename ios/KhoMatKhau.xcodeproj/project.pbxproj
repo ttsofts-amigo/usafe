@@ -1,0 +1,736 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0BCCBC7F1074AAF9D87975CA = {
+			isa = PBXBuildFile;
+			fileRef = C3D69C5471DBB48FE4065539;
+		};
+		29A7EFF150A593BC011EA455 = {
+			isa = PBXBuildFile;
+			fileRef = 5904A81B7E839EAB8352E2D8;
+		};
+		2D1482DB45ABD7A1BBCE5CA8 = {
+			isa = PBXBuildFile;
+			fileRef = 8B356FCF304695D878221277;
+		};
+		4007B0CA75EC1B1DD40564CC = {
+			isa = PBXBuildFile;
+			fileRef = 9D4D244FB9610C3A7861A434;
+		};
+		406A11B7F316EBB144E20588 = {
+			isa = PBXBuildFile;
+			productRef = A433BF393E7614ADC68B8473;
+		};
+		4318744E3579AC67A6C12538 = {
+			isa = PBXBuildFile;
+			fileRef = 6B382989DCA6A43C4077D1E7;
+		};
+		48332D9DDF216EB886DAAFF0 = {
+			isa = PBXBuildFile;
+			productRef = A96ECBC715202556A65FBE3A;
+		};
+		4E0236E6B8DE8EA3676EE7C3 = {
+			isa = PBXBuildFile;
+			fileRef = 2D406BFDBACE65AAE5733A4F;
+		};
+		5544E528712ADEA332FB07C3 = {
+			isa = PBXBuildFile;
+			fileRef = 43D50C5378BBF7F7583BE8F2;
+		};
+		59F3CAFE24B6EF82AADEB951 = {
+			isa = PBXBuildFile;
+			fileRef = 42272681D8FCC6B5FD94D909;
+		};
+		63D5422A5984AD90A5B874B3 = {
+			isa = PBXBuildFile;
+			fileRef = 5904A81B7E839EAB8352E2D8;
+		};
+		71E95A09E011720B319849BB = {
+			isa = PBXBuildFile;
+			fileRef = C846A9D32869F590D9009ABE;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		805D01C2477698515C00B5F0 = {
+			isa = PBXBuildFile;
+			fileRef = 2D406BFDBACE65AAE5733A4F;
+		};
+		8C2B10511ABEDDEDA97CE68E = {
+			isa = PBXBuildFile;
+			fileRef = 984028FA68A5E11569EEB537;
+		};
+		A1104096015C4F5010C6FECA = {
+			isa = PBXBuildFile;
+			fileRef = 7C15E05433591A0F876F35E6;
+		};
+		A1D230D59090764EBC0753EA = {
+			isa = PBXBuildFile;
+			fileRef = FF29DBBBAD681345C84D3E6C;
+		};
+		AAFD4AF1587AB651B7CA6E57 = {
+			isa = PBXBuildFile;
+			fileRef = 7FF3982FC29DFCBA54464337;
+		};
+		C3C87B236C3D139F38E40A84 = {
+			isa = PBXBuildFile;
+			fileRef = 2D6547284E3A4492EE9F1AE9;
+		};
+		C841317CADB1C053AE5EFBD6 = {
+			isa = PBXBuildFile;
+			fileRef = DF4F7A8A2AF251A16FF744D0;
+		};
+		D49252C9D77F2E50BE567B10 = {
+			isa = PBXBuildFile;
+			fileRef = B9A1E1FFC3C651A5A7084228;
+		};
+		DB9F428D8BCCCD845C1C49F3 = {
+			isa = PBXBuildFile;
+			fileRef = 6B382989DCA6A43C4077D1E7;
+		};
+		DC8CF5FC6B8C6E4BF1C60F80 = {
+			isa = PBXBuildFile;
+			fileRef = C3D69C5471DBB48FE4065539;
+		};
+		F467018D7BF668147998EE69 = {
+			isa = PBXBuildFile;
+			fileRef = C31E8A25609C8F838A41F657;
+		};
+		F6DDF23CA01BD7CB32495ADA = {
+			isa = PBXBuildFile;
+			fileRef = ECA0B529A29D9C9B89A41DE4;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3B5C12F91C32FE33173E7234 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595;
+			proxyType = 1;
+			remoteGlobalIDString = B81CB156D063D82EE09000FD;
+			remoteInfo = AutoFill;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		7655817DE903E04A25704E1F = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				71E95A09E011720B319849BB,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0825AB3A590E231FB3D6CADB = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		2CA832C8DD1BCFB74AADD48E = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xcconfig;
+			path = Config.xcconfig;
+			sourceTree = "<group>";
+		};
+		2D406BFDBACE65AAE5733A4F = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = BiometricKeyStore.swift;
+			sourceTree = "<group>";
+		};
+		2D6547284E3A4492EE9F1AE9 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = KhoMatKhauApp.swift;
+			sourceTree = "<group>";
+		};
+		42272681D8FCC6B5FD94D909 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ItemDetailView.swift;
+			sourceTree = "<group>";
+		};
+		43D50C5378BBF7F7583BE8F2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = UnlockView.swift;
+			sourceTree = "<group>";
+		};
+		5904A81B7E839EAB8352E2D8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = VaultStore.swift;
+			sourceTree = "<group>";
+		};
+		6B382989DCA6A43C4077D1E7 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Clipboard.swift;
+			sourceTree = "<group>";
+		};
+		7C15E05433591A0F876F35E6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RootView.swift;
+			sourceTree = "<group>";
+		};
+		7FF3982FC29DFCBA54464337 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AutoFillModel.swift;
+			sourceTree = "<group>";
+		};
+		88172620192B176BA9EB7E17 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = KhoMatKhau.entitlements;
+			sourceTree = "<group>";
+		};
+		8B356FCF304695D878221277 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SettingsView.swift;
+			sourceTree = "<group>";
+		};
+		9734BCCBD04476D83E72C6E4 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		984028FA68A5E11569EEB537 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SetupView.swift;
+			sourceTree = "<group>";
+		};
+		9D4D244FB9610C3A7861A434 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AppModel.swift;
+			sourceTree = "<group>";
+		};
+		A7CC43E62E4AF6F908A17E5D = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = AutoFill.entitlements;
+			sourceTree = "<group>";
+		};
+		B9A1E1FFC3C651A5A7084228 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ItemListView.swift;
+			sourceTree = "<group>";
+		};
+		C31E8A25609C8F838A41F657 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ItemEditView.swift;
+			sourceTree = "<group>";
+		};
+		C3D69C5471DBB48FE4065539 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AppConfig.swift;
+			sourceTree = "<group>";
+		};
+		C846A9D32869F590D9009ABE = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = AutoFill.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		DF4F7A8A2AF251A16FF744D0 = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		ECA0B529A29D9C9B89A41DE4 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AutoFillView.swift;
+			sourceTree = "<group>";
+		};
+		F91288DB192297DC903FE08C = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = KhoMatKhau.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		FF29DBBBAD681345C84D3E6C = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = CredentialProviderViewController.swift;
+			sourceTree = "<group>";
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		678F9E6E76680F6201244C17 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				48332D9DDF216EB886DAAFF0,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F4A08D0FDA09706CA1304B1A = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				406A11B7F316EBB144E20588,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2AC8BA37DAC32D5437812408 = {
+			isa = PBXGroup;
+			children = (
+				F91288DB192297DC903FE08C,
+				C846A9D32869F590D9009ABE,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4EAE695AD1F489F78EA3E1C6 = {
+			isa = PBXGroup;
+			children = (
+				2CA832C8DD1BCFB74AADD48E,
+				5D85301D69CCD283E7BE1EB6,
+				B04A1C0E7E426771D90D22C5,
+				9D10A42589C8F5479091BEBD,
+				2AC8BA37DAC32D5437812408,
+			);
+			sourceTree = "<group>";
+		};
+		5D85301D69CCD283E7BE1EB6 = {
+			isa = PBXGroup;
+			children = (
+				9D4D244FB9610C3A7861A434,
+				42272681D8FCC6B5FD94D909,
+				C31E8A25609C8F838A41F657,
+				B9A1E1FFC3C651A5A7084228,
+				2D6547284E3A4492EE9F1AE9,
+				7C15E05433591A0F876F35E6,
+				8B356FCF304695D878221277,
+				984028FA68A5E11569EEB537,
+				43D50C5378BBF7F7583BE8F2,
+				DF4F7A8A2AF251A16FF744D0,
+				0825AB3A590E231FB3D6CADB,
+				88172620192B176BA9EB7E17,
+			);
+			path = KhoMatKhau;
+			sourceTree = "<group>";
+		};
+		9D10A42589C8F5479091BEBD = {
+			isa = PBXGroup;
+			children = (
+				C3D69C5471DBB48FE4065539,
+				2D406BFDBACE65AAE5733A4F,
+				6B382989DCA6A43C4077D1E7,
+				5904A81B7E839EAB8352E2D8,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		B04A1C0E7E426771D90D22C5 = {
+			isa = PBXGroup;
+			children = (
+				7FF3982FC29DFCBA54464337,
+				ECA0B529A29D9C9B89A41DE4,
+				FF29DBBBAD681345C84D3E6C,
+				9734BCCBD04476D83E72C6E4,
+				A7CC43E62E4AF6F908A17E5D,
+			);
+			path = AutoFill;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B81CB156D063D82EE09000FD = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 234D5FD0F11CCBDFB3301DFA;
+			buildPhases = (
+				65E6EC25A2B087FA829992B4,
+				F4A08D0FDA09706CA1304B1A,
+				F25A7BA633CB53EAB9641D66,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AutoFill;
+			packageProductDependencies = (
+				A433BF393E7614ADC68B8473,
+			);
+			productName = AutoFill;
+			productReference = C846A9D32869F590D9009ABE;
+			productType = "com.apple.product-type.app-extension";
+		};
+		F0814481F6EE84BC5B03F008 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D03AF5C286D4A9595E321D95;
+			buildPhases = (
+				A87EE7B765B79B38D8DCFDDD,
+				678F9E6E76680F6201244C17,
+				5CE4DBEA6E769AF2BA51F65B,
+				7655817DE903E04A25704E1F,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A030B60065EBBDDD91622452,
+			);
+			name = KhoMatKhau;
+			packageProductDependencies = (
+				A96ECBC715202556A65FBE3A,
+			);
+			productName = KhoMatKhau;
+			productReference = F91288DB192297DC903FE08C;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					B81CB156D063D82EE09000FD = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					F0814481F6EE84BC5B03F008 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = B61A476A5531CC175278BDCF;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = vi;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				vi,
+				en,
+				Base,
+			);
+			mainGroup = 4EAE695AD1F489F78EA3E1C6;
+			packageReferences = (
+				418C11BD3419A20C1D58C396,
+			);
+			productRefGroup = 2AC8BA37DAC32D5437812408;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F0814481F6EE84BC5B03F008,
+				B81CB156D063D82EE09000FD,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5CE4DBEA6E769AF2BA51F65B = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C841317CADB1C053AE5EFBD6,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F25A7BA633CB53EAB9641D66 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		65E6EC25A2B087FA829992B4 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AAFD4AF1587AB651B7CA6E57,
+				F6DDF23CA01BD7CB32495ADA,
+				A1D230D59090764EBC0753EA,
+				0BCCBC7F1074AAF9D87975CA,
+				805D01C2477698515C00B5F0,
+				4318744E3579AC67A6C12538,
+				63D5422A5984AD90A5B874B3,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A87EE7B765B79B38D8DCFDDD = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4007B0CA75EC1B1DD40564CC,
+				59F3CAFE24B6EF82AADEB951,
+				F467018D7BF668147998EE69,
+				D49252C9D77F2E50BE567B10,
+				C3C87B236C3D139F38E40A84,
+				A1104096015C4F5010C6FECA,
+				2D1482DB45ABD7A1BBCE5CA8,
+				8C2B10511ABEDDEDA97CE68E,
+				5544E528712ADEA332FB07C3,
+				DC8CF5FC6B8C6E4BF1C60F80,
+				4E0236E6B8DE8EA3676EE7C3,
+				DB9F428D8BCCCD845C1C49F3,
+				29A7EFF150A593BC011EA455,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A030B60065EBBDDD91622452 = {
+			isa = PBXTargetDependency;
+			target = B81CB156D063D82EE09000FD;
+			targetProxy = 3B5C12F91C32FE33173E7234;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		08723DE70035A45CE7E33CC1 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2CA832C8DD1BCFB74AADD48E;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		1AE41105F7FF287F90150D16 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = KhoMatKhau/KhoMatKhau.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KhoMatKhau/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Kho mật khẩu";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Dùng Face ID để mở kho mật khẩu.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = "$(MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6F643EDE351C861D42F68CBF = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = KhoMatKhau/KhoMatKhau.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KhoMatKhau/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Kho mật khẩu";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Dùng Face ID để mở kho mật khẩu.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = "$(MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		80DB6ACE13380ADC3D86D6C5 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2CA832C8DD1BCFB74AADD48E;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		C5A3253C133B8C73C25E2D96 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = AutoFill/AutoFill.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AutoFill/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Kho mật khẩu";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Dùng Face ID để mở kho mật khẩu.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).autofill";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D0AD2BDC8BE245724BD8796F = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = AutoFill/AutoFill.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AutoFill/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Kho mật khẩu";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Dùng Face ID để mở kho mật khẩu.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).autofill";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		234D5FD0F11CCBDFB3301DFA = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C5A3253C133B8C73C25E2D96,
+				D0AD2BDC8BE245724BD8796F,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B61A476A5531CC175278BDCF = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				80DB6ACE13380ADC3D86D6C5,
+				08723DE70035A45CE7E33CC1,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D03AF5C286D4A9595E321D95 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1AE41105F7FF287F90150D16,
+				6F643EDE351C861D42F68CBF,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		418C11BD3419A20C1D58C396 = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = VaultCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A433BF393E7614ADC68B8473 = {
+			isa = XCSwiftPackageProductDependency;
+			package = 418C11BD3419A20C1D58C396;
+			productName = VaultCore;
+		};
+		A96ECBC715202556A65FBE3A = {
+			isa = XCSwiftPackageProductDependency;
+			package = 418C11BD3419A20C1D58C396;
+			productName = VaultCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595;
+}

@@ -1,0 +1,60 @@
+import SwiftUI
+import VaultCore
+
+struct ItemDetailView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let id: String
+    @State private var reveal = false
+    @State private var editing = false
+    @State private var confirmDelete = false
+    @State private var copied: String?
+
+    private var entry: Entry? { model.entries.first { $0.id == id } }
+
+    var body: some View {
+        if let e = entry {
+            List {
+                Section {
+                    row("Tên đăng nhập", e.item.username, secret: false)
+                    row("Mật khẩu", reveal ? e.item.password : String(repeating: "•", count: 10), secret: true, copyValue: e.item.password)
+                    Toggle("Hiện mật khẩu", isOn: $reveal)
+                }
+                if !e.item.urls.isEmpty {
+                    Section("Trang web") { ForEach(e.item.urls, id: \.self) { Text($0) } }
+                }
+                if !e.item.notes.isEmpty {
+                    Section("Ghi chú") { Text(e.item.notes) }
+                }
+                Section {
+                    Button("Xoá mục", role: .destructive) { confirmDelete = true }
+                }
+                if let copied { Text(copied).foregroundStyle(.secondary).font(.caption) }
+            }
+            .navigationTitle(e.item.title)
+            .toolbar { Button("Sửa") { editing = true } }
+            .sheet(isPresented: $editing) { ItemEditView(id: e.id, original: e.item) }
+            .confirmationDialog("Xoá \"\(e.item.title)\"? Không lấy lại được.", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Xoá", role: .destructive) { Task { await model.delete(id: e.id); dismiss() } }
+            }
+        } else {
+            ContentUnavailableView("Không còn mục này", systemImage: "questionmark")
+        }
+    }
+
+    private func row(_ label: String, _ value: String, secret: Bool, copyValue: String? = nil) -> some View {
+        HStack {
+            VStack(alignment: .leading) {
+                Text(label).font(.caption).foregroundStyle(.secondary)
+                Text(value).font(secret ? .body.monospaced() : .body).textSelection(.enabled)
+            }
+            Spacer()
+            Button {
+                Clipboard.copySecret(copyValue ?? value)
+                copied = "Đã chép \(label.lowercased()), tự xoá sau 60 giây."
+            } label: { Image(systemName: "doc.on.doc") }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Chép \(label.lowercased())")
+        }
+    }
+}

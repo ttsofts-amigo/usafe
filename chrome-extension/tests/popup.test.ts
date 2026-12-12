@@ -1,0 +1,128 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { makeFakeChrome } from "./fakeChrome";
+
+// Tăng tốc test: dùng tham số Argon2id nhỏ thay cho mặc định 64 MiB.
+vi.mock("../src/core/crypto", async (orig) => {
+  const m: any = await orig();
+  return { ...m, DEFAULT_KDF: { memoryKiB: 19456, iterations: 2, parallelism: 1 } };
+});
+
+const tick = () => new Promise((r) => setTimeout(r, 0));
+async function until<T>(fn: () => T | null | undefined | false, ms = 8000): Promise<T> {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = fn();
+    if (v) return v;
+    if (Date.now() > end) throw new Error("hết giờ chờ: " + document.body.textContent);
+    await new Promise((r) => setTimeout(r, 20));
+  }
+}
+const byText = (sel: string, text: string) =>
+  [...document.querySelectorAll<HTMLElement>(sel)].find((e) => e.textContent?.trim() === text);
+const inputs = () => [...document.querySelectorAll<HTMLInputElement>("input, textarea")];
+const submit = () => document.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true }));
+
+async function openPopup(fake: ReturnType<typeof makeFakeChrome>) {
+  (globalThis as any).chrome = fake.chrome;
+  document.body.innerHTML = `<main id="app"></main>`;
+  vi.resetModules();
+  await import("../src/popup");
+  await tick();
+}
+
+describe("popup", () => {
+  beforeEach(() => {
+    Object.assign(navigator, { clipboard: { writeText: vi.fn(async () => {}) } });
+    (globalThis as any).confirm = () => true;
+  });
+
+  it("tạo kho, thêm mục, điền vào đúng trang, khoá và mở lại", async () => {
+    const fake = makeFakeChrome("https://accounts.example.com/login");
+
+    // 1. Lần đầu: màn hình tạo kho
+    await openPopup(fake);
+    await until(() => byText("h1", "Tạo kho mật khẩu"));
+    const [pw, pw2, ack] = inputs();
+    pw.value = "ngắn";
+    pw2.value = "ngắn";
+    submit();
+    await until(() => document.querySelector(".error")?.textContent?.includes("ít nhất"));
+    pw.value = pw2.value = "một câu dài dễ nhớ";
+    ack.checked = true;
+    submit();
+    await until(() => document.body.textContent?.includes("Kho đang trống"));
+    const stored: any = fake.local.vault;
+    expect(stored.format).toBe("pmvault");
+    expect(fake.session.vaultKey).toBeTruthy();
+    expect(fake.alarms.autolock).toBeTruthy();
+
+    // 2. Thêm mục cho trang đang mở (địa chỉ được điền sẵn)
+    byText("button", "+")!.click();
+    await until(() => byText("h1", "Thêm mục"));
+    const [title, user, pass, urls] = inputs();
+    expect(title.value).toBe("accounts.example.com");
+    expect(urls.value).toBe("https://accounts.example.com");
+    user.value = "andy";
+    pass.value = "Mật-khẩu-bí-mật-1";
+    submit();
+    await until(() => document.body.textContent?.includes("Cho accounts.example.com"));
+    expect(JSON.stringify(fake.local.vault)).not.toContain("Mật-khẩu-bí-mật-1"); // đã mã hoá
+    expect(JSON.stringify(fake.local.vault)).not.toContain("andy");
+
+    // 3. Bấm Điền: chèn script vào đúng tab, chỉ khung chính
+    byText("button", "Điền")!.click();
+    await until(() => fake.scriptCalls.length);
+    const call = fake.scriptCalls[0];
+    expect(call.target).toEqual({ tabId: 7, frameIds: [0] });
+    expect(call.args).toEqual(["accounts.example.com", "andy", "Mật-khẩu-bí-mật-1"]);
+    expect(call.func.name).toBe("fillCredentials");
+
+    // 4. Khoá rồi mở lại popup: phải nhập master password
+    byText("button", "🔒")!.click();
+    await until(() => byText("h1", "Kho mật khẩu đang khoá"));
+    expect(fake.session.vaultKey).toBeUndefined();
+    await openPopup(fake);
+    await until(() => byText("h1", "Kho mật khẩu đang khoá"));
+    inputs()[0].value = "sai mật khẩu";
+    submit();
+    await until(() => document.querySelector(".error")?.textContent === "Sai master password.");
+    inputs()[0].value = "một câu dài dễ nhớ";
+    submit();
+    await until(() => document.body.textContent?.includes("Tất cả (1)"));
+  }, 30000);
+
+  it("mục của trang khác không có nút Điền và không điền được", async () => {
+    const fake = makeFakeChrome("https://github.com.evil.io/login");
+    await openPopup(fake);
+    await until(() => byText("h1", "Tạo kho mật khẩu"));
+    const [pw, pw2, ack] = inputs();
+    pw.value = pw2.value = "một câu dài dễ nhớ";
+    ack.checked = true;
+    submit();
+    await until(() => document.body.textContent?.includes("Kho đang trống"));
+    byText("button", "+")!.click();
+    await until(() => byText("h1", "Thêm mục"));
+    const [title, , , urls] = inputs();
+    title.value = "GitHub";
+    urls.value = "github.com";
+    submit();
+    await until(() => document.body.textContent?.includes("Chưa có mục nào cho trang này"));
+    expect(byText("button", "Điền")).toBeUndefined();
+  }, 30000);
+
+  it("tự khoá khi đã quá thời gian", async () => {
+    const fake = makeFakeChrome("https://example.com/");
+    await openPopup(fake);
+    await until(() => byText("h1", "Tạo kho mật khẩu"));
+    const [pw, pw2, ack] = inputs();
+    pw.value = pw2.value = "một câu dài dễ nhớ";
+    ack.checked = true;
+    submit();
+    await until(() => document.body.textContent?.includes("Kho đang trống"));
+    fake.session.lockAt = Date.now() - 1;
+    await openPopup(fake);
+    await until(() => byText("h1", "Kho mật khẩu đang khoá"));
+    expect(fake.session.vaultKey).toBeUndefined();
+  }, 30000);
+});
