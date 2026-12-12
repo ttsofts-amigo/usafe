@@ -5,9 +5,13 @@
   "private": true,
   "type": "module",
   "license": "UNLICENSED",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning src/node.js",
-    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "deploy:cloudflare": "node scripts/deploy-cloudflare.mjs",
+    "bundle:worker": "npx --yes esbuild@0 src/worker.js --bundle --format=esm --platform=neutral --outfile=dist/worker.js"
   }
 }

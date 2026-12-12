@@ -26,7 +26,22 @@ Trong extension: Cài đặt > Đồng bộ giữa các thiết bị > địa ch
 
 ## Cách 1: Cloudflare Workers + D1
 
-Cần tài khoản Cloudflare (gói miễn phí được) và Node.js.
+Cần tài khoản Cloudflare (gói miễn phí là đủ) và Node.js 22 trở lên.
+
+**Gói miễn phí có gì** (theo trang giá của Cloudflare, tháng 12/2026): 100.000 lượt gọi mỗi ngày, D1 cho đọc 5 triệu dòng và ghi 100.000 dòng mỗi ngày, 5 GB dữ liệu. Một người dùng vài máy chỉ dùng một phần rất nhỏ. Vượt giới hạn thì máy chủ báo lỗi đến hết ngày, không tự tính tiền; chỉ gói Workers Paid (từ 5 USD/tháng) mới tính phí, và lệnh dưới đây không bật gói đó.
+
+### Cách nhanh: một lệnh
+
+```
+cd server
+npm run deploy:cloudflare
+```
+
+Lệnh này mở trình duyệt để bạn đăng nhập Cloudflare (nếu chưa), tạo cơ sở dữ liệu D1 tên `usafe`, ghi `database_id` vào `wrangler.toml`, đưa Worker `usafe-sync` lên và in ra địa chỉ máy chủ.
+
+**Tạo tài khoản đồng bộ ngay sau khi đưa lên.** Khi chưa đặt mã đăng ký, máy chủ chỉ nhận tài khoản đầu tiên. Nếu lỡ có người khác tạo trước (rất khó xảy ra), xoá dữ liệu bằng `npx wrangler d1 execute usafe --remote --command "DELETE FROM sessions; DELETE FROM items; DELETE FROM accounts"` rồi tạo lại.
+
+### Từng bước (nếu lệnh trên báo lỗi)
 
 ```
 cd server
@@ -42,6 +57,12 @@ npx wrangler d1 create usafe       # tạo cơ sở dữ liệu, in ra database_
 Bảng dữ liệu được tạo tự động ở lần gọi đầu. Muốn dùng tên miền riêng (vd `sync.amigostudio.app`), thêm Custom Domain cho Worker trong trang quản lý Cloudflare.
 
 Chạy thử bản Workers trên máy: `npx wrangler dev` (dùng D1 giả lập trên máy).
+
+### Không dùng dòng lệnh: dán mã trong trang quản lý Cloudflare
+1. Chạy `npm run bundle:worker` để gộp mã thành một file `dist/worker.js`.
+2. Trong trang quản lý Cloudflare: **Storage & Databases > D1** > tạo cơ sở dữ liệu `usafe`.
+3. **Workers & Pages** > tạo Worker tên `usafe-sync` > **Edit code**, dán toàn bộ `dist/worker.js`, bấm **Deploy**.
+4. Trong Worker: **Settings > Bindings** > thêm D1, tên biến `DB`, chọn `usafe`.
 
 ## Cách 2: Node.js hoặc Docker
 
