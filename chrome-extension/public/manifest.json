@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "uSafe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Trình quản lý mật khẩu cá nhân: mã hoá trên máy, điền mật khẩu khi bạn bấm.",
   "minimum_chrome_version": "116",
   "action": { "default_popup": "popup.html", "default_title": "uSafe" },

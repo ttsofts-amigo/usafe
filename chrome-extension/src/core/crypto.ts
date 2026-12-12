@@ -75,6 +75,17 @@ export async function argon2idRaw(password: Uint8Array, salt: Uint8Array, memory
   return argon2id({ password, salt, parallelism: 1, iterations, memorySize: memoryKiB, hashLength: 32, outputType: "binary" });
 }
 
+/** Khoá đăng nhập máy chủ đồng bộ = HKDF-SHA256(khoá chính, salt rỗng, info "usafe:v1:auth").
+ *  Máy chủ chỉ thấy khoá này (và lưu mã băm của nó); từ nó không tính ngược ra khoá chính,
+ *  nên máy chủ không mở được khoá kho. */
+export async function deriveAuthKey(masterKey: Uint8Array): Promise<Uint8Array> {
+  if (masterKey.length !== 32) throw new VaultError("Khoá phải dài 32 byte.");
+  const k = await crypto.subtle.importKey("raw", masterKey as Uint8Array<ArrayBuffer>, "HKDF", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(0), info: encodeUtf8("usafe:v1:auth") }, k, 256);
+  return new Uint8Array(bits);
+}
+
 // WebCrypto chỉ nhận mảng dựa trên ArrayBuffer thường; các mảng ở đây đều như vậy.
 const ab = (u: Uint8Array) => u as Uint8Array<ArrayBuffer>;
 

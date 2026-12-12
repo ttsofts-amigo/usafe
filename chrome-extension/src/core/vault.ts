@@ -73,13 +73,25 @@ export function parseVaultFile(json: unknown): VaultFile {
 export async function unlockVault(file: VaultFile, masterPassword: string): Promise<Uint8Array> {
   const masterKey = await deriveMasterKey(masterPassword, file.kdf);
   try {
-    const key = await open(masterKey, fromBase64(file.wrappedKey), WRAP_AAD);
-    if (key.length !== 32) throw new VaultError("Khoá vault không hợp lệ.");
-    return key;
+    return await unwrapVaultKey(masterKey, file.wrappedKey);
   } finally {
     masterKey.fill(0);
   }
 }
+
+/** Mở khoá kho từ khoá chính đã có (dùng khi đồng bộ). */
+export async function unwrapVaultKey(masterKey: Uint8Array, wrappedKey: string): Promise<Uint8Array> {
+  const key = await open(masterKey, fromBase64(wrappedKey), WRAP_AAD);
+  if (key.length !== 32) throw new VaultError("Khoá vault không hợp lệ.");
+  return key;
+}
+
+/** Bọc khoá kho bằng khoá chính. */
+export async function wrapVaultKey(masterKey: Uint8Array, vaultKey: Uint8Array): Promise<string> {
+  return toBase64(await seal(masterKey, vaultKey, WRAP_AAD));
+}
+
+export const isValidItemId = (id: string) => ID_RE.test(id);
 
 export async function encryptItem(vaultKey: Uint8Array, id: string, item: VaultItem): Promise<EncryptedItem> {
   if (!ID_RE.test(id)) throw new VaultError("Mã mục không hợp lệ.");

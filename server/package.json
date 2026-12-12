@@ -1,0 +1,13 @@
+{
+  "name": "usafe-sync-server",
+  "version": "0.2.0",
+  "description": "Máy chủ đồng bộ uSafe: chỉ giữ dữ liệu đã mã hoá",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/node.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  }
+}

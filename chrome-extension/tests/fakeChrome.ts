@@ -26,7 +26,7 @@ export function makeFakeChrome(tabUrl: string) {
         return [{ result: "filled" }];
       },
     },
-    runtime: { openOptionsPage() {} },
+    runtime: { id: "test", openOptionsPage() {}, async sendMessage() { return undefined; } },
   };
   return { chrome, local, session, alarms, scriptCalls };
 }

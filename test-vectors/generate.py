@@ -7,6 +7,8 @@ Chạy: python3 generate.py > vectors.json
 import base64, json, unicodedata
 import nacl.pwhash
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.hashes import SHA256
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 b64 = lambda b: base64.b64encode(b).decode()
 
@@ -18,6 +20,8 @@ WRAP_NONCE = bytes(range(200, 212))
 
 pw = unicodedata.normalize("NFC", PASSWORD).encode("utf-8")
 master = nacl.pwhash.argon2id.kdf(32, pw, SALT, opslimit=ITER, memlimit=MEM_KIB * 1024)
+# Khoá đăng nhập máy chủ đồng bộ: HKDF-SHA256(khoá chính, salt rỗng, info "usafe:v1:auth")
+auth = HKDF(algorithm=SHA256(), length=32, salt=None, info=b"usafe:v1:auth").derive(master)
 wrapped = WRAP_NONCE + AESGCM(master).encrypt(WRAP_NONCE, VAULT_KEY, b"pmvault:v1:vault-key")
 
 items_plain = [
@@ -52,6 +56,7 @@ print(json.dumps({
     "description": "Test vector cho định dạng pmvault v1. Tạo bằng generate.py (libsodium + pyca/cryptography).",
     "password": PASSWORD,
     "masterKey": b64(master),
+    "authKey": b64(auth),
     "vaultKey": b64(VAULT_KEY),
     "vault": vault,
     "items": items_plain,

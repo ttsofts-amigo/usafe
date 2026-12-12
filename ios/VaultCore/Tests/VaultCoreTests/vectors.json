@@ -2,6 +2,7 @@
   "description": "Test vector cho định dạng pmvault v1. Tạo bằng generate.py (libsodium + pyca/cryptography).",
   "password": "Mật khẩu chính ✓ 2026",
   "masterKey": "gj0YU4p4qAZdV28vURRgLgm1gVhLkLxQI6EOqxIagv0=",
+  "authKey": "6e0Yhs6hKcHDueqCLHWaR9E9IS9jL3sB+m8tWBkO2ys=",
   "vaultKey": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoM=",
   "vault": {
     "format": "pmvault",

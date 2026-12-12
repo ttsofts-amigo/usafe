@@ -51,3 +51,6 @@ button:disabled { opacity: .5; cursor: default; }
 .section { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .toast { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: var(--fg); color: var(--bg);
   padding: 6px 12px; border-radius: 8px; font-size: 13px; }
+.sync-line { font-size: 12px; color: var(--muted); margin: 10px 2px 0; min-height: 1em; }
+.sync-line.error { color: var(--danger); }
+.devices { margin: 0; padding-left: 18px; font-size: 13px; }

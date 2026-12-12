@@ -2,7 +2,9 @@
 // Nhập file nằm ở đây vì cửa sổ popup tự đóng khi Chrome mở hộp chọn file.
 import { DecryptError } from "./core/crypto";
 import { changeMasterPassword, parseVaultFile, unlockVault, VaultFile } from "./core/vault";
-import { loadSettings, loadVault, lock, removeVault, saveSettings, saveVault } from "./storage";
+import { loadSettings, loadSyncState, loadVault, lock, removeVault, saveSettings, saveVault, saveVaultAndSync, withVaultLock } from "./storage";
+import { SyncApi, changePasswordSynced } from "./core/sync";
+import { syncSection } from "./syncSettings";
 import { errorText, field, h, render, toast } from "./ui";
 
 const app = document.getElementById("app")!;
@@ -10,6 +12,7 @@ const app = document.getElementById("app")!;
 async function start() {
   const file = await loadVault();
   const settings = await loadSettings();
+  const sync = await loadSyncState();
   const sections: Node[] = [h("h1", {}, "Cài đặt uSafe")];
 
   // Tự khoá
@@ -25,6 +28,9 @@ async function start() {
       toast("Đã lưu");
     } }, "Lưu"))));
 
+  // Đồng bộ
+  sections.push(await syncSection(() => location.reload()));
+
   // Xuất
   if (file) {
     sections.push(h("div", { class: "section" },
@@ -34,10 +40,16 @@ async function start() {
   }
 
   // Nhập
+  if (sync.config) {
+    sections.push(h("div", { class: "section" },
+      h("h2", {}, "Nhập file vault"),
+      h("p", { class: "muted" }, "Đang bật đồng bộ nên không nhập file thay kho được (việc đó sẽ xoá các mục trên mọi thiết bị). " +
+        "Muốn nhập, hãy ngắt đồng bộ trước.")));
+  }
   const picker = h("input", { type: "file", accept: ".json,application/json" });
   const importPw = h("input", { type: "password", autocomplete: "off" });
   const importErr = h("p", { class: "error" });
-  sections.push(h("div", { class: "section" },
+  if (!sync.config) sections.push(h("div", { class: "section" },
     h("h2", {}, "Nhập file vault"),
     h("p", { class: file ? "error" : "muted" }, file
       ? "Nhập sẽ thay toàn bộ kho hiện tại trong Chrome bằng nội dung file. Hãy xuất bản sao lưu trước."
@@ -71,14 +83,26 @@ async function start() {
     sections.push(h("div", { class: "section" },
       h("h2", {}, "Đổi master password"),
       field("Mật khẩu hiện tại", oldPw), field("Mật khẩu mới", newPw), field("Nhập lại mật khẩu mới", newPw2), err,
-      h("p", { class: "muted" }, "Sau khi đổi, file đã xuất trước đây vẫn mở bằng mật khẩu cũ. Nếu dùng cả app iOS, hãy xuất file mới và nhập lại vào iPhone."),
+      h("p", { class: "muted" }, sync.config
+        ? "Mật khẩu được đổi cả trên máy chủ đồng bộ. Các thiết bị khác sẽ phải đăng nhập lại bằng mật khẩu mới. File đã xuất trước đây vẫn mở bằng mật khẩu cũ."
+        : "Sau khi đổi, file đã xuất trước đây vẫn mở bằng mật khẩu cũ. Nếu dùng cả app iOS, hãy xuất file mới và nhập lại vào iPhone."),
       h("div", { class: "actions" }, h("button", { class: "primary", onclick: async () => {
         err.textContent = "";
         if ([...newPw.value].length < 10) return void (err.textContent = "Mật khẩu mới cần ít nhất 10 ký tự.");
         if (newPw.value !== newPw2.value) return void (err.textContent = "Hai lần nhập không giống nhau.");
         try {
-          const current = await loadVault();
-          await saveVault(await changeMasterPassword(current!, oldPw.value, newPw.value));
+          await withVaultLock(async () => {
+            const current = (await loadVault())!;
+            const st = await loadSyncState();
+            if (st.config) {
+              if (st.needsLogin) throw new Error("Đăng nhập lại tài khoản đồng bộ trước, rồi mới đổi mật khẩu.");
+              const r = await changePasswordSynced({ api: new SyncApi(st.config.server, st.config.token), file: current, state: st,
+                oldPassword: oldPw.value, newPassword: newPw.value });
+              await saveVaultAndSync(r.file, r.state);
+            } else {
+              await saveVault(await changeMasterPassword(current, oldPw.value, newPw.value));
+            }
+          });
           await lock();
           toast("Đã đổi master password");
           oldPw.value = newPw.value = newPw2.value = "";
@@ -89,7 +113,9 @@ async function start() {
 
     sections.push(h("div", { class: "section" },
       h("h2", {}, "Xoá kho trong Chrome"),
-      h("p", {}, "Xoá vĩnh viễn kho mật khẩu khỏi Chrome này. Không lấy lại được nếu bạn chưa xuất file."),
+      h("p", {}, sync.config
+        ? "Xoá kho khỏi Chrome này và ngắt đồng bộ trên máy này. Dữ liệu trên máy chủ và các thiết bị khác giữ nguyên."
+        : "Xoá vĩnh viễn kho mật khẩu khỏi Chrome này. Không lấy lại được nếu bạn chưa xuất file."),
       h("div", { class: "actions" }, h("button", { class: "danger", onclick: async () => {
         if (prompt('Gõ XOA để xác nhận xoá kho') !== "XOA") return;
         await removeVault();

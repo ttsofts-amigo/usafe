@@ -4,7 +4,8 @@ import { createVault, decryptAll, deleteItem, newItemId, nowIso, unlockVault, up
 import { hostOf, urlMatches } from "./core/match";
 import { DEFAULT_GENERATOR, generatePassword, GeneratorOptions } from "./core/generator";
 import { fillCredentials, FillResult } from "./fill";
-import { getKey, loadVault, lock, rememberKey, saveVault } from "./storage";
+import { getKey, loadSyncState, loadVault, lock, rememberKey, saveVault, updateVault } from "./storage";
+import type { SyncReply } from "./syncRunner";
 import { errorText, field, h, render, toast } from "./ui";
 
 const app = document.getElementById("app")!;
@@ -18,6 +19,7 @@ let key: Uint8Array | null = null;
 let entries: Entry[] = [];
 let tab: Tab | null = null;
 let query = "";
+let onList = false;
 
 async function currentTab(): Promise<Tab | null> {
   const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -40,15 +42,47 @@ async function start() {
   await afterUnlock();
 }
 
-async function afterUnlock() {
+async function afterUnlock(sync = true) {
   entries = (await decryptAll(key!, file!)).sort((a, b) => a.item.title.localeCompare(b.item.title, "vi"));
   showList();
+  if (sync) requestSync();
 }
 
-async function persist(next: VaultFile) {
-  await saveVault(next);
-  file = next;
+/** Sửa kho dựa trên bản mới nhất đã lưu (có thể vừa được đồng bộ từ máy khác). */
+async function persist(op: (current: VaultFile) => Promise<VaultFile> | VaultFile) {
+  file = await updateVault(op);
   await afterUnlock();
+}
+
+// ---------- Đồng bộ ----------
+let syncLine: HTMLElement | null = null;
+
+async function drawSyncLine(msg?: string) {
+  if (!syncLine) return;
+  const s = await loadSyncState();
+  if (!s.config) { syncLine.textContent = ""; return; }
+  syncLine.className = "sync-line" + (s.lastError ? " error" : "");
+  syncLine.textContent = msg ?? (s.needsLogin
+    ? "Đồng bộ đã dừng: cần đăng nhập lại trong Cài đặt."
+    : s.lastError
+      ? `Đồng bộ lỗi: ${s.lastError}`
+      : s.lastSyncAt ? `Đã đồng bộ lúc ${new Date(s.lastSyncAt).toLocaleTimeString("vi")}` : "");
+}
+
+/** Nhờ nền đồng bộ; xong thì vẽ lại danh sách nếu có mục mới. */
+function requestSync() {
+  void loadSyncState().then((s) => {
+    if (!s.config || s.needsLogin) return drawSyncLine();
+    void drawSyncLine("Đang đồng bộ…");
+    chrome.runtime.sendMessage({ type: "sync" }).then(async (r: SyncReply | undefined) => {
+      if (r?.ok && r.summary?.changed && key && onList) {
+        file = await loadVault();
+        await afterUnlock(false);
+        if (r.summary.conflicts) toast(`Có ${r.summary.conflicts} mục bị sửa ở hai nơi; đã giữ cả hai bản`);
+      }
+      await drawSyncLine();
+    }, () => drawSyncLine());
+  });
 }
 
 // ---------- Tạo vault ----------
@@ -89,6 +123,7 @@ function showSetup() {
 
 // ---------- Mở khoá ----------
 function showUnlock() {
+  onList = false;
   const pw = h("input", { type: "password", autocomplete: "current-password", autofocus: true });
   const err = h("p", { class: "error" });
   const btn = h("button", { class: "primary", type: "submit" }, "Mở khoá");
@@ -135,6 +170,9 @@ function matches(e: Entry, q: string) {
 }
 
 function showList() {
+  onList = true;
+  syncLine = h("p", { class: "sync-line" });
+  void drawSyncLine();
   const search = h("input", { type: "search", placeholder: "Tìm…", value: query, autofocus: true });
   const body = h("div", { class: "body" });
   const draw = () => {
@@ -162,7 +200,8 @@ function showList() {
       h("button", { class: "icon", title: "Cài đặt", onclick: () => chrome.runtime.openOptionsPage() }, "⚙"),
       h("button", { class: "icon", title: "Khoá", onclick: async () => { await lock(); key = null; entries = []; showUnlock(); } }, "🔒"),
     ),
-    body);
+    body,
+    syncLine);
   search.focus();
 }
 
@@ -219,6 +258,7 @@ function generatorPanel(onUse: (pw: string) => void) {
 }
 
 function showEdit(existing: Entry | null) {
+  onList = false;
   const it = existing?.item;
   const site = tab ? new URL(tab.url).origin : "";
   const title = h("input", { type: "text", value: it?.title ?? (tab && !existing ? tab.host : "") });
@@ -249,7 +289,7 @@ function showEdit(existing: Entry | null) {
     h("div", { class: "actions" },
       existing ? h("button", { type: "button", class: "danger", onclick: async () => {
         if (!confirm(`Xoá "${existing.item.title}"? Không lấy lại được.`)) return;
-        await persist(deleteItem(file!, existing.id));
+        await persist((f) => deleteItem(f, existing.id));
         toast("Đã xoá");
       } }, "Xoá") : null,
       h("span", { class: "spacer" }),
@@ -267,7 +307,8 @@ function showEdit(existing: Entry | null) {
       title: title.value.trim(), username: user.value, password: pw.value, urls: list, notes: notes.value,
       createdAt: it?.createdAt ?? now, updatedAt: now,
     };
-    await persist(await upsertItem(file!, key!, existing?.id ?? newItemId(), item));
+    const id = existing?.id ?? newItemId();
+    await persist((f) => upsertItem(f, key!, id, item));
     toast("Đã lưu");
   });
   render(app, form);

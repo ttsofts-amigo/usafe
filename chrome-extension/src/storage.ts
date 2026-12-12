@@ -4,6 +4,7 @@
 //   mất khi tắt Chrome, và content script của trang web không đọc được.
 import { fromBase64, toBase64 } from "./core/crypto";
 import { parseVaultFile, VaultFile } from "./core/vault";
+import { emptySyncState, SyncState, SyncStore } from "./core/sync";
 
 export interface Settings {
   autoLockMinutes: number;
@@ -20,10 +21,57 @@ export async function saveVault(file: VaultFile): Promise<void> {
   await chrome.storage.local.set({ vault: file });
 }
 
+/** Xoá kho trên máy này. Cũng ngắt đồng bộ trên máy này (dữ liệu trên máy chủ giữ nguyên),
+ *  để lần đồng bộ sau không hiểu nhầm là bạn muốn xoá mọi mục trên máy chủ. */
 export async function removeVault(): Promise<void> {
   await lock();
-  await chrome.storage.local.remove("vault");
+  await chrome.storage.local.remove(["vault", "sync"]);
 }
+
+// ---------- Đồng bộ ----------
+
+export async function loadSyncState(): Promise<SyncState> {
+  const { sync } = await chrome.storage.local.get("sync");
+  return sync ? { ...emptySyncState(), ...(sync as SyncState) } : emptySyncState();
+}
+
+export async function saveSyncState(s: SyncState): Promise<void> {
+  await chrome.storage.local.set({ sync: s });
+}
+
+/** Ghi kho và trạng thái đồng bộ trong một lần ghi, để hai thứ không bao giờ lệch nhau. */
+export async function saveVaultAndSync(file: VaultFile, s: SyncState): Promise<void> {
+  await chrome.storage.local.set({ vault: file, sync: s });
+}
+
+let localChain: Promise<unknown> = Promise.resolve();
+
+/** Khoá dùng chung giữa popup, trang cài đặt và nền (Web Locks), để không hai nơi cùng ghi kho. */
+export function withVaultLock<T>(fn: () => Promise<T>): Promise<T> {
+  const locks = (globalThis.navigator as Navigator | undefined)?.locks;
+  if (locks?.request) return locks.request("usafe-vault", fn) as Promise<T>;
+  const run = localChain.then(fn);
+  localChain = run.catch(() => {});
+  return run;
+}
+
+/** Sửa kho: đọc bản mới nhất trong kho lưu trữ (có thể vừa được đồng bộ), áp thay đổi, ghi lại. */
+export function updateVault(op: (current: VaultFile) => Promise<VaultFile> | VaultFile): Promise<VaultFile> {
+  return withVaultLock(async () => {
+    const current = await loadVault();
+    if (!current) throw new Error("Không tìm thấy kho.");
+    const next = await op(current);
+    await saveVault(next);
+    return next;
+  });
+}
+
+export const chromeSyncStore: SyncStore = {
+  withLock: withVaultLock,
+  load: async () => ({ file: await loadVault(), state: await loadSyncState() }),
+  save: saveVaultAndSync,
+  saveState: saveSyncState,
+};
 
 export async function loadSettings(): Promise<Settings> {
   const { settings } = await chrome.storage.local.get("settings");
@@ -56,6 +104,13 @@ export async function getKey(): Promise<Uint8Array | null> {
   }
   const next = await scheduleLock();
   await chrome.storage.session.set({ lockAt: next });
+  return fromBase64(String(vaultKey));
+}
+
+/** Lấy khoá nếu vault đang mở, KHÔNG gia hạn tự khoá (dùng cho đồng bộ chạy nền). */
+export async function peekKey(): Promise<Uint8Array | null> {
+  const { vaultKey, lockAt } = await chrome.storage.session.get(["vaultKey", "lockAt"]);
+  if (!vaultKey || typeof lockAt !== "number" || lockAt <= Date.now()) return null;
   return fromBase64(String(vaultKey));
 }
 

@@ -1,0 +1,11 @@
+# Cấu hình để đưa máy chủ đồng bộ lên Cloudflare Workers (xem README.md, mục "Cách 1").
+name = "usafe-sync"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "usafe"
+# Dán database_id mà lệnh `npx wrangler d1 create usafe` in ra:
+database_id = "DAN-DATABASE-ID-VAO-DAY"
