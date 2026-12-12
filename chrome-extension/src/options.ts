@@ -10,7 +10,7 @@ const app = document.getElementById("app")!;
 async function start() {
   const file = await loadVault();
   const settings = await loadSettings();
-  const sections: Node[] = [h("h1", {}, "Cài đặt kho mật khẩu")];
+  const sections: Node[] = [h("h1", {}, "Cài đặt uSafe")];
 
   // Tự khoá
   const minutes = h("input", { type: "number", min: 1, max: 240, value: settings.autoLockMinutes });
@@ -102,7 +102,7 @@ async function start() {
 
 function exportFile(file: VaultFile) {
   const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
-  const a = h("a", { href: URL.createObjectURL(blob), download: `kho-mat-khau-${new Date().toISOString().slice(0, 10)}.pmvault.json` });
+  const a = h("a", { href: URL.createObjectURL(blob), download: `usafe-${new Date().toISOString().slice(0, 10)}.pmvault.json` });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

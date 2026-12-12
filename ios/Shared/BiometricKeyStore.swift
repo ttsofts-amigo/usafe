@@ -20,7 +20,7 @@ enum BiometricKeyStore {
         }
     }
 
-    private static let service = "KhoMatKhau.vaultKey"
+    private static let service = "uSafe.vaultKey"
 
     private static func baseQuery() -> [String: Any] {
         [

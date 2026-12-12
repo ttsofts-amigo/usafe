@@ -50,7 +50,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         model.mode = .specific(credentialIdentity.recordIdentifier ?? "")
     }
 
-    /// Bạn vừa bật Kho mật khẩu trong Cài đặt.
+    /// Bạn vừa bật uSafe trong Cài đặt.
     override func prepareInterfaceForExtensionConfiguration() {
         model.mode = .configured
     }

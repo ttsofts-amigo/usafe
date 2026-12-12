@@ -1,4 +1,4 @@
-# Kho mật khẩu (bản đầu, v0.1)
+# uSafe (bản đầu, v0.1)
 
 Trình quản lý mật khẩu cá nhân gồm 2 phần:
 
@@ -7,7 +7,7 @@ Trình quản lý mật khẩu cá nhân gồm 2 phần:
 
 ## Bản này có gì
 
-- Kho mật khẩu nằm ngay trên từng thiết bị, được mã hoá bằng mật khẩu chính. Không có máy chủ, không gửi dữ liệu đi đâu.
+- Mật khẩu được lưu ngay trên từng thiết bị, được mã hoá bằng mật khẩu chính. Không có máy chủ, không gửi dữ liệu đi đâu.
 - Thêm, sửa, xoá, tìm kiếm mục đăng nhập; tạo mật khẩu ngẫu nhiên; sao chép (iPhone tự xoá khỏi bộ nhớ tạm sau 60 giây).
 - Extension: điền tên đăng nhập và mật khẩu vào trang đang mở khi bạn bấm **Điền**, chỉ khi tên miền khớp với mục đã lưu. Tự khoá sau 15 phút (đổi được) và khi máy khoá màn hình.
 - iPhone: mở bằng Face ID, tự khoá khi rời app, gợi ý mật khẩu ngay trên bàn phím qua AutoFill.

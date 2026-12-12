@@ -34,7 +34,7 @@ struct ItemListView: View {
                 }
             }
             .searchable(text: $query, prompt: "Tìm")
-            .navigationTitle("Kho mật khẩu")
+            .navigationTitle("uSafe")
             .navigationDestination(for: String.self) { id in ItemDetailView(id: id) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

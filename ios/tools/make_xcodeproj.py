@@ -1,4 +1,4 @@
-"""Sinh KhoMatKhau.xcodeproj/project.pbxproj từ danh sách file trong thư mục ios/.
+"""Sinh USafe.xcodeproj/project.pbxproj từ danh sách file trong thư mục ios/.
 
 Chạy lại sau khi thêm/bớt file .swift:  python3 tools/make_xcodeproj.py
 (Cách khác: dùng XcodeGen với project.yml.)
@@ -36,13 +36,13 @@ def group(folder, extra=()):
     groups[folder] = {os.path.basename(p): r for p, r in zip(files, refs)}
     return add(oid("group", folder), "PBXGroup", children=refs, path=folder, sourceTree="<group>")
 
-g_app = group("KhoMatKhau", ["Assets.xcassets", "Info.plist", "KhoMatKhau.entitlements"])
+g_app = group("USafe", ["Assets.xcassets", "Info.plist", "USafe.entitlements"])
 g_ext = group("AutoFill", ["Info.plist", "AutoFill.entitlements"])
 g_shared = group("Shared")
 config_ref = fileref("Config.xcconfig")
 
 APP_PRODUCT = add(oid("product", "app"), "PBXFileReference", explicitFileType="wrapper.application", includeInIndex="0",
-                  path="KhoMatKhau.app", sourceTree="BUILT_PRODUCTS_DIR")
+                  path="USafe.app", sourceTree="BUILT_PRODUCTS_DIR")
 EXT_PRODUCT = add(oid("product", "ext"), "PBXFileReference", explicitFileType="wrapper.app-extension", includeInIndex="0",
                   path="AutoFill.appex", sourceTree="BUILT_PRODUCTS_DIR")
 g_products = add(oid("group", "Products"), "PBXGroup", children=[APP_PRODUCT, EXT_PRODUCT], name="Products", sourceTree="<group>")
@@ -83,8 +83,8 @@ COMMON_TARGET = {
     "CURRENT_PROJECT_VERSION": "$(CURRENT_PROJECT_VERSION)",
     "MARKETING_VERSION": "$(MARKETING_VERSION)",
     "GENERATE_INFOPLIST_FILE": "YES",
-    "INFOPLIST_KEY_CFBundleDisplayName": "Kho mật khẩu",
-    "INFOPLIST_KEY_NSFaceIDUsageDescription": "Dùng Face ID để mở kho mật khẩu.",
+    "INFOPLIST_KEY_CFBundleDisplayName": "uSafe",
+    "INFOPLIST_KEY_NSFaceIDUsageDescription": "Dùng Face ID để mở uSafe.",
     "SWIFT_EMIT_LOC_STRINGS": "YES",
     "SWIFT_VERSION": "5.0",
     "TARGETED_DEVICE_FAMILY": "1,2",
@@ -108,19 +108,19 @@ EXT = add(oid("target", "AutoFill"), "PBXNativeTarget",
           productReference=EXT_PRODUCT, productType="com.apple.product-type.app-extension")
 
 # --- Target app ---
-app_dep = pkg_product("KhoMatKhau")
+app_dep = pkg_product("USafe")
 proxy = add(oid("proxy", "AutoFill"), "PBXContainerItemProxy", containerPortal=PROJECT, proxyType="1",
             remoteGlobalIDString=EXT, remoteInfo="AutoFill")
 tdep = add(oid("tdep", "AutoFill"), "PBXTargetDependency", target=EXT, targetProxy=proxy)
-embed = add(oid("phase", "KhoMatKhau", "embed"), "PBXCopyFilesBuildPhase", buildActionMask="2147483647", dstPath='""',
-            dstSubfolderSpec="13", files=[buildfile("KhoMatKhau", EXT_PRODUCT, settings={"ATTRIBUTES": ["RemoveHeadersOnCopy"]})],
+embed = add(oid("phase", "USafe", "embed"), "PBXCopyFilesBuildPhase", buildActionMask="2147483647", dstPath='""',
+            dstSubfolderSpec="13", files=[buildfile("USafe", EXT_PRODUCT, settings={"ATTRIBUTES": ["RemoveHeadersOnCopy"]})],
             name="Embed Foundation Extensions", runOnlyForDeploymentPostprocessing="0")
 app_settings = {**COMMON_TARGET,
     "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
     "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
-    "CODE_SIGN_ENTITLEMENTS": "KhoMatKhau/KhoMatKhau.entitlements",
+    "CODE_SIGN_ENTITLEMENTS": "USafe/USafe.entitlements",
     "ENABLE_PREVIEWS": "YES",
-    "INFOPLIST_FILE": "KhoMatKhau/Info.plist",
+    "INFOPLIST_FILE": "USafe/Info.plist",
     "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
     "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
     "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
@@ -130,12 +130,12 @@ app_settings = {**COMMON_TARGET,
     "PRODUCT_BUNDLE_IDENTIFIER": "$(APP_BUNDLE_ID)",
     "PRODUCT_NAME": "$(TARGET_NAME)",
 }
-APP = add(oid("target", "KhoMatKhau"), "PBXNativeTarget",
-          buildConfigurationList=config_list("KhoMatKhau", app_settings, app_settings),
-          buildPhases=[sources_phase("KhoMatKhau", ["KhoMatKhau", "Shared"]), frameworks_phase("KhoMatKhau", app_dep),
-                       resources_phase("KhoMatKhau", [groups["KhoMatKhau"]["Assets.xcassets"]]), embed],
-          buildRules=[], dependencies=[tdep], name="KhoMatKhau", packageProductDependencies=[app_dep],
-          productName="KhoMatKhau", productReference=APP_PRODUCT, productType="com.apple.product-type.application")
+APP = add(oid("target", "USafe"), "PBXNativeTarget",
+          buildConfigurationList=config_list("USafe", app_settings, app_settings),
+          buildPhases=[sources_phase("USafe", ["USafe", "Shared"]), frameworks_phase("USafe", app_dep),
+                       resources_phase("USafe", [groups["USafe"]["Assets.xcassets"]]), embed],
+          buildRules=[], dependencies=[tdep], name="USafe", packageProductDependencies=[app_dep],
+          productName="USafe", productReference=APP_PRODUCT, productType="com.apple.product-type.application")
 
 # --- Thiết lập cấp project ---
 proj_common = {
@@ -188,7 +188,7 @@ for isa in sorted(by_isa):
     out.append(f"/* End {isa} section */\n")
 out.append(f"\t}};\n\trootObject = {PROJECT};\n}}\n")
 
-dest = os.path.join(ROOT, "KhoMatKhau.xcodeproj")
+dest = os.path.join(ROOT, "USafe.xcodeproj")
 os.makedirs(dest, exist_ok=True)
 with open(os.path.join(dest, "project.pbxproj"), "w", encoding="utf-8") as f:
     f.write("".join(out))

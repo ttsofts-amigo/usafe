@@ -80,10 +80,10 @@ describe("popup", () => {
 
     // 4. Khoá rồi mở lại popup: phải nhập master password
     byText("button", "🔒")!.click();
-    await until(() => byText("h1", "Kho mật khẩu đang khoá"));
+    await until(() => byText("h1", "uSafe đang khoá"));
     expect(fake.session.vaultKey).toBeUndefined();
     await openPopup(fake);
-    await until(() => byText("h1", "Kho mật khẩu đang khoá"));
+    await until(() => byText("h1", "uSafe đang khoá"));
     inputs()[0].value = "sai mật khẩu";
     submit();
     await until(() => document.querySelector(".error")?.textContent === "Sai master password.");
@@ -122,7 +122,7 @@ describe("popup", () => {
     await until(() => document.body.textContent?.includes("Kho đang trống"));
     fake.session.lockAt = Date.now() - 1;
     await openPopup(fake);
-    await until(() => byText("h1", "Kho mật khẩu đang khoá"));
+    await until(() => byText("h1", "uSafe đang khoá"));
     expect(fake.session.vaultKey).toBeUndefined();
   }, 30000);
 });

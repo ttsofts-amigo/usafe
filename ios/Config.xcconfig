@@ -8,7 +8,7 @@ DEVELOPMENT_TEAM =
 BUNDLE_PREFIX = com.example
 
 // Không cần sửa các dòng dưới.
-APP_BUNDLE_ID = $(BUNDLE_PREFIX).khomatkhau
-APP_GROUP = group.$(BUNDLE_PREFIX).khomatkhau
+APP_BUNDLE_ID = $(BUNDLE_PREFIX).usafe
+APP_GROUP = group.$(BUNDLE_PREFIX).usafe
 MARKETING_VERSION = 0.1.0
 CURRENT_PROJECT_VERSION = 1

@@ -25,7 +25,7 @@ struct SettingsView: View {
                 }
 
                 Section("Tự động điền") {
-                    Text("Để điền mật khẩu trong Safari, Chrome và các app: mở Cài đặt > Cài đặt chung > Tự động điền & mật khẩu (iOS 18 trở lên) hoặc Cài đặt > Mật khẩu > Tuỳ chọn mật khẩu (iOS 17), rồi bật Kho mật khẩu.")
+                    Text("Để điền mật khẩu trong Safari, Chrome và các app: mở Cài đặt > Cài đặt chung > Tự động điền & mật khẩu (iOS 18 trở lên) hoặc Cài đặt > Mật khẩu > Tuỳ chọn mật khẩu (iOS 17), rồi bật uSafe.")
                         .font(.callout)
                 }
 
@@ -48,7 +48,7 @@ struct SettingsView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
             .onAppear { biometrics = model.biometricsEnabled }
             .fileExporter(isPresented: $exporting, document: VaultDocument(data: model.exportData() ?? Data()),
-                          contentType: .json, defaultFilename: "kho-mat-khau.pmvault.json") { _ in }
+                          contentType: .json, defaultFilename: "usafe.pmvault.json") { _ in }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .data]) { importData = readPicked($0) }
             .sheet(isPresented: Binding(get: { importData != nil }, set: { if !$0 { importData = nil } })) {
                 ImportPasswordSheet(data: importData ?? Data())

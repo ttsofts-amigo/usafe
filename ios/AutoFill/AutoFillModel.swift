@@ -35,7 +35,7 @@ final class AutoFillModel {
             errorMessage = error.localizedDescription
             return
         }
-        if file == nil { errorMessage = "Chưa có kho. Mở app Kho mật khẩu để tạo kho trước."; return }
+        if file == nil { errorMessage = "Chưa có kho. Mở app uSafe để tạo kho trước."; return }
         if mode != .configured, biometricsEnabled { await unlockWithBiometrics() }
     }
 

@@ -9,7 +9,7 @@ struct AutoFillView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("Kho mật khẩu")
+                .navigationTitle("uSafe")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     if model.mode != .configured {
@@ -24,7 +24,7 @@ struct AutoFillView: View {
         if model.mode == .configured {
             VStack(spacing: 16) {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 56)).foregroundStyle(.green)
-                Text("Đã bật Kho mật khẩu cho Tự động điền.").multilineTextAlignment(.center)
+                Text("Đã bật uSafe cho Tự động điền.").multilineTextAlignment(.center)
                 Button("Xong") { model.onConfigured() }.buttonStyle(.borderedProminent)
             }
             .padding()

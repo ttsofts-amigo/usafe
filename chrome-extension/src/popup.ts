@@ -93,7 +93,7 @@ function showUnlock() {
   const err = h("p", { class: "error" });
   const btn = h("button", { class: "primary", type: "submit" }, "Mở khoá");
   const form = h("form", { class: "section" },
-    h("h1", {}, "Kho mật khẩu đang khoá"),
+    h("h1", {}, "uSafe đang khoá"),
     field("Master password", pw), err,
     h("div", { class: "actions" }, btn));
   form.addEventListener("submit", async (e) => {

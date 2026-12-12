@@ -1,4 +1,4 @@
-# Extension Chrome "Kho mật khẩu"
+# Extension Chrome "uSafe"
 
 ## Cần có
 - Node.js 20 trở lên và Chrome 116 trở lên.
@@ -13,9 +13,9 @@ Lệnh build tạo thư mục `dist/`. Sau đó:
 1. Mở Chrome, vào `chrome://extensions`.
 2. Bật **Developer mode** (góc trên bên phải).
 3. Bấm **Load unpacked** và chọn thư mục `chrome-extension/dist`.
-4. Ghim biểu tượng "Kho mật khẩu" lên thanh công cụ.
+4. Ghim biểu tượng "uSafe" lên thanh công cụ.
 
-Không muốn cài Node.js: nếu bạn có file `kho-mat-khau-extension-dist.zip` (bản build sẵn, không nằm trong kho GitHub này), giải nén vào một thư mục rồi chọn thư mục đó ở bước 3.
+Không muốn cài Node.js: nếu bạn có file `usafe-extension-dist.zip` (bản build sẵn, không nằm trong kho GitHub này), giải nén vào một thư mục rồi chọn thư mục đó ở bước 3.
 
 ## Dùng
 - Lần đầu: đặt mật khẩu chính (ít nhất 10 ký tự).

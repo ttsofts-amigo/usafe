@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct KhoMatKhauApp: App {
+struct USafeApp: App {
     @State private var model = AppModel()
     @Environment(\.scenePhase) private var scenePhase
 
