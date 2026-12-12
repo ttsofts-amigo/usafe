@@ -21,17 +21,26 @@ Không muốn cài Node.js: nếu bạn có file `usafe-extension-dist.zip` (b�
 - Lần đầu: đặt mật khẩu chính (ít nhất 10 ký tự).
 - Thêm mục: tên, địa chỉ trang (vd `github.com`), tên đăng nhập, mật khẩu (có nút tạo ngẫu nhiên).
 - Trên trang đăng nhập: mở extension, mục khớp tên miền hiện ở mục "Cho <trang>", bấm **Điền**.
-- Cài đặt (chuột phải biểu tượng > Options): thời gian tự khoá, xuất/nhập file kho, đổi mật khẩu chính, xoá kho.
+- Cài đặt (chuột phải biểu tượng > Options): thời gian tự khoá, xuất/nhập file kho, đổi mật khẩu chính, xoá kho, đồng bộ.
+
+## Đồng bộ giữa các thiết bị
+Cần một máy chủ đồng bộ đang chạy (xem `server/README.md`).
+- Máy đầu tiên: Cài đặt > **Đồng bộ giữa các thiết bị** > nhập địa chỉ máy chủ, tên tài khoản, mật khẩu chính của kho > **Tạo tài khoản từ kho này**.
+- Máy khác (Chrome hoặc iPhone): **Đăng nhập tài khoản đã có** với cùng địa chỉ, tên tài khoản và mật khẩu chính. Nếu máy đó đã có kho riêng, các mục được gộp vào.
+- Extension đồng bộ khi mở popup, sau mỗi lần sửa và 5 phút một lần khi kho đang mở. Dòng trạng thái nằm dưới danh sách.
+- Đổi mật khẩu chính khi đang đồng bộ: các máy khác sẽ được hỏi đăng nhập lại bằng mật khẩu mới.
+- Khi đang đồng bộ thì không nhập file được (sẽ ghi đè kho chung).
 
 ## Kiểm tra
 ```
-npm test          # 26 bài test: mã hoá, so khớp tên miền, điền form, popup
+npm test          # 40 bài test: mã hoá, so khớp tên miền, điền form, popup, đồng bộ
 npm run typecheck
 ```
 
 ## Cấu trúc
 - `src/core/`: mã hoá, định dạng kho, so khớp tên miền, tạo mật khẩu.
 - `src/popup.ts`, `src/options.ts`: giao diện.
-- `src/background.ts`: tự khoá.
+- `src/background.ts`: tự khoá, đồng bộ định kỳ.
+- `src/core/sync.ts`, `src/syncRunner.ts`, `src/syncSettings.ts`: đồng bộ.
 - `src/fill.ts`: đoạn mã chạy trong trang để điền form, chỉ chạy khi bạn bấm Điền.
 - `public/manifest.json`: quyền của extension (không xin quyền đọc mọi trang web).

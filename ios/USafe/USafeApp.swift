@@ -14,6 +14,7 @@ struct USafeApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { model.lock() } // rời app là khoá
+            if phase == .active { Task { await model.syncNow() } }
         }
     }
 }

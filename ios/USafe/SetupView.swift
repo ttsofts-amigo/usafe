@@ -10,6 +10,7 @@ struct SetupView: View {
     @State private var localError: String?
     @State private var showImporter = false
     @State private var importData: Data?
+    @State private var syncLogin = false
 
     var body: some View {
         NavigationStack {
@@ -30,6 +31,9 @@ struct SetupView: View {
                     }
                     .disabled(model.busy)
                     Button("Nhập từ file…") { showImporter = true }
+                    Button("Đăng nhập tài khoản đồng bộ…") { syncLogin = true }
+                } footer: {
+                    Text("Đã dùng uSafe đồng bộ ở máy khác? Chọn đăng nhập để tải kho về, không cần tạo kho mới.")
                 }
             }
             .navigationTitle("Tạo kho mật khẩu")
@@ -39,6 +43,7 @@ struct SetupView: View {
             .sheet(isPresented: Binding(get: { importData != nil }, set: { if !$0 { importData = nil } })) {
                 ImportPasswordSheet(data: importData ?? Data())
             }
+            .sheet(isPresented: $syncLogin) { SyncLoginSheet() }
         }
     }
 

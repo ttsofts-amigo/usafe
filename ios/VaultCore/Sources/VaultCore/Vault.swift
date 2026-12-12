@@ -62,7 +62,7 @@ public enum Vault {
         return f.string(from: Date())
     }
 
-    static func isValidID(_ id: String) -> Bool {
+    public static func isValidID(_ id: String) -> Bool {
         !id.isEmpty && id.count <= 64 && id.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
     }
 
@@ -100,10 +100,21 @@ public enum Vault {
     /// Mở kho bằng master password. Sai mật khẩu → VaultError.wrongPasswordOrCorrupted.
     public static func unlock(_ file: VaultFile, masterPassword: String) throws -> SymmetricKey {
         let masterKey = try Crypto.deriveMasterKey(password: masterPassword, params: file.kdf)
-        guard let wrapped = Data(base64Encoded: file.wrappedKey) else { throw VaultError.wrongPasswordOrCorrupted }
+        return try unwrap(file.wrappedKey, masterKey: masterKey)
+    }
+
+    /// Mở khoá kho từ khoá chính đã có (dùng khi đồng bộ).
+    public static func unwrap(_ wrappedKey: String, masterKey: SymmetricKey) throws -> SymmetricKey {
+        guard let wrapped = Data(base64Encoded: wrappedKey) else { throw VaultError.wrongPasswordOrCorrupted }
         let raw = try Crypto.open(wrapped, key: masterKey, aad: wrapAAD)
         guard raw.count == 32 else { throw VaultError.wrongPasswordOrCorrupted }
         return SymmetricKey(data: raw)
+    }
+
+    /// Bọc khoá kho bằng khoá chính.
+    public static func wrap(_ vaultKey: SymmetricKey, masterKey: SymmetricKey) throws -> String {
+        let raw = vaultKey.withUnsafeBytes { Data($0) }
+        return try Crypto.seal(raw, key: masterKey, aad: wrapAAD).base64EncodedString()
     }
 
     public static func encrypt(_ item: VaultItem, id: String, key: SymmetricKey) throws -> EncryptedItem {

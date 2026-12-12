@@ -23,6 +23,10 @@
 			isa = PBXBuildFile;
 			fileRef = 5904A81B7E839EAB8352E2D8;
 		};
+		2282542832DF24E250B98661 = {
+			isa = PBXBuildFile;
+			fileRef = D90773990FF0FAA58A5DC87B;
+		};
 		234A0AEF7BDE158FAE6D7811 = {
 			isa = PBXBuildFile;
 			fileRef = C846A9D32869F590D9009ABE;
@@ -88,6 +92,10 @@
 			isa = PBXBuildFile;
 			fileRef = 2D406BFDBACE65AAE5733A4F;
 		};
+		B7F27C68301460A85DB132C2 = {
+			isa = PBXBuildFile;
+			fileRef = 5E406B5426D4825CAC2B5119;
+		};
 		C12CB30A66EB40B625C89DD0 = {
 			isa = PBXBuildFile;
 			fileRef = 54ABB959641B3E19A26227D3;
@@ -103,6 +111,10 @@
 		EEDF8EBE8B7F2BF075B15F75 = {
 			isa = PBXBuildFile;
 			fileRef = FD4EDBFCC2274A10DCF7A859;
+		};
+		F5D0E1DC0CA200F44C781CB0 = {
+			isa = PBXBuildFile;
+			fileRef = D90773990FF0FAA58A5DC87B;
 		};
 		F6DDF23CA01BD7CB32495ADA = {
 			isa = PBXBuildFile;
@@ -189,6 +201,12 @@
 			path = VaultStore.swift;
 			sourceTree = "<group>";
 		};
+		5E406B5426D4825CAC2B5119 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SyncSettingsView.swift;
+			sourceTree = "<group>";
+		};
 		6B382989DCA6A43C4077D1E7 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -242,6 +260,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = ItemDetailView.swift;
+			sourceTree = "<group>";
+		};
+		D90773990FF0FAA58A5DC87B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SyncFileStore.swift;
 			sourceTree = "<group>";
 		};
 		E185114503F52649754A506B = {
@@ -333,6 +357,7 @@
 				54ABB959641B3E19A26227D3,
 				FD4EDBFCC2274A10DCF7A859,
 				E185114503F52649754A506B,
+				5E406B5426D4825CAC2B5119,
 				A3E5EDFB64B0428D4CD399C0,
 				919EF1C71EEA94FAFFFDC0E3,
 				16003EE3E93714E5BBEB7CC2,
@@ -348,6 +373,7 @@
 				C3D69C5471DBB48FE4065539,
 				2D406BFDBACE65AAE5733A4F,
 				6B382989DCA6A43C4077D1E7,
+				D90773990FF0FAA58A5DC87B,
 				5904A81B7E839EAB8352E2D8,
 			);
 			path = Shared;
@@ -480,6 +506,7 @@
 				0BCCBC7F1074AAF9D87975CA,
 				805D01C2477698515C00B5F0,
 				4318744E3579AC67A6C12538,
+				2282542832DF24E250B98661,
 				63D5422A5984AD90A5B874B3,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -495,11 +522,13 @@
 				C12CB30A66EB40B625C89DD0,
 				EEDF8EBE8B7F2BF075B15F75,
 				97A2B75D501DD3B3A1ED0054,
+				B7F27C68301460A85DB132C2,
 				5B3552A1968F7C4C94B537C3,
 				E28303742072B5048F22EF02,
 				AF9E360C4BB07638819DB1E0,
 				B444FD2F1BBAAE2832F1AFED,
 				074E582C3119B1764490CCD0,
+				F5D0E1DC0CA200F44C781CB0,
 				1222DFD7FB08B6ED06B6CAC7,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

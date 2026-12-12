@@ -33,6 +33,13 @@ struct ItemListView: View {
                     ContentUnavailableView.search(text: query)
                 }
             }
+            .safeAreaInset(edge: .bottom) {
+                if model.syncConnected { SyncStatusText().padding(.bottom, 4) }
+            }
+            .refreshable { await model.syncNow(showErrors: true) }
+            .alert("Đồng bộ", isPresented: Binding(get: { model.syncNotice != nil }, set: { if !$0 { model.syncNotice = nil } })) {
+                Button("OK") { model.syncNotice = nil }
+            } message: { Text(model.syncNotice ?? "") }
             .searchable(text: $query, prompt: "Tìm")
             .navigationTitle("uSafe")
             .navigationDestination(for: String.self) { id in ItemDetailView(id: id) }

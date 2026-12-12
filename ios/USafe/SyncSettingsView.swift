@@ -1,0 +1,218 @@
+import SwiftUI
+import VaultCore
+
+/// Cài đặt đồng bộ: kết nối máy chủ, xem thiết bị, ngắt đồng bộ.
+struct SyncSettingsView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Form {
+            if let cfg = model.syncState.config {
+                ConnectedSection(config: cfg)
+                if model.syncState.needsLogin {
+                    Section {
+                        Text("Máy chủ không nhận phiên đăng nhập của iPhone này nữa (có thể master password đã đổi ở máy khác). Đăng nhập lại bằng master password hiện tại của tài khoản.")
+                            .font(.callout)
+                        SyncLoginForm(mode: .relogin, server: cfg.server, account: cfg.account, device: cfg.device)
+                    }
+                }
+            } else {
+                Section {
+                    Text("Kho được mã hoá trên iPhone trước khi gửi đi. Máy chủ chỉ giữ dữ liệu đã mã hoá, không biết master password và không đọc được mục nào.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                Section("Tạo tài khoản từ kho này") {
+                    SyncLoginForm(mode: .create)
+                }
+                Section {
+                    SyncLoginForm(mode: .login)
+                } header: {
+                    Text("Hoặc đăng nhập tài khoản đã có")
+                } footer: {
+                    Text("Các mục đang có trên iPhone sẽ được gộp vào tài khoản. Từ đó kho mở bằng master password của tài khoản.")
+                }
+            }
+            ErrorText(message: model.errorMessage)
+        }
+        .navigationTitle("Đồng bộ")
+    }
+}
+
+private struct ConnectedSection: View {
+    @Environment(AppModel.self) private var model
+    let config: SyncConfig
+    @State private var info: AccountInfo?
+    @State private var confirmDisconnect = false
+    @State private var done: String?
+
+    var body: some View {
+        Section {
+            LabeledContent("Máy chủ", value: config.server)
+            LabeledContent("Tài khoản", value: config.account)
+            LabeledContent("Tên iPhone này", value: config.device)
+            SyncStatusText()
+            Button {
+                Task { await model.syncNow(showErrors: true) }
+            } label: {
+                if model.syncing { ProgressView() } else { Text("Đồng bộ ngay") }
+            }
+            .disabled(model.syncing || model.syncState.needsLogin)
+        } header: {
+            Text("Đang đồng bộ")
+        }
+
+        Section {
+            Button("Xem thiết bị đang đăng nhập") { Task { info = await model.syncAccountInfo() } }
+            if let info {
+                ForEach(info.devices) { d in
+                    VStack(alignment: .leading) {
+                        Text(d.current ? "\(d.device) (máy này)" : d.device)
+                        Text("Dùng lần cuối: \(d.lastUsed.prefix(10))").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Button("Đăng xuất mọi máy khác") {
+                Task {
+                    if await model.logoutOtherDevices() {
+                        done = "Đã đăng xuất các máy khác."
+                        info = await model.syncAccountInfo()
+                    }
+                }
+            }
+            if let done { Text(done).font(.callout).foregroundStyle(.secondary) }
+        } header: {
+            Text("Thiết bị")
+        } footer: {
+            Text("Mất máy: đăng xuất mọi máy khác rồi đổi master password, để máy đó không tải được dữ liệu mới.")
+        }
+
+        Section {
+            Button("Ngắt đồng bộ trên iPhone này", role: .destructive) { confirmDisconnect = true }
+                .confirmationDialog("Ngắt đồng bộ? Kho trên iPhone và dữ liệu trên máy chủ vẫn giữ nguyên.",
+                                    isPresented: $confirmDisconnect, titleVisibility: .visible) {
+                    Button("Ngắt đồng bộ", role: .destructive) { Task { await model.disconnectSync() } }
+                }
+        }
+    }
+}
+
+/// Dòng trạng thái đồng bộ ngắn, dùng ở Cài đặt và dưới danh sách.
+struct SyncStatusText: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let s = model.syncState
+        if s.config == nil {
+            EmptyView()
+        } else if s.needsLogin {
+            Text("Cần đăng nhập lại đồng bộ trong Cài đặt.").font(.caption).foregroundStyle(.red)
+        } else if let err = s.lastError {
+            Text("Chưa đồng bộ được: \(err)").font(.caption).foregroundStyle(.red)
+        } else if model.syncing {
+            Text("Đang đồng bộ…").font(.caption).foregroundStyle(.secondary)
+        } else if let at = s.lastSyncAt, let date = ISO8601DateFormatter.withFraction.date(from: at) ?? ISO8601DateFormatter().date(from: at) {
+            Text("Đồng bộ lần cuối \(date.formatted(.relative(presentation: .named)))").font(.caption).foregroundStyle(.secondary)
+        } else {
+            Text("Chưa đồng bộ lần nào.").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+extension ISO8601DateFormatter {
+    static let withFraction: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+}
+
+/// Ô nhập dùng chung cho: tạo tài khoản, đăng nhập (cả trên iPhone mới chưa có kho), đăng nhập lại.
+struct SyncLoginForm: View {
+    enum Mode { case create, login, relogin }
+    @Environment(AppModel.self) private var model
+    let mode: Mode
+    @State var server = ""
+    @State var account = ""
+    @State var device = "iPhone"
+    @State private var password = ""
+    @State private var signupCode = ""
+    @State private var localError: String?
+    var onDone: (() -> Void)?
+
+    init(mode: Mode, server: String = "", account: String = "", device: String = "iPhone", onDone: (() -> Void)? = nil) {
+        self.mode = mode
+        _server = State(initialValue: server)
+        _account = State(initialValue: account)
+        _device = State(initialValue: device)
+        self.onDone = onDone
+    }
+
+    var body: some View {
+        if mode != .relogin {
+            TextField("Địa chỉ máy chủ (https://…)", text: $server)
+                .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+            TextField("Tên tài khoản", text: $account)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+            TextField("Tên iPhone này (để nhận ra trong danh sách thiết bị)", text: $device)
+        }
+        SecureField(mode == .create ? "Master password của kho này" : "Master password của tài khoản", text: $password)
+            .textContentType(.password)
+        if mode == .create {
+            TextField("Mã đăng ký (nếu máy chủ có đặt)", text: $signupCode)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+        }
+        ErrorText(message: localError)
+        Button {
+            Task { await submit() }
+        } label: {
+            if model.busy { ProgressView() } else { Text(title).bold() }
+        }
+        .disabled(model.busy || password.isEmpty)
+    }
+
+    private var title: String {
+        switch mode {
+        case .create: "Tạo tài khoản đồng bộ"
+        case .login: "Đăng nhập"
+        case .relogin: "Đăng nhập lại"
+        }
+    }
+
+    private func submit() async {
+        localError = nil
+        guard !server.trimmingCharacters(in: .whitespaces).isEmpty else { localError = "Nhập địa chỉ máy chủ."; return }
+        guard account.trimmingCharacters(in: .whitespaces).count >= 3 else { localError = "Tên tài khoản cần ít nhất 3 ký tự."; return }
+        let ok: Bool
+        switch mode {
+        case .create:
+            ok = await model.createSyncAccount(server: server, account: account, password: password, deviceName: device, signupCode: signupCode)
+        case .login, .relogin:
+            ok = await model.loginSync(server: server, account: account, password: password, deviceName: device)
+        }
+        if ok {
+            password = ""
+            onDone?()
+        }
+    }
+}
+
+/// Trên iPhone mới: đăng nhập tài khoản đồng bộ thay vì tạo kho mới.
+struct SyncLoginSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Text("Dùng tài khoản đồng bộ đã tạo ở máy khác (Chrome hoặc iPhone khác). Kho sẽ được tải về và mở bằng master password của tài khoản.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                Section { SyncLoginForm(mode: .login) { dismiss() } }
+                ErrorText(message: model.errorMessage)
+            }
+            .navigationTitle("Đăng nhập đồng bộ")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Huỷ") { dismiss() } } }
+        }
+    }
+}

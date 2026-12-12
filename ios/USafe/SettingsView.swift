@@ -24,6 +24,14 @@ struct SettingsView: View {
                     Text("Khoá được giữ trong Keychain của máy này, chỉ lấy ra sau khi \(BiometricKeyStore.biometryName) thành công.")
                 }
 
+                Section {
+                    NavigationLink {
+                        SyncSettingsView()
+                    } label: {
+                        LabeledContent("Đồng bộ giữa các thiết bị", value: model.syncConnected ? "Đang bật" : "Tắt")
+                    }
+                }
+
                 Section("Tự động điền") {
                     Text("Để điền mật khẩu trong Safari, Chrome và các app: mở Cài đặt > Cài đặt chung > Tự động điền & mật khẩu (iOS 18 trở lên) hoặc Cài đặt > Mật khẩu > Tuỳ chọn mật khẩu (iOS 17), rồi bật uSafe.")
                         .font(.callout)
@@ -31,11 +39,13 @@ struct SettingsView: View {
 
                 Section {
                     Button("Xuất file vault") { exporting = true }
-                    Button("Nhập file vault…") { importing = true }
+                    Button("Nhập file vault…") { importing = true }.disabled(model.syncConnected)
                 } header: {
                     Text("Sao lưu và chuyển máy")
                 } footer: {
-                    Text("File xuất ra vẫn được mã hoá bằng master password. Nhập file sẽ thay toàn bộ kho hiện tại.")
+                    Text(model.syncConnected
+                         ? "File xuất ra vẫn được mã hoá bằng master password. Khi đang đồng bộ thì không nhập file được, vì sẽ ghi đè kho chung."
+                         : "File xuất ra vẫn được mã hoá bằng master password. Nhập file sẽ thay toàn bộ kho hiện tại.")
                 }
 
                 Section { NavigationLink("Đổi master password") { ChangePasswordView() } }
@@ -53,7 +63,7 @@ struct SettingsView: View {
             .sheet(isPresented: Binding(get: { importData != nil }, set: { if !$0 { importData = nil } })) {
                 ImportPasswordSheet(data: importData ?? Data())
             }
-            .confirmationDialog("Xoá vĩnh viễn kho trên iPhone? Không lấy lại được nếu bạn chưa xuất file.",
+            .confirmationDialog("Xoá vĩnh viễn kho trên iPhone? Nếu đang đồng bộ, dữ liệu trên máy chủ và máy khác vẫn còn. Nếu không, chỉ lấy lại được từ file đã xuất.",
                                 isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Xoá kho", role: .destructive) { Task { await model.deleteVault(); dismiss() } }
             }
@@ -74,7 +84,9 @@ struct ChangePasswordView: View {
             SecureField("Mật khẩu hiện tại", text: $old).textContentType(.password)
             SecureField("Mật khẩu mới", text: $new).textContentType(.newPassword)
             SecureField("Nhập lại mật khẩu mới", text: $confirm).textContentType(.newPassword)
-            Text("File đã xuất trước đây vẫn mở bằng mật khẩu cũ. Nếu dùng cả extension Chrome, hãy xuất file mới và nhập lại vào Chrome.")
+            Text(model.syncConnected
+                 ? "Mật khẩu mới được đổi trên máy chủ trước. Các máy khác sẽ được hỏi đăng nhập lại bằng mật khẩu mới. File đã xuất trước đây vẫn mở bằng mật khẩu cũ."
+                 : "File đã xuất trước đây vẫn mở bằng mật khẩu cũ. Nếu dùng cả extension Chrome, hãy xuất file mới và nhập lại vào Chrome.")
                 .font(.caption).foregroundStyle(.secondary)
             ErrorText(message: localError ?? model.errorMessage)
             Button {

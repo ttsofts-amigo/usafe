@@ -18,6 +18,13 @@ final class AppModel {
     private(set) var file: VaultFile?
     private var key: SymmetricKey?
 
+    // Đồng bộ
+    private(set) var syncState = SyncState()
+    private(set) var syncing = false
+    var syncNotice: String?
+    private let store = SyncFileStore.shared
+    var syncConnected: Bool { syncState.config != nil }
+
     static let minMasterLength = 10
 
     init() { reload() }
@@ -25,6 +32,7 @@ final class AppModel {
     func reload() {
         do {
             file = try VaultStore.load()
+            syncState = (try? SyncFileStore.loadState()) ?? SyncState()
             screen = file == nil ? .setup : .locked
         } catch {
             errorMessage = error.localizedDescription
@@ -52,6 +60,7 @@ final class AppModel {
             let k = try await Task.detached { try Vault.unlock(file, masterPassword: password) }.value
             self.open(with: k, entries: try Vault.decryptAll(file, key: k))
         }
+        Task { await syncNow() }
     }
 
     func unlockWithBiometrics() async {
@@ -65,6 +74,7 @@ final class AppModel {
                 throw error
             }
         }
+        Task { await syncNow() }
     }
 
     private func open(with k: SymmetricKey, entries list: [Entry]) {
@@ -83,23 +93,29 @@ final class AppModel {
     // MARK: Sửa dữ liệu
 
     func save(id: String?, item: VaultItem) async -> Bool {
-        guard let file, let key else { return false }
-        return await run {
-            var it = item
-            it.updatedAt = Vault.nowISO()
-            let next = try Vault.upsert(file, id: id ?? Vault.newID(), item: it, key: key)
-            try self.commit(next)
-        }
+        guard let key else { return false }
+        var it = item
+        it.updatedAt = Vault.nowISO()
+        let itemID = id ?? Vault.newID()
+        let finalItem = it
+        let ok = await run { try await self.commit { try Vault.upsert($0, id: itemID, item: finalItem, key: key) } }
+        if ok { Task { await syncNow() } }
+        return ok
     }
 
     func delete(id: String) async {
-        guard let file else { return }
-        await run { try self.commit(Vault.delete(file, id: id)) }
+        if await run({ try await self.commit { Vault.delete($0, id: id) } }) { Task { await syncNow() } }
     }
 
-    private func commit(_ next: VaultFile) throws {
+    /// Sửa kho qua SyncFileStore: luôn sửa trên bản mới nhất trong file, kể cả khi vừa đồng bộ xong.
+    private func commit(_ op: @escaping @Sendable (VaultFile) throws -> VaultFile) async throws {
         guard let key else { return }
-        try VaultStore.save(next)
+        let next = try await store.transact { f, _ -> VaultFile in
+            guard let cur = f else { throw SyncError.message("Không tìm thấy kho trên máy.") }
+            let n = try op(cur)
+            f = n
+            return n
+        }
         file = next
         open(with: key, entries: try Vault.decryptAll(next, key: key))
     }
@@ -110,12 +126,36 @@ final class AppModel {
         }
     }
 
+    /// Đổi master password. Khi đang đồng bộ thì đổi trên máy chủ trước, máy khác sẽ được hỏi đăng nhập lại.
     func changePassword(old: String, new: String) async -> Bool {
         guard let file else { return false }
         return await run {
-            let next = try await Task.detached { try Vault.changeMasterPassword(file, old: old, new: new) }.value
-            try VaultStore.save(next)
-            self.file = next // khoá vault không đổi nên Face ID vẫn dùng được
+            let next: VaultFile
+            if let cfg = self.syncState.config {
+                guard !self.syncState.needsLogin else {
+                    throw SyncError.message("Đăng nhập lại đồng bộ trong Cài đặt trước khi đổi master password.")
+                }
+                let api = SyncAPI(server: cfg.server, token: cfg.token)
+                let (changed, st) = try await Sync.changePassword(api: api, file: file, state: self.syncState, old: old, new: new)
+                next = changed
+                self.syncState = try await self.store.transact { f, s -> SyncState in
+                    f?.kdf = changed.kdf
+                    f?.wrappedKey = changed.wrappedKey
+                    f?.updatedAt = changed.updatedAt
+                    s.config?.token = st.config?.token ?? ""
+                    s.needsLogin = false
+                    s.lastError = nil
+                    return s
+                }
+            } else {
+                next = try await Task.detached { try Vault.changeMasterPassword(file, old: old, new: new) }.value
+                try await self.store.transact { f, _ in
+                    f?.kdf = next.kdf
+                    f?.wrappedKey = next.wrappedKey
+                    f?.updatedAt = next.updatedAt
+                }
+            }
+            self.file = (try? VaultStore.load()) ?? next // khoá vault không đổi nên Face ID vẫn dùng được
         }
     }
 
@@ -129,6 +169,9 @@ final class AppModel {
     /// Nhập file vault (ví dụ xuất từ extension Chrome). Thay toàn bộ kho hiện tại.
     func importVault(data: Data, password: String) async -> Bool {
         await run {
+            guard !self.syncConnected else {
+                throw SyncError.message("Đang bật đồng bộ nên không nhập được (sẽ ghi đè kho chung). Ngắt đồng bộ trước, hoặc thêm mục ở máy khác.")
+            }
             let incoming = try Vault.parse(data)
             let k = try await Task.detached { try Vault.unlock(incoming, masterPassword: password) }.value
             let list = try Vault.decryptAll(incoming, key: k)
@@ -141,7 +184,12 @@ final class AppModel {
 
     func deleteVault() async {
         await run {
+            if let cfg = self.syncState.config {
+                try? await SyncAPI(server: cfg.server, token: cfg.token).logout() // chỉ đăng xuất máy này, dữ liệu trên máy chủ còn nguyên
+            }
             try VaultStore.remove()
+            try SyncFileStore.removeState()
+            self.syncState = SyncState()
             BiometricKeyStore.remove()
             ASCredentialIdentityStore.shared.removeAllCredentialIdentities(nil)
             self.file = nil
@@ -149,6 +197,113 @@ final class AppModel {
             self.entries = []
             self.screen = .setup
         }
+    }
+
+    // MARK: Đồng bộ
+
+    /// Một lượt đồng bộ. Chạy sau khi mở khoá, sau mỗi lần sửa, khi kéo danh sách xuống và khi mở lại app.
+    func syncNow(showErrors: Bool = false) async {
+        guard let key, syncState.config != nil, !syncState.needsLogin, !syncing else { return }
+        syncing = true
+        defer { syncing = false }
+        do {
+            let summary = try await Sync.run(store: store, key: key)
+            if summary.conflicts > 0 {
+                syncNotice = "Có \(summary.conflicts) mục bị sửa ở hai nơi cùng lúc. Bản cũ hơn được giữ lại thành mục có chữ \"bản xung đột\"."
+            }
+        } catch {
+            if showErrors { errorMessage = error.localizedDescription }
+        }
+        await refreshFromStore()
+    }
+
+    /// Đọc lại kho và trạng thái từ file sau khi đồng bộ.
+    private func refreshFromStore() async {
+        guard let pair = try? await store.transact({ f, s in (f, s) }) else { return }
+        let (f, s) = pair
+        syncState = s
+        guard let f else { return }
+        let changed = f != file
+        file = f
+        if changed, let key, screen == .unlocked, let list = try? Vault.decryptAll(f, key: key) {
+            open(with: key, entries: list)
+        }
+    }
+
+    private func device(_ name: String) -> String {
+        let t = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty ? "iPhone" : String(t.prefix(60))
+    }
+
+    /// Tạo tài khoản đồng bộ từ kho đang có trên iPhone.
+    func createSyncAccount(server: String, account: String, password: String, deviceName: String, signupCode: String) async -> Bool {
+        guard let file else { return false }
+        let ok = await run {
+            let api = SyncAPI(server: try SyncAPI.normalize(server))
+            let st = try await Sync.createAccount(api: api, file: file, password: password, account: account,
+                                                  device: self.device(deviceName), signupCode: signupCode)
+            try await self.store.transact { _, s in s = st }
+            self.syncState = st
+        }
+        if ok { await syncNow(showErrors: true) }
+        return ok
+    }
+
+    /// Đăng nhập tài khoản đã có. Dùng cho iPhone mới (chưa có kho), cho iPhone đã có kho riêng (gộp lại),
+    /// và để đăng nhập lại khi master password đã đổi ở máy khác.
+    func loginSync(server: String, account: String, password: String, deviceName: String) async -> Bool {
+        let local: (file: VaultFile, key: SymmetricKey)? = {
+            if let file, let key { return (file, key) } else { return nil }
+        }()
+        let old = syncState
+        let ok = await run {
+            if self.file != nil && local == nil { throw SyncError.message("Mở khoá kho trên iPhone trước.") }
+            let api = SyncAPI(server: try SyncAPI.normalize(server))
+            let (nf, nk, st) = try await Sync.login(api: api, password: password, account: account,
+                                                    device: self.device(deviceName), local: local)
+            let sameKey = local.map { Sync.same($0.key, nk) } ?? false
+            var next = st
+            if sameKey, let cfg = old.config, cfg.server == st.config?.server, cfg.account == st.config?.account {
+                // Đăng nhập lại cùng tài khoản: giữ phần đã đồng bộ để khỏi tải lại và khỏi sinh bản xung đột.
+                next = old
+                next.config = st.config
+                next.needsLogin = false
+                next.lastError = nil
+            }
+            let saved = next
+            try await self.store.transact { f, s in
+                f = nf
+                s = saved
+            }
+            if !sameKey { BiometricKeyStore.remove() } // khoá kho đã đổi sang khoá của tài khoản
+            self.file = nf
+            self.syncState = saved
+            self.open(with: nk, entries: try Vault.decryptAll(nf, key: nk))
+        }
+        if ok { await syncNow(showErrors: true) }
+        return ok
+    }
+
+    /// Ngắt đồng bộ trên iPhone này. Kho trên máy và dữ liệu trên máy chủ giữ nguyên.
+    func disconnectSync() async {
+        let cfg = syncState.config
+        await run {
+            if let cfg { try? await SyncAPI(server: cfg.server, token: cfg.token).logout() }
+            try await self.store.transact { _, s in s = SyncState() }
+            self.syncState = SyncState()
+        }
+    }
+
+    func syncAccountInfo() async -> AccountInfo? {
+        guard let cfg = syncState.config else { return nil }
+        var info: AccountInfo?
+        await run { info = try await SyncAPI(server: cfg.server, token: cfg.token).account() }
+        return info
+    }
+
+    func logoutOtherDevices() async -> Bool {
+        guard let cfg = syncState.config else { return false }
+        return await run { try await SyncAPI(server: cfg.server, token: cfg.token).logoutOthers() }
     }
 
     // MARK: Gợi ý trên bàn phím
