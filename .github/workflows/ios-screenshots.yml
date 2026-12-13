@@ -3,9 +3,8 @@
 name: iOS screenshots
 
 on:
+  # Chỉ chạy khi gọi tay (Actions > iOS screenshots > Run workflow) để tiết kiệm phút máy macOS.
   workflow_dispatch:
-  push:
-    paths: ["ios/USafe/**", "ios/Shared/**", "ios/tools/screenshots.sh", ".github/workflows/ios-screenshots.yml"]
 
 concurrency:
   group: ios-shots-${{ github.ref }}
