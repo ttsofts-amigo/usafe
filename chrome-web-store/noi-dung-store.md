@@ -115,8 +115,11 @@ Lưu ý: vì bản 0.3.0 thêm quyền trên mọi trang, Chrome sẽ tạm tắ
 **Remote code:** chọn **No, I am not using remote code**. Nếu được hỏi lý do, dán: *All JavaScript and WebAssembly (hash-wasm) is bundled in the package. Sync only sends and receives encrypted JSON data; the optional breach check only downloads a list of hash suffixes from api.pwnedpasswords.com.*
 
 **Data usage (khai báo dữ liệu):**
-- Đánh dấu **Authentication information**: extension lưu mật khẩu người dùng nhập vào, ở dạng đã mã hoá. Nếu bật đồng bộ, dữ liệu đã mã hoá được gửi tới máy chủ do chính người dùng chọn và vận hành, không gửi cho nhà phát triển.
-- Không đánh dấu các mục còn lại (lịch sử duyệt web, vị trí, tài chính, sức khoẻ, liên lạc, nội dung trang web, hoạt động người dùng…).
+- Đánh dấu **Personally identifiable information**: tên đăng nhập (thường là email) và tên chủ thẻ người dùng lưu trong kho.
+- Đánh dấu **Financial and payment information**: từ 0.3.0 người dùng lưu được số thẻ thanh toán.
+- Đánh dấu **Authentication information**: mật khẩu, mã 2FA mà người dùng lưu.
+- Cả ba đều được mã hoá trên máy; nếu bật đồng bộ, dữ liệu đã mã hoá được gửi tới máy chủ do chính người dùng chọn và vận hành, không gửi cho nhà phát triển.
+- Không đánh dấu các mục còn lại (sức khoẻ, liên lạc cá nhân, vị trí, lịch sử duyệt web, hoạt động người dùng, nội dung trang web).
 - Đánh dấu cả ba cam kết:
   - I do not sell or transfer user data to third parties, outside of the approved use cases
   - I do not use or transfer user data for purposes that are unrelated to my item's single purpose
