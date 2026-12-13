@@ -17,6 +17,14 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Chọn Xcode 26 trở lên (App Store bắt buộc)
+        run: |
+          ls -d /Applications/Xcode*.app
+          x=$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sed -E 's/.*Xcode_([0-9.]+)[^/]*\.app/\1 &/' | sort -V | tail -1 | cut -d' ' -f2)
+          sudo xcode-select -s "$x/Contents/Developer"
+          xcodebuild -version
+          major=$(xcodebuild -version | awk 'NR==1{split($2,v,"."); print v[1]}')
+          if [ "$major" -lt 26 ]; then echo "::error::Máy build chỉ có Xcode $major, App Store cần Xcode 26 trở lên."; exit 1; fi
       - name: Chụp ảnh
         run: ios/tools/screenshots.sh
       - name: Ảnh thu nhỏ trong log (để xem nhanh khi không tải được artifact)

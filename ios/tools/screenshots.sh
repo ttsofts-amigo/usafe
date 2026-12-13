@@ -12,7 +12,7 @@ BID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
 SCENES=(list detail generator settings locked)
 
 # Khổ App Store yêu cầu: iPhone 6.9" và iPad 13".
-for spec in "iphone-6.9|iPhone 16 Pro Max" "ipad-13|iPad Pro 13-inch (M4)"; do
+for spec in "iphone-6.9|iPhone 17 Pro Max" "ipad-13|iPad Pro 13-inch (M5)"; do
   slug=${spec%%|*}; model=${spec#*|}
   udid=$(xcrun simctl create "uSafe $slug" "$model")
   xcrun simctl boot "$udid"
