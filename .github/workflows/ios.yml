@@ -1,0 +1,50 @@
+# Build và kiểm tra app iPhone trên máy macOS của GitHub (repo không có máy Mac để build).
+# Chưa ký số, chưa tải lên App Store: chỉ kiểm tra mã biên dịch được và test chạy đúng.
+name: iOS
+
+on:
+  push:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vaultcore-tests:
+    name: Test VaultCore
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Phiên bản Xcode
+        run: xcodebuild -version && swift --version
+      - name: swift test
+        working-directory: ios/VaultCore
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee ../../vaultcore-test.log
+      - name: Đưa lỗi lên thành chú thích
+        if: failure()
+        run: python3 ios/tools/ci_annotate.py vaultcore-test.log
+
+  build-app:
+    name: Build app (máy ảo iPhone)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -list -project USafe.xcodeproj
+          xcodebuild build \
+            -project USafe.xcodeproj -scheme USafe \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../build.log
+      - name: Đưa lỗi lên thành chú thích
+        if: failure()
+        run: python3 ios/tools/ci_annotate.py build.log
