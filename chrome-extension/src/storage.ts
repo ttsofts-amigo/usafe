@@ -9,8 +9,12 @@ import { emptySyncState, SyncState, SyncStore } from "./core/sync";
 
 export interface Settings {
   autoLockMinutes: number;
+  /** Hỏi lưu khi đăng nhập trên trang. */
+  captureLogins: boolean;
+  /** Tên miền không bao giờ hỏi lưu (người dùng chọn "Không bao giờ cho trang này"). */
+  neverSave: string[];
 }
-export const DEFAULT_SETTINGS: Settings = { autoLockMinutes: 15 };
+export const DEFAULT_SETTINGS: Settings = { autoLockMinutes: 15, captureLogins: true, neverSave: [] };
 const ALARM = "autolock";
 
 export async function loadVault(): Promise<VaultFile | null> {

@@ -14,6 +14,15 @@ await build({
   sourcemap: false,
   legalComments: "none",
 });
+// Content script không được là ES module: đóng gói riêng dạng IIFE.
+await build({
+  entryPoints: ["src/capture.ts"],
+  outdir: "dist",
+  bundle: true,
+  format: "iife",
+  target: "chrome116",
+  legalComments: "none",
+});
 cpSync("public", "dist", { recursive: true });
 for (const f of ["popup.html", "options.html", "popup.css"]) cpSync(`src/${f}`, `dist/${f}`);
 console.log("Đã đóng gói vào dist/");

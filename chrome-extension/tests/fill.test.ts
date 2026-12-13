@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
-import { fillCredentials } from "../src/fill";
+import { fillCard, fillCredentials } from "../src/fill";
 
 // jsdom không tính kích thước; coi mọi ô đang hiện là có kích thước.
 HTMLElement.prototype.getBoundingClientRect = function () {
@@ -48,5 +48,26 @@ describe("điền mật khẩu vào trang", () => {
   it("không có ô nào thì báo", () => {
     document.body.innerHTML = `<p>Xin chào</p>`;
     expect(fillCredentials(host(), "andy", "pw")).toBe("no-fields");
+  });
+});
+
+describe("điền thẻ thanh toán", () => {
+  const card = { holder: "NGUYEN VAN MINH", number: "4111111111111111", expiry: "04/29", cvv: "123" };
+  beforeEach(() => { document.body.innerHTML = ""; });
+
+  it("điền theo autocomplete, tháng/năm tách riêng", () => {
+    document.body.innerHTML = `<form>
+      <input id="n" autocomplete="cc-name"><input id="c" autocomplete="cc-number">
+      <select id="m" autocomplete="cc-exp-month"><option value="">--</option><option value="04">04</option></select>
+      <input id="y" autocomplete="cc-exp-year"><input id="v" type="password" name="cvc"></form>`;
+    expect(fillCard(host(), card)).toBe(true);
+    const v = (id: string) => (document.getElementById(id) as HTMLInputElement).value;
+    expect([v("n"), v("c"), v("m"), v("v")]).toEqual(["NGUYEN VAN MINH", "4111111111111111", "04", "123"]);
+    expect(["29", "2029"]).toContain(v("y"));
+  });
+
+  it("không điền khi trang khác tên miền", () => {
+    document.body.innerHTML = `<input autocomplete="cc-number">`;
+    expect(fillCard("evil.example", card)).toBe(false);
   });
 });

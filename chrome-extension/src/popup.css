@@ -55,3 +55,19 @@ button:disabled { opacity: .5; cursor: default; }
 .sync-line { font-size: 12px; color: var(--muted); margin: 10px 2px 0; min-height: 1em; }
 .sync-line.error { color: var(--danger); }
 .devices { margin: 0; padding-left: 18px; font-size: 13px; }
+.item .kind { width: 18px; text-align: center; flex: none; }
+.hint { font-size: 12px; color: var(--muted); }
+.small { font-size: 12px; }
+.grow { flex: 1; }
+.totp { font-size: 15px; letter-spacing: .04em; }
+.totp.error { font-size: 12px; letter-spacing: 0; }
+.history { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.history summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.history .row { margin-top: 6px; }
+.row.two > .field { flex: 1; min-width: 0; }
+select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; flex: 1; }
+.pending { border: 1px solid var(--accent); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.health-list { margin: 0; padding-left: 18px; font-size: 13px; }
+.badge { font-size: 11px; border-radius: 6px; padding: 1px 6px; background: var(--card); border: 1px solid var(--line); margin-left: 6px; }
+.badge.bad { color: var(--danger); border-color: var(--danger); }
+button.link { border: 0; background: none; color: var(--muted); padding: 6px 4px; }

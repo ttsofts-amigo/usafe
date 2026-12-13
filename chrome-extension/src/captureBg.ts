@@ -1,0 +1,110 @@
+// Phần nền của "hỏi lưu khi đăng nhập": nhận đăng nhập vừa bắt được từ trang, quyết định lưu mới/cập nhật,
+// giữ tạm lời hỏi (trong chrome.storage.session, chỉ phần đáng tin của extension đọc được) và lưu khi người dùng đồng ý.
+import { capturedItem, decideCapture, updatedItem } from "./core/capture";
+import { hostOf } from "./core/match";
+import { decryptAll, decryptItem, newItemId, upsertItem } from "./core/vault";
+import { loadSettings, loadVault, peekKey, saveSettings, updateVault } from "./storage";
+import type { PromptInfo } from "./capture";
+
+export const PENDING_TTL_MS = 3 * 60_000;
+
+export interface Pending {
+  tabId: number;
+  url: string;
+  host: string;
+  username: string;
+  password: string;
+  at: number;
+}
+
+type PendingMap = Record<string, Pending>;
+
+async function loadPending(): Promise<PendingMap> {
+  const { capturePending } = await chrome.storage.session.get("capturePending");
+  const map = (capturePending ?? {}) as PendingMap;
+  const now = Date.now();
+  for (const k of Object.keys(map)) if (now - map[k].at > PENDING_TTL_MS) delete map[k];
+  return map;
+}
+
+const savePending = (map: PendingMap) => chrome.storage.session.set({ capturePending: map });
+
+const baseHost = (h: string) => h.replace(/^www\./, "");
+
+async function setBadge(tabId: number, on: boolean) {
+  await chrome.action?.setBadgeText({ tabId, text: on ? "1" : "" }).catch(() => {});
+  if (on) await chrome.action?.setBadgeBackgroundColor({ tabId, color: "#2f6fde" }).catch(() => {});
+}
+
+/** Đọc lời hỏi đang chờ của tab, kèm việc cần làm (mới/cập nhật/đang khoá). null nếu không cần hỏi. */
+export async function promptFor(tabId: number, pageUrl?: string): Promise<PromptInfo | null> {
+  const p = (await loadPending())[tabId];
+  if (!p) return null;
+  // Chỉ hỏi trên cùng trang web đã đăng nhập (sau khi chuyển trang vẫn cùng tên miền).
+  if (pageUrl && baseHost(hostOf(pageUrl) ?? "") !== baseHost(p.host)) return null;
+  const key = await peekKey();
+  const file = await loadVault();
+  if (!key || !file) return { kind: "locked", host: baseHost(p.host), title: baseHost(p.host) };
+  const d = decideCapture(await decryptAll(key, file), p.url, p.username, p.password);
+  if (d.kind === "same") {
+    await clearPending(tabId);
+    return null;
+  }
+  return { kind: d.kind, host: baseHost(p.host), title: d.title };
+}
+
+export async function clearPending(tabId: number) {
+  const map = await loadPending();
+  delete map[tabId];
+  await savePending(map);
+  await setBadge(tabId, false);
+}
+
+/** Trang báo vừa gửi form đăng nhập. */
+export async function onSubmitted(tabId: number, pageUrl: string, username: string, password: string): Promise<PromptInfo | null> {
+  const settings = await loadSettings();
+  const host = hostOf(pageUrl);
+  if (!settings.captureLogins || !host || !password || !(await loadVault())) return null;
+  if (settings.neverSave.includes(baseHost(host))) return null;
+  const map = await loadPending();
+  map[tabId] = { tabId, url: pageUrl, host, username, password, at: Date.now() };
+  await savePending(map);
+  const prompt = await promptFor(tabId);
+  if (prompt) await setBadge(tabId, true);
+  return prompt;
+}
+
+export type Decision = "save" | "never" | "dismiss";
+
+/** Người dùng trả lời lời hỏi. Lưu cần kho đang mở. */
+export async function decide(tabId: number, decision: Decision): Promise<{ ok: boolean; kind?: "new" | "update"; locked?: boolean }> {
+  const p = (await loadPending())[tabId];
+  if (!p) return { ok: false };
+  if (decision === "never") {
+    const s = await loadSettings();
+    const h = baseHost(p.host);
+    if (!s.neverSave.includes(h)) await saveSettings({ ...s, neverSave: [...s.neverSave, h].sort() });
+    await clearPending(tabId);
+    return { ok: true };
+  }
+  if (decision === "dismiss") {
+    await clearPending(tabId);
+    return { ok: true };
+  }
+  const key = await peekKey();
+  if (!key) return { ok: false, locked: true };
+  let kind: "new" | "update" = "new";
+  await updateVault(async (file) => {
+    const entries = await decryptAll(key, file);
+    const d = decideCapture(entries, p.url, p.username, p.password);
+    if (d.kind === "same") return file;
+    if (d.kind === "update") {
+      kind = "update";
+      const enc = file.items.find((e) => e.id === d.id)!;
+      return upsertItem(file, key, d.id, updatedItem(await decryptItem(key, enc), p.password));
+    }
+    return upsertItem(file, key, newItemId(), capturedItem(p.url, p.username, p.password));
+  });
+  await clearPending(tabId);
+  return { ok: true, kind };
+}

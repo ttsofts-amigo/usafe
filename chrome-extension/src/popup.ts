@@ -1,9 +1,13 @@
 // Cửa sổ nhỏ hiện ra khi bấm biểu tượng extension.
 import { DecryptError } from "./core/crypto";
-import { createVault, decryptAll, deleteItem, newItemId, nowIso, unlockVault, upsertItem, VaultFile, VaultItem } from "./core/vault";
+import {
+  createVault, decryptAll, deleteItem, ItemType, ITEM_TYPES, itemType, newItemId, nowIso, unlockVault, upsertItem, VaultFile, VaultItem,
+  withPasswordHistory,
+} from "./core/vault";
+import { parseTotp, totpCode, totpRemaining } from "./core/totp";
 import { hostOf, urlMatches } from "./core/match";
 import { DEFAULT_GENERATOR, generatePassword, GeneratorOptions } from "./core/generator";
-import { fillCredentials, FillResult } from "./fill";
+import { fillCard, fillCredentials, FillResult } from "./fill";
 import { getKey, loadSyncState, loadVault, lock, rememberKey, saveVault, updateVault } from "./storage";
 import type { SyncReply } from "./syncRunner";
 import { errorText, field, h, render, toast } from "./ui";
@@ -153,20 +157,42 @@ function showUnlock() {
 }
 
 // ---------- Danh sách ----------
+const typeIcon: Record<ItemType, string> = { login: "🔑", note: "📝", card: "💳", wifi: "📶" };
+const typeLabel = (k: ItemType) => ({ login: t().typeLogin, note: t().typeNote, card: t().typeCard, wifi: t().typeWifi })[k];
+const last4 = (n: string) => (n.replace(/\s/g, "").length >= 4 ? "•••• " + n.replace(/\s/g, "").slice(-4) : n);
+
 function itemRow(e: Entry, withFill: boolean) {
+  const k = itemType(e.item);
   const first = e.item.urls.map(hostOf).find(Boolean) ?? "";
+  const sub = k === "login" ? e.item.username || first
+    : k === "card" ? last4(e.item.card?.number ?? "")
+      : k === "wifi" ? e.item.wifi?.ssid ?? "" : typeLabel(k);
+  const btn = (title: string, label: string, run: () => void, cls = "icon") =>
+    h("button", { class: cls, title, onclick: (ev: Event) => { ev.stopPropagation(); run(); } }, label);
   return h("div", { class: "item", onclick: () => showEdit(e) },
+    h("span", { class: "kind", "aria-hidden": "true" }, typeIcon[k]),
     h("div", { class: "text" },
       h("div", { class: "title" }, e.item.title || first || t().untitled),
-      h("div", { class: "sub" }, e.item.username || first)),
-    withFill ? h("button", { class: "primary", onclick: (ev: Event) => { ev.stopPropagation(); void fill(e); } }, t().fill) : null,
-    h("button", { class: "icon", title: t().copyPassword, onclick: (ev: Event) => { ev.stopPropagation(); void copy(e.item.password, t().copiedPassword); } }, "⧉"),
+      h("div", { class: "sub" }, sub)),
+    withFill && k === "login" ? btn(t().fill, t().fill, () => void fill(e), "primary") : null,
+    k === "card" && tab ? btn(t().fillCard, "↧", () => void fillCardInto(e)) : null,
+    e.item.totp ? btn(t().copyTotp, "2FA", () => void copyTotp(e.item.totp!)) : null,
+    k === "card" ? btn(t().copyCardNumber, "⧉", () => void copy(e.item.card?.number ?? "", t().copiedCardNumber))
+      : k === "note" ? null
+        : btn(t().copyPassword, "⧉", () => void copy(e.item.password, t().copiedPassword)),
   );
+}
+
+async function copyTotp(raw: string) {
+  const spec = parseTotp(raw);
+  if (!spec) return toast(t().totpInvalid);
+  await copy(await totpCode(spec), t().copiedTotp);
 }
 
 function matches(e: Entry, q: string) {
   if (!q) return true;
-  const hay = `${e.item.title} ${e.item.username} ${e.item.urls.join(" ")} ${e.item.notes}`.toLocaleLowerCase(locale());
+  const it = e.item;
+  const hay = `${it.title} ${it.username} ${it.urls.join(" ")} ${it.notes} ${it.wifi?.ssid ?? ""} ${it.card?.holder ?? ""}`.toLocaleLowerCase(locale());
   return q.toLocaleLowerCase(locale()).split(/\s+/).every((w) => hay.includes(w));
 }
 
@@ -177,7 +203,7 @@ function showList() {
   const search = h("input", { type: "search", placeholder: t().search, value: query, autofocus: true });
   const body = h("div", { class: "body" });
   const draw = () => {
-    const forTab = tab ? entries.filter((e) => urlMatches(tab!.url, e.item.urls)) : [];
+    const forTab = tab ? entries.filter((e) => itemType(e.item) === "login" && urlMatches(tab!.url, e.item.urls)) : [];
     const shown = entries.filter((e) => matches(e, query));
     const nodes: Node[] = [];
     if (tab && !query) {
@@ -194,6 +220,8 @@ function showList() {
   };
   search.addEventListener("input", () => { query = search.value.trim(); draw(); });
   draw();
+  const pendingSlot = h("div", {});
+  void showPendingCapture(pendingSlot);
   render(app,
     h("div", { class: "toolbar" },
       search,
@@ -201,9 +229,35 @@ function showList() {
       h("button", { class: "icon", title: t().settings, onclick: () => chrome.runtime.openOptionsPage() }, "⚙"),
       h("button", { class: "icon", title: t().lock, onclick: async () => { await lock(); key = null; entries = []; showUnlock(); } }, "🔒"),
     ),
+    pendingSlot,
     body,
     syncLine);
   search.focus();
+}
+
+/** Thẻ hỏi lưu đăng nhập vừa dùng trên tab này (khi trang không kịp hỏi, hoặc lúc đó kho đang khoá). */
+async function showPendingCapture(slot: HTMLElement) {
+  if (!tab) return;
+  const p = await chrome.runtime.sendMessage({ type: "capture-pending", tabId: tab.id })
+    .catch(() => null) as { kind: "new" | "update" | "locked"; host: string; title: string; username: string } | null;
+  if (!p || p.kind === "locked") return;
+  const answer = (decision: string) => async () => {
+    const r = await chrome.runtime.sendMessage({ type: "capture-decision", tabId: tab!.id, decision }).catch(() => null) as { ok?: boolean; kind?: string } | null;
+    slot.replaceChildren();
+    if (r?.ok && decision === "save") {
+      toast(r.kind === "update" ? t().captureUpdated : t().captureSaved);
+      file = await loadVault();
+      await afterUnlock();
+    }
+  };
+  slot.replaceChildren(h("div", { class: "pending" },
+    h("strong", {}, p.kind === "update" ? t().captureUpdateTitle(p.title) : t().captureNewTitle(p.host)),
+    p.username ? h("span", { class: "muted" }, p.username) : null,
+    h("div", { class: "actions" },
+      h("button", { class: "link", onclick: answer("never") }, t().captureNever),
+      h("span", { class: "spacer" }),
+      h("button", { onclick: answer("dismiss") }, t().captureNotNow),
+      h("button", { class: "primary", onclick: answer("save") }, p.kind === "update" ? t().captureUpdate : t().captureSave))));
 }
 
 async function copy(text: string, msg: string) {
@@ -228,8 +282,32 @@ async function fill(e: Entry) {
       args: [tab.host, e.item.username, e.item.password],
     });
     const r = res?.result as FillResult | undefined;
+    const spec = e.item.totp ? parseTotp(e.item.totp) : null;
+    const done = r === "filled" || r === "password-only";
+    if (done && spec) {
+      await navigator.clipboard.writeText(await totpCode(spec));
+      toast(t().filledWithTotp);
+      setTimeout(() => window.close(), 1500);
+      return;
+    }
     toast(r ? fillMessages()[r] : t().fillFailed);
-    if (r === "filled" || r === "password-only") setTimeout(() => window.close(), 600);
+    if (done) setTimeout(() => window.close(), 600);
+  } catch (ex) {
+    toast(t().fillFailedWith(errorText(ex)));
+  }
+}
+
+async function fillCardInto(e: Entry) {
+  if (!tab || !e.item.card) return;
+  try {
+    const results = await chrome.scripting.executeScript({
+      target: { tabId: tab.id, allFrames: true },
+      func: fillCard,
+      args: [tab.host, e.item.card],
+    });
+    const ok = results.some((r) => r.result === true);
+    toast(ok ? t().fillCardDone : t().fillCardNoFields);
+    if (ok) setTimeout(() => window.close(), 600);
   } catch (ex) {
     toast(t().fillFailedWith(errorText(ex)));
   }
@@ -258,34 +336,129 @@ function generatorPanel(onUse: (pw: string) => void) {
     h("div", { class: "actions" }, h("button", { type: "button", class: "primary", onclick: () => onUse(out.value) }, t().usePassword)));
 }
 
-function showEdit(existing: Entry | null) {
-  onList = false;
-  const it = existing?.item;
-  const site = tab ? new URL(tab.url).origin : "";
-  const title = h("input", { type: "text", value: it?.title ?? (tab && !existing ? tab.host : "") });
-  const user = h("input", { type: "text", value: it?.username ?? "", autocomplete: "off" });
-  const pw = h("input", { type: "password", class: "mono", value: it?.password ?? "", autocomplete: "off" });
-  const urls = h("textarea", { rows: 2 });
-  urls.value = (it?.urls ?? (site ? [site] : [])).join("\n");
-  const notes = h("textarea", { rows: 3 });
-  notes.value = it?.notes ?? "";
-  const genSlot = h("div", {});
-  const err = h("p", { class: "error" });
+function totpField(value: string) {
+  const input = h("input", { type: "text", class: "mono", value, autocomplete: "off", spellcheck: "false" });
+  const code = h("span", { class: "totp mono" });
+  let timer: number | undefined;
+  const tick = async () => {
+    const spec = parseTotp(input.value);
+    if (!input.value.trim()) { code.textContent = ""; return; }
+    if (!spec) { code.textContent = t().totpInvalid; code.className = "totp error"; return; }
+    const c = await totpCode(spec);
+    code.className = "totp mono";
+    code.textContent = `${c.slice(0, Math.ceil(c.length / 2))} ${c.slice(Math.ceil(c.length / 2))} · ${totpRemaining(spec)}s`;
+  };
+  input.addEventListener("input", () => void tick());
+  void tick();
+  timer = window.setInterval(() => { if (!input.isConnected) clearInterval(timer); else void tick(); }, 1000);
+  const node = h("div", { class: "field" },
+    h("span", {}, t().totp),
+    h("div", { class: "row" }, input,
+      h("button", { type: "button", class: "icon", title: t().copyTotp, onclick: () => void copyTotp(input.value) }, "⧉")),
+    code,
+    h("p", { class: "hint" }, t().totpHelp + " " + t().totpNote));
+  return { node, input };
+}
 
+function historyList(it: VaultItem | undefined) {
+  if (!it?.history?.length) return null;
+  return h("details", { class: "history" },
+    h("summary", {}, t().history(it.history.length)),
+    ...it.history.map((x) => h("div", { class: "row" },
+      h("span", { class: "mono grow" }, "•".repeat(Math.min(12, x.password.length))),
+      h("span", { class: "muted small" }, t().changedOn(new Date(x.changedAt).toLocaleDateString(locale()))),
+      h("button", { type: "button", class: "icon", title: t().copy, onclick: () => copy(x.password, t().copiedPassword) }, "⧉"))));
+}
+
+function passwordInput(value: string) {
+  const pw = h("input", { type: "password", class: "mono", value, autocomplete: "off" });
+  const genSlot = h("div", {});
   const toggle = h("button", { type: "button", class: "icon", title: t().showHide, onclick: () => { pw.type = pw.type === "password" ? "text" : "password"; } }, "👁");
   const genBtn = h("button", { type: "button", class: "icon", title: t().generatePassword, onclick: () => {
     genSlot.replaceChildren(genSlot.childElementCount ? "" : generatorPanel((v) => { pw.value = v; pw.type = "text"; genSlot.replaceChildren(); }));
   } }, "🎲");
-
-  const form = h("form", { class: "section" },
-    h("h1", {}, existing ? t().editItem : t().addItem),
-    field(t().name, title),
-    field(t().username, user, h("button", { type: "button", class: "icon", title: t().copy, onclick: () => copy(user.value, t().copiedUsername) }, "⧉")),
+  const node = [
     field(t().password, pw, h("span", { class: "row" }, toggle, genBtn,
       h("button", { type: "button", class: "icon", title: t().copy, onclick: () => copy(pw.value, t().copiedPassword) }, "⧉"))),
     genSlot,
-    field(t().urls, urls),
-    field(t().notes, notes),
+  ];
+  return { node, pw };
+}
+
+function showEdit(existing: Entry | null, kind: ItemType = existing ? itemType(existing.item) : "login") {
+  onList = false;
+  const it = existing?.item;
+  const site = tab ? new URL(tab.url).origin : "";
+  const err = h("p", { class: "error" });
+  const copyBtn = (input: HTMLInputElement, msg: string) =>
+    h("button", { type: "button", class: "icon", title: t().copy, onclick: () => copy(input.value, msg) }, "⧉");
+
+  const title = h("input", { type: "text", value: it?.title ?? (kind === "login" && tab && !existing ? tab.host : "") });
+  const notes = h("textarea", { rows: kind === "note" ? 8 : 3 });
+  notes.value = it?.notes ?? "";
+  const nodes: (Node | null)[] = [field(t().name, title)];
+
+  // Chọn loại khi thêm mới.
+  let typeSel: HTMLSelectElement | null = null;
+  if (!existing) {
+    typeSel = h("select", {}, ...ITEM_TYPES.map((k) => h("option", { value: k }, `${typeIcon[k]} ${typeLabel(k)}`)));
+    typeSel.value = kind;
+    typeSel.addEventListener("change", () => showEdit(null, typeSel!.value as ItemType));
+    nodes.unshift(field(t().itemType, typeSel));
+  }
+
+  let build: () => VaultItem | string; // trả chuỗi lỗi nếu không hợp lệ
+  const base = (): VaultItem => {
+    const now = nowIso();
+    return { ...(it ?? { username: "", password: "", urls: [], notes: "", createdAt: now }), type: kind === "login" ? undefined : kind,
+      title: title.value.trim(), notes: notes.value, createdAt: it?.createdAt ?? now, updatedAt: now } as VaultItem;
+  };
+
+  if (kind === "login") {
+    const user = h("input", { type: "text", value: it?.username ?? "", autocomplete: "off" });
+    const { node: pwNode, pw } = passwordInput(it?.password ?? "");
+    const totp = totpField(it?.totp ?? "");
+    const urls = h("textarea", { rows: 2 });
+    urls.value = (it?.urls ?? (site ? [site] : [])).join("\n");
+    nodes.push(field(t().username, user, copyBtn(user, t().copiedUsername)), ...pwNode, historyList(it),
+      field(t().urls, urls), totp.node, field(t().notes, notes));
+    build = () => {
+      const list = urls.value.split("\n").map((s) => s.trim()).filter(Boolean);
+      const bad = list.find((u) => !hostOf(u));
+      if (bad) return t().badUrl(bad);
+      if (!title.value.trim() && !list.length) return t().needTitleOrUrl;
+      if (totp.input.value.trim() && !parseTotp(totp.input.value)) return t().totpInvalid;
+      return { ...base(), username: user.value, password: pw.value, urls: list, totp: totp.input.value.trim() || undefined };
+    };
+  } else if (kind === "card") {
+    const c = it?.card;
+    const holder = h("input", { type: "text", value: c?.holder ?? "", autocomplete: "off" });
+    const number = h("input", { type: "text", class: "mono", value: c?.number ?? "", autocomplete: "off", inputmode: "numeric" });
+    const exp = h("input", { type: "text", class: "mono", value: c?.expiry ?? "", placeholder: "MM/YY", autocomplete: "off" });
+    const cvv = h("input", { type: "password", class: "mono", value: c?.cvv ?? "", autocomplete: "off", inputmode: "numeric" });
+    nodes.push(field(t().cardHolder, holder), field(t().cardNumber, number, copyBtn(number, t().copiedCardNumber)),
+      h("div", { class: "row two" }, field(t().cardExpiry, exp), field(t().cardCvv, cvv)), field(t().notes, notes));
+    build = () => {
+      if (!title.value.trim()) return t().needTitle;
+      return { ...base(), card: { holder: holder.value.trim(), number: number.value.replace(/\s/g, ""), expiry: exp.value.trim(), cvv: cvv.value.trim() } };
+    };
+  } else if (kind === "wifi") {
+    const ssid = h("input", { type: "text", value: it?.wifi?.ssid ?? "", autocomplete: "off" });
+    const sec = h("input", { type: "text", value: it?.wifi?.security ?? "WPA2", autocomplete: "off" });
+    const { node: pwNode, pw } = passwordInput(it?.password ?? "");
+    nodes.push(field(t().wifiSsid, ssid), ...pwNode, historyList(it), field(t().wifiSecurity, sec), field(t().notes, notes));
+    build = () => {
+      if (!title.value.trim() && !ssid.value.trim()) return t().needTitle;
+      return { ...base(), title: title.value.trim() || ssid.value.trim(), password: pw.value, wifi: { ssid: ssid.value.trim(), security: sec.value.trim() } };
+    };
+  } else {
+    nodes.push(field(t().noteContent, notes));
+    build = () => (title.value.trim() ? base() : t().needTitle);
+  }
+
+  const form = h("form", { class: "section" },
+    h("h1", {}, existing ? t().editItem : t().addItem),
+    ...nodes.filter((n): n is Node => n !== null),
     err,
     h("div", { class: "actions" },
       existing ? h("button", { type: "button", class: "danger", onclick: async () => {
@@ -299,21 +472,15 @@ function showEdit(existing: Entry | null) {
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const list = urls.value.split("\n").map((s) => s.trim()).filter(Boolean);
-    const bad = list.find((u) => !hostOf(u));
-    if (bad) return void (err.textContent = t().badUrl(bad));
-    if (!title.value.trim() && !list.length) return void (err.textContent = t().needTitleOrUrl);
-    const now = nowIso();
-    const item: VaultItem = {
-      title: title.value.trim(), username: user.value, password: pw.value, urls: list, notes: notes.value,
-      createdAt: it?.createdAt ?? now, updatedAt: now,
-    };
+    const built = build();
+    if (typeof built === "string") return void (err.textContent = built);
+    const item = withPasswordHistory(it, built, built.updatedAt);
     const id = existing?.id ?? newItemId();
     await persist((f) => upsertItem(f, key!, id, item));
     toast(t().saved);
   });
   render(app, form);
-  (existing ? user : title).focus();
+  (existing ? form.querySelector<HTMLElement>("input:not([type=hidden])") ?? title : title).focus();
 }
 
 document.documentElement.lang = locale();

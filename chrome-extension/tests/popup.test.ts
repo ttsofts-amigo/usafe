@@ -153,4 +153,78 @@ describe("popup", () => {
     await until(() => byText("h1", "uSafe đang khoá"));
     expect(fake.session.vaultKey).toBeUndefined();
   }, 30000);
+
+  it("thêm thẻ thanh toán và ghi chú bảo mật; thẻ có nút điền và chép số", async () => {
+    const fake = makeFakeChrome("https://shop.example.com/checkout");
+    await openPopup(fake);
+    await until(() => byText("h1", "Tạo kho mật khẩu"));
+    const [pw, pw2, ack] = inputs();
+    pw.value = pw2.value = "một câu dài dễ nhớ";
+    ack.checked = true;
+    submit();
+    await until(() => document.body.textContent?.includes("Kho đang trống"));
+    byText("button", "+")!.click();
+    await until(() => byText("h1", "Thêm mục"));
+    const sel = document.querySelector("select")!;
+    sel.value = "card";
+    sel.dispatchEvent(new Event("change"));
+    await until(() => document.body.textContent?.includes("Số thẻ"));
+    const [title, holder, number, exp, cvv] = inputs();
+    title.value = "Visa";
+    holder.value = "MINH NGUYEN";
+    number.value = "4111 1111 1111 1111";
+    exp.value = "01/29";
+    cvv.value = "123";
+    submit();
+    await until(() => document.body.textContent?.includes("•••• 1111"));
+    (document.querySelector('button[title="Điền thẻ"]') as HTMLButtonElement).click();
+    await until(() => fake.scriptCalls.length);
+    expect(fake.scriptCalls[0].target).toEqual({ tabId: 7, allFrames: true });
+    expect(fake.scriptCalls[0].args).toEqual(["shop.example.com", { holder: "MINH NGUYEN", number: "4111111111111111", expiry: "01/29", cvv: "123" }]);
+
+    byText("button", "+")!.click();
+    await until(() => byText("h1", "Thêm mục"));
+    const sel2 = document.querySelector("select")!;
+    sel2.value = "note";
+    sel2.dispatchEvent(new Event("change"));
+    await until(() => document.body.textContent?.includes("Nội dung"));
+    const [ntitle, content] = inputs();
+    ntitle.value = "Mã két sắt";
+    content.value = "1234";
+    submit();
+    await until(() => document.body.textContent?.includes("Mã két sắt"));
+    expect(JSON.stringify(fake.local.vault)).not.toContain("1234");
+  }, 30000);
+
+  it("sửa mục không làm mất trường lạ; đổi mật khẩu thì vào lịch sử; 2FA được chép khi điền", async () => {
+    const fake = makeFakeChrome("https://github.com/login");
+    (globalThis as any).chrome = fake.chrome;
+    vi.resetModules();
+    const vault = await import("../src/core/vault");
+    const storage = await import("../src/storage");
+    const { file, vaultKey } = await vault.createVault("một câu dài dễ nhớ");
+    const future = vault.itemFromJson({ title: "GitHub", username: "minh", password: "cu", urls: ["https://github.com"], notes: "",
+      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", totp: "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", passkeys: [{ id: "k" }] });
+    await storage.saveVault(await vault.upsertItem(file, vaultKey, "A", future));
+    await storage.rememberKey(vaultKey);
+    await openPopup(fake);
+    await until(() => byText("button", "Điền"));
+    byText("button", "Điền")!.click();
+    await until(() => (navigator.clipboard.writeText as any).mock.calls.length);
+    expect((navigator.clipboard.writeText as any).mock.calls[0][0]).toMatch(/^\d{6}$/);
+
+    await openPopup(fake);
+    await until(() => document.querySelector(".item .title"));
+    (document.querySelector(".item") as HTMLElement).click();
+    await until(() => byText("h1", "Sửa mục"));
+    const pass = inputs().find((i) => i.type === "password")!;
+    pass.value = "moi";
+    submit();
+    await until(() => document.body.textContent?.includes("Tất cả (1)"));
+    const [e] = await vault.decryptAll(vaultKey, (await storage.loadVault())!);
+    expect(e.item.password).toBe("moi");
+    expect(e.item.history?.map((h) => h.password)).toEqual(["cu"]);
+    expect(e.item.totp).toBe("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ");
+    expect(e.item.extra).toEqual({ passkeys: [{ id: "k" }] });
+  }, 30000);
 });

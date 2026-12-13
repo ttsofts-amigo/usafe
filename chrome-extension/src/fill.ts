@@ -48,3 +48,51 @@ export function fillCredentials(expectedHost: string, username: string, password
   if (user && username) return "username-only";
   return "no-fields";
 }
+
+/** Điền thẻ thanh toán. Chạy trong mọi khung của tab (cổng thanh toán hay nằm trong iframe),
+ *  nhưng chỉ điền khi trang chính đúng là trang người dùng đang mở. Tự chứa, không dùng biến bên ngoài. */
+export function fillCard(expectedTopHost: string, card: { holder: string; number: string; expiry: string; cvv: string }): boolean {
+  const ancestors = (location as Location & { ancestorOrigins?: DOMStringList }).ancestorOrigins;
+  const top = ancestors && ancestors.length ? new URL(ancestors[ancestors.length - 1]).hostname : location.hostname;
+  if (top.toLowerCase() !== expectedTopHost) return false;
+
+  const visible = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    const st = getComputedStyle(el);
+    return (r.width > 0 || r.height > 0) && st.visibility !== "hidden" && st.display !== "none";
+  };
+  const fields = Array.from(document.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select"))
+    .filter((el) => !el.disabled && visible(el) && !(el instanceof HTMLInputElement && (el.readOnly || ["hidden", "checkbox", "radio", "submit", "button", "password"].includes(el.type) && !/cvc|cvv|csc/i.test(el.name + el.id))));
+  const label = (el: HTMLElement) => `${el.getAttribute("autocomplete") ?? ""} ${el.getAttribute("name") ?? ""} ${el.id} ${el.getAttribute("placeholder") ?? ""} ${el.getAttribute("aria-label") ?? ""}`.toLowerCase();
+  const find = (ac: string, re: RegExp) => fields.find((el) => (el.getAttribute("autocomplete") ?? "").toLowerCase().split(/\s+/).includes(ac)) ?? fields.find((el) => re.test(label(el)));
+
+  const set = (el: HTMLInputElement | HTMLSelectElement | undefined, value: string) => {
+    if (!el || !value) return false;
+    if (el instanceof HTMLSelectElement) {
+      const opt = Array.from(el.options).find((o) => o.value === value || o.value === String(Number(value)) || o.text.trim() === value || o.text.trim() === String(Number(value)) || o.value.endsWith(value) && value.length >= 2);
+      if (!opt) return false;
+      el.value = opt.value;
+    } else {
+      el.focus();
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+      if (setter) setter.call(el, value); else el.value = value;
+    }
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  };
+
+  const [mm = "", yy = ""] = card.expiry.split(/\D+/);
+  const number = find("cc-number", /card.?num|cardnumber|cc-?num|số thẻ|so-the/);
+  const filled = set(number as HTMLInputElement | undefined, card.number);
+  set(find("cc-name", /name.?on.?card|card.?holder|cc-?name|tên chủ thẻ/), card.holder);
+  const exp = find("cc-exp", /^(?!.*(month|year|mm|yy)).*(exp|hết hạn)/);
+  if (exp && !(exp instanceof HTMLSelectElement)) set(exp, `${mm}/${yy}`);
+  else {
+    set(find("cc-exp-month", /exp.*(month|mm)|month/), mm);
+    const year = find("cc-exp-year", /exp.*(year|yy)|year/);
+    set(year, year instanceof HTMLSelectElement || (year as HTMLInputElement | undefined)?.maxLength === 4 ? `20${yy}` : yy);
+  }
+  set(find("cc-csc", /cvc|cvv|csc|security.?code|mã bảo mật/), card.cvv);
+  return filled;
+}

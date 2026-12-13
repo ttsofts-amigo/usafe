@@ -1,8 +1,12 @@
 // Trang cài đặt (mở trong tab riêng): tự khoá, xuất/nhập file vault, đổi master password, xoá kho.
 // Nhập file nằm ở đây vì cửa sổ popup tự đóng khi Chrome mở hộp chọn file.
 import { DecryptError } from "./core/crypto";
-import { changeMasterPassword, parseVaultFile, unlockVault, VaultFile } from "./core/vault";
-import { loadSettings, loadSyncState, loadVault, lock, removeVault, saveSettings, saveVault, saveVaultAndSync, withVaultLock } from "./storage";
+import { changeMasterPassword, decryptAll, newItemId, parseVaultFile, unlockVault, upsertItem, VaultFile, VaultItem } from "./core/vault";
+import { getKey, loadSettings, loadSyncState, loadVault, lock, removeVault, saveSettings, saveVault, saveVaultAndSync, updateVault, withVaultLock } from "./storage";
+import { importCsv, newOnly } from "./core/csv";
+import { analyzeHealth } from "./core/health";
+import { pwnedCounts } from "./core/pwned";
+import { hostOf } from "./core/match";
 import { SyncApi, changePasswordSynced } from "./core/sync";
 import { syncSection } from "./syncSettings";
 import { errorText, field, h, render, toast } from "./ui";
@@ -28,6 +32,22 @@ async function start() {
       await saveSettings({ ...settings, autoLockMinutes: m });
       toast(t().saved);
     } }, t().save))));
+
+  // Hỏi lưu mật khẩu
+  sections.push(captureSection(settings));
+
+  // Các phần cần kho đang mở: sức khoẻ mật khẩu, nhập CSV.
+  const key = file ? await getKey() : null;
+  if (file) {
+    if (!key) {
+      sections.push(h("div", { class: "section" }, h("h2", {}, t().healthTitle), h("p", { class: "muted" }, t().needUnlockHere)));
+      sections.push(h("div", { class: "section" }, h("h2", {}, t().csvTitle), h("p", { class: "muted" }, t().needUnlockHere)));
+    } else {
+      const entries = await decryptAll(key, file);
+      sections.push(healthSection(entries));
+      sections.push(csvSection(key, entries.map((e) => e.item)));
+    }
+  }
 
   // Đồng bộ
   sections.push(await syncSection(() => location.reload()));
@@ -120,6 +140,124 @@ async function start() {
   }
 
   render(app, ...sections);
+}
+
+function captureSection(settings: Awaited<ReturnType<typeof loadSettings>>) {
+  const on = h("input", { type: "checkbox", checked: settings.captureLogins });
+  on.addEventListener("change", async () => {
+    settings.captureLogins = on.checked;
+    await saveSettings(settings);
+    toast(t().saved);
+  });
+  const list = h("div", { class: "list" });
+  const draw = () => list.replaceChildren(...(settings.neverSave.length
+    ? settings.neverSave.map((host) => h("div", { class: "item" },
+      h("div", { class: "text" }, h("div", { class: "title" }, host)),
+      h("button", { onclick: async () => {
+        settings.neverSave = settings.neverSave.filter((x) => x !== host);
+        await saveSettings(settings);
+        draw();
+      } }, t().remove)))
+    : [h("div", { class: "item muted" }, t().neverEmpty)]));
+  draw();
+  return h("div", { class: "section" },
+    h("h2", {}, t().captureSection),
+    h("label", { class: "row" }, on, h("span", {}, t().captureEnable)),
+    h("p", { class: "muted" }, t().captureExplain),
+    h("p", {}, t().neverList), list);
+}
+
+type Entry = { id: string; item: VaultItem };
+
+function healthSection(entries: Entry[]) {
+  const r = analyzeHealth(entries);
+  const reusedIds = new Set(r.reused.flat());
+  const byId = new Map(entries.map((e) => [e.id, e.item]));
+  const label = (id: string) => {
+    const it = byId.get(id)!;
+    const host = it.urls.map(hostOf).find(Boolean) ?? "";
+    return `${it.title || host || t().untitled}${it.username ? ` (${it.username})` : ""}`;
+  };
+  const flagged = [...new Set([...r.weak, ...reusedIds, ...r.old])];
+  const pwnedList = h("ul", { class: "health-list" });
+  const pwnedMsg = h("p", {});
+  const badges = new Map<string, HTMLElement>();
+  const row = (id: string) => {
+    const tags = h("span", {});
+    if (r.weak.includes(id)) tags.append(h("span", { class: "badge bad" }, t().healthWeak));
+    if (reusedIds.has(id)) tags.append(h("span", { class: "badge bad" }, t().healthReused));
+    if (r.old.includes(id)) tags.append(h("span", { class: "badge" }, t().healthOld));
+    badges.set(id, tags);
+    return h("li", {}, label(id), tags);
+  };
+  const reusedCount = reusedIds.size;
+  const pwnedBtn = h("button", {}, t().pwnedRun);
+  pwnedBtn.addEventListener("click", async () => {
+    pwnedBtn.disabled = true;
+    pwnedBtn.textContent = t().pwnedRunning;
+    pwnedMsg.className = "";
+    try {
+      const withPw = entries.filter((e) => e.item.password);
+      const counts = await pwnedCounts(withPw.map((e) => e.item.password));
+      const hit = withPw.filter((e) => (counts.get(e.item.password) ?? 0) > 0);
+      pwnedMsg.textContent = hit.length ? t().pwnedFound(hit.length) : t().pwnedNone;
+      pwnedMsg.className = hit.length ? "error" : "";
+      pwnedList.replaceChildren(...hit.map((e) => h("li", {}, label(e.id), h("span", { class: "badge bad" }, `${t().healthPwned} · ${t().pwnedTimes(counts.get(e.item.password)!)}`))));
+    } catch (ex) {
+      pwnedMsg.textContent = t().pwnedFailed(errorText(ex));
+      pwnedMsg.className = "error";
+    } finally {
+      pwnedBtn.disabled = false;
+      pwnedBtn.textContent = t().pwnedRun;
+    }
+  });
+  return h("div", { class: "section" },
+    h("h2", {}, t().healthTitle),
+    h("p", {}, flagged.length ? t().healthSummary(r.weak.length, reusedCount, r.old.length, r.total) : t().healthAllGood),
+    flagged.length ? h("ul", { class: "health-list" }, ...flagged.map(row)) : null,
+    flagged.length ? h("p", { class: "muted" }, t().healthFix) : null,
+    h("h2", {}, t().pwnedTitle),
+    h("p", { class: "muted" }, t().pwnedExplain),
+    h("div", { class: "actions" }, pwnedBtn),
+    pwnedMsg, pwnedList);
+}
+
+function csvSection(key: Uint8Array, existing: VaultItem[]) {
+  const picker = h("input", { type: "file", accept: ".csv,text/csv" });
+  const msg = h("p", {});
+  const actions = h("div", { class: "actions" });
+  picker.addEventListener("change", async () => {
+    msg.className = "";
+    msg.textContent = "";
+    actions.replaceChildren();
+    const f = picker.files?.[0];
+    if (!f) return;
+    try {
+      const parsed = importCsv(await f.text());
+      const { add, duplicates } = newOnly(existing, parsed.items);
+      if (!add.length) return void (msg.textContent = t().csvNothing);
+      msg.textContent = t().csvFound(add.length, parsed.format, duplicates);
+      actions.replaceChildren(h("button", { class: "primary", onclick: async (e: Event) => {
+        (e.target as HTMLButtonElement).disabled = true;
+        await updateVault(async (file) => {
+          let next = file;
+          for (const it of add) next = await upsertItem(next, key, newItemId(), it);
+          return next;
+        });
+        void chrome.runtime.sendMessage({ type: "sync" }).catch(() => {});
+        toast(t().csvImported(add.length));
+        setTimeout(() => location.reload(), 900);
+      } }, t().csvImport(add.length)));
+    } catch (ex) {
+      msg.className = "error";
+      msg.textContent = errorText(ex) === "csv-unknown" ? t().csvUnknown : errorText(ex);
+    }
+  });
+  return h("div", { class: "section" },
+    h("h2", {}, t().csvTitle),
+    h("p", {}, t().csvHelp),
+    h("p", { class: "error" }, t().csvWarn),
+    field(t().file, picker), msg, actions);
 }
 
 function exportFile(file: VaultFile) {
