@@ -62,6 +62,10 @@ If you forget your master password, nobody can recover your data, including the 
 No ads, no tracking, no data sent to the developer.
 ```
 
+**Official URL / Homepage URL:** `https://usafe.amigostudio.app` (bản tiếng Anh: `https://usafe.amigostudio.app/en/`).
+
+**Support URL:** `https://usafe.amigostudio.app`
+
 **Danh mục (Category):** Tools (hoặc Privacy & Security nếu có).
 
 **Ảnh:**
@@ -101,7 +105,7 @@ Tab Privacy chỉ có một bản, không chia theo ngôn ngữ. Người duyệ
   - I do not use or transfer user data for purposes that are unrelated to my item's single purpose
   - I do not use or transfer user data to determine creditworthiness or for lending purposes
 
-**Privacy policy URL:** địa chỉ nơi bạn đăng file `chinh-sach-quyen-rieng-tu.html` (xem README trong thư mục này). File này có cả tiếng Việt và tiếng Anh trên cùng một trang.
+**Privacy policy URL:** `https://usafe.amigostudio.app/privacy` (tiếng Việt và tiếng Anh trên cùng một trang; mã nguồn ở `site/public/privacy/index.html`).
 
 ## Tab "Distribution"
 

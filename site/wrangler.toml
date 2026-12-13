@@ -1,0 +1,10 @@
+# Trang giới thiệu uSafe và chính sách quyền riêng tư, tại https://usafe.amigostudio.app
+# Mọi file trong public/ được build.mjs gói vào dist/worker.js. Đưa lên: npm run deploy (gói miễn phí là đủ).
+name = "usafe-site"
+main = "dist/worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+
+[[routes]]
+pattern = "usafe.amigostudio.app"
+custom_domain = true

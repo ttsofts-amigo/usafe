@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>uSafe: a password manager that encrypts on your device</title>
+  <meta name="description" content="uSafe keeps your passwords in a vault encrypted on your device, fills login pages when you click, and syncs between Chrome and iPhone through a server you run yourself.">
+  <link rel="canonical" href="https://usafe.amigostudio.app/en/">
+  <link rel="alternate" hreflang="vi" href="https://usafe.amigostudio.app/">
+  <link rel="alternate" hreflang="en" href="https://usafe.amigostudio.app/en/">
+  <link rel="alternate" hreflang="x-default" href="https://usafe.amigostudio.app/en/">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/icon-128.png">
+  <meta property="og:title" content="uSafe: passwords encrypted on your device">
+  <meta property="og:description" content="A password manager for Chrome and iPhone. The sync server only ever receives encrypted data.">
+  <meta property="og:image" content="https://usafe.amigostudio.app/icon-128.png">
+  <link rel="preload" href="/fonts/bvp-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/en/"><img src="/icon-128.png" alt="" width="34" height="34">uSafe</a>
+      <nav aria-label="Site">
+        <a href="/privacy#en">Privacy</a>
+        <a href="/" hreflang="vi" lang="vi">Tiếng Việt</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <h1>Your passwords open only on your devices.</h1>
+          <p class="lede">uSafe keeps your passwords in a vault that is encrypted on your device and locked with a master password only you know. When it syncs between Chrome and iPhone, all that leaves your device is text nobody can read.</p>
+          <p class="status"><span class="pill">Coming soon to the Chrome Web Store</span> iPhone app in progress.</p>
+        </div>
+
+        <div class="demo" aria-label="A password entry on your device, and what the server receives">
+          <figure class="device">
+            <figcaption>On your device, once unlocked</figcaption>
+            <dl class="entry">
+              <dt>Name</dt><dd>Online banking</dd>
+              <dt>Username</dt><dd>samlee</dd>
+              <dt>Password</dt><dd>Lotus-In-The-Pond-2026</dd>
+              <dt>Site</dt><dd>bank.example.com</dd>
+            </dl>
+          </figure>
+          <p class="flow">Encrypted with AES-256-GCM before it is sent</p>
+          <figure class="server">
+            <figcaption>What the sync server receives and stores</figcaption>
+            <p class="cipher" data-cipher data-plain='{"title":"Online banking","username":"samlee","password":"Lotus-In-The-Pond-2026","urls":["https://bank.example.com"]}'>wgWSJqSmLcrry5IsKc/lCkCsU3LpI9hhFAMbA8gpJbnPdy/vrzAddGRQtMbjImpqe8tJMdATt+WA+c0DhP7YU5HuIKmV1uDqsOnSs+gYh7NG4eHCqao7+g2cZSnK</p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="what">
+      <div class="wrap">
+        <h2 id="what">What uSafe does for you</h2>
+        <p>You don't need an account to start. Install the extension, set a master password, then add your first password.</p>
+        <dl class="features">
+          <div>
+            <dt>Fills when you click</dt>
+            <dd>Open uSafe on a login page and click Fill. uSafe fills only when the domain matches the saved entry, so look-alike sites can't get your password.</dd>
+          </div>
+          <div>
+            <dt>Generates strong passwords</dt>
+            <dd>Choose the length and character sets, and skip characters that are easy to confuse, like l, 1 and O, 0.</dd>
+          </div>
+          <div>
+            <dt>Locks itself</dt>
+            <dd>The vault locks after 15 minutes of inactivity (you can change this) and as soon as your computer's screen locks.</dd>
+          </div>
+          <div>
+            <dt>Syncs through your own server</dt>
+            <dd>Share your vault between Chrome and iPhone. You run the server, free on Cloudflare, and it only ever holds encrypted data.</dd>
+          </div>
+          <div>
+            <dt>Backs up to a file</dt>
+            <dd>Export the whole vault to a file that stays encrypted, to keep safe or move to another computer.</dd>
+          </div>
+          <div>
+            <dt>No ads, no tracking</dt>
+            <dd>uSafe sends no data to the developer and doesn't read the pages you visit.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="crypto">
+      <div class="wrap">
+        <h2 id="crypto">How uSafe locks your passwords</h2>
+        <p>Every step runs on your device, using widely reviewed encryption algorithms.</p>
+        <ol class="chain">
+          <li><strong>Master password</strong><span>A sentence you can remember, at least 10 characters long. It is never stored anywhere.</span></li>
+          <li><strong>Argon2id</strong><span>Turns the master password into a key. Deliberately slow and memory-hungry, so guessing is expensive.</span></li>
+          <li><strong>Vault key</strong><span>A random 32-byte key that only the key from your master password can unlock.</span></li>
+          <li><strong>AES-256-GCM</strong><span>Encrypts each entry separately, and detects if anyone has changed the data.</span></li>
+        </ol>
+        <div class="warning" role="note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b26b00" d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg>
+          <p><strong>If you forget your master password, nobody can recover your data</strong>, including us, because we never have it. Choose a sentence you're sure to remember, and export a backup file regularly.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="where">
+      <div class="wrap">
+        <h2 id="where">Where you can use it</h2>
+        <div class="platforms">
+          <section>
+            <h3>Chrome on your computer</h3>
+            <p>An extension for Chrome 116 or later, on Windows, macOS and Linux. Available in English and Vietnamese.</p>
+            <span class="state later">Coming soon to the Chrome Web Store</span>
+          </section>
+          <section>
+            <h3>iPhone</h3>
+            <p>Unlock with Face ID, and get password suggestions right on the keyboard in Safari and other apps.</p>
+            <span class="state later">In progress</span>
+          </section>
+          <section>
+            <h3>Sync server</h3>
+            <p>Run it yourself on Cloudflare Workers' free plan, or on your own machine with Node.js or Docker.</p>
+            <span class="state">Ready</span>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>uSafe, made by Amigo Studio</span>
+      <nav aria-label="Footer">
+        <a href="/privacy#en">Privacy policy</a>
+        <a href="/" hreflang="vi" lang="vi">Tiếng Việt</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/cipher.js" defer></script>
+</body>
+</html>

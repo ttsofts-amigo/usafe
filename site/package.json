@@ -1,0 +1,10 @@
+{
+  "name": "usafe-site",
+  "private": true,
+  "description": "Trang giới thiệu uSafe và chính sách quyền riêng tư (usafe.amigostudio.app)",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test test/*.test.js",
+    "deploy": "node build.mjs && npx --yes wrangler@4 deploy"
+  }
+}

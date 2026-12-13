@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>uSafe: trình quản lý mật khẩu mã hoá ngay trên máy bạn</title>
+  <meta name="description" content="uSafe lưu mật khẩu trong một kho được mã hoá trên máy bạn, điền vào trang đăng nhập khi bạn bấm, và đồng bộ giữa Chrome và iPhone qua máy chủ của chính bạn.">
+  <link rel="canonical" href="https://usafe.amigostudio.app/">
+  <link rel="alternate" hreflang="vi" href="https://usafe.amigostudio.app/">
+  <link rel="alternate" hreflang="en" href="https://usafe.amigostudio.app/en/">
+  <link rel="alternate" hreflang="x-default" href="https://usafe.amigostudio.app/en/">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/icon-128.png">
+  <meta property="og:title" content="uSafe: mật khẩu mã hoá ngay trên máy bạn">
+  <meta property="og:description" content="Trình quản lý mật khẩu cho Chrome và iPhone. Máy chủ đồng bộ chỉ nhận dữ liệu đã mã hoá.">
+  <meta property="og:image" content="https://usafe.amigostudio.app/icon-128.png">
+  <link rel="preload" href="/fonts/bvp-800-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/icon-128.png" alt="" width="34" height="34">uSafe</a>
+      <nav aria-label="Trang">
+        <a href="/privacy">Quyền riêng tư</a>
+        <a href="/en/" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <h1>Mật khẩu của bạn chỉ mở được trên máy của bạn.</h1>
+          <p class="lede">uSafe lưu mật khẩu trong một kho được mã hoá ngay trên máy, khoá bằng một mật khẩu chính chỉ bạn biết. Khi đồng bộ giữa Chrome và iPhone, thứ rời khỏi máy chỉ là chuỗi ký tự không ai đọc được.</p>
+          <p class="status"><span class="pill">Sắp có trên Chrome Web Store</span> App iPhone đang hoàn thiện.</p>
+        </div>
+
+        <div class="demo" aria-label="Một mục mật khẩu trên máy bạn và dạng máy chủ nhận được">
+          <figure class="device">
+            <figcaption>Trên máy bạn, sau khi mở khoá</figcaption>
+            <dl class="entry">
+              <dt>Tên</dt><dd>Ngân hàng điện tử</dd>
+              <dt>Đăng nhập</dt><dd>nguyenvanan</dd>
+              <dt>Mật khẩu</dt><dd>Hoa-Sen-Trong-Dam-2026</dd>
+              <dt>Trang</dt><dd>ebank.example.vn</dd>
+            </dl>
+          </figure>
+          <p class="flow">Mã hoá bằng AES-256-GCM trước khi gửi</p>
+          <figure class="server">
+            <figcaption>Máy chủ đồng bộ nhận và lưu</figcaption>
+            <p class="cipher" data-cipher data-plain='{"title":"Ngân hàng điện tử","username":"nguyenvanan","password":"Hoa-Sen-Trong-Dam-2026","urls":["https://ebank.example.vn"]}'>wgWSJqSmLcrry5IsKc/lCkCsU3LpI9hhFAMbA8gpJbnPdy/vrzAddGRQtMbjImpqe8tJMdATt+WA+c0DhP7YU5HuIKmV1uDqsOnSs+gYh7NG4eHCqao7+g2cZSnK</p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="lam-gi">
+      <div class="wrap">
+        <h2 id="lam-gi">Những việc uSafe làm cho bạn</h2>
+        <p>Không cần tài khoản nào để bắt đầu. Cài extension, đặt mật khẩu chính, rồi thêm mật khẩu đầu tiên.</p>
+        <dl class="features">
+          <div>
+            <dt>Điền khi bạn bấm</dt>
+            <dd>Mở uSafe trên trang đăng nhập, bấm Điền. uSafe chỉ điền khi tên miền khớp với mục đã lưu, nên trang giả mạo không lấy được mật khẩu.</dd>
+          </div>
+          <div>
+            <dt>Tạo mật khẩu mạnh</dt>
+            <dd>Chọn độ dài và loại ký tự, bỏ những ký tự dễ nhìn nhầm như l, 1 và O, 0.</dd>
+          </div>
+          <div>
+            <dt>Tự khoá</dt>
+            <dd>Kho khoá lại sau 15 phút không dùng (bạn đổi được) và ngay khi máy khoá màn hình.</dd>
+          </div>
+          <div>
+            <dt>Đồng bộ qua máy chủ của bạn</dt>
+            <dd>Dùng chung kho giữa Chrome và iPhone. Máy chủ do bạn dựng, miễn phí trên Cloudflare, và chỉ giữ dữ liệu đã mã hoá.</dd>
+          </div>
+          <div>
+            <dt>Sao lưu bằng file</dt>
+            <dd>Xuất toàn bộ kho ra một file vẫn được mã hoá, để cất giữ hoặc chuyển sang máy khác.</dd>
+          </div>
+          <div>
+            <dt>Không quảng cáo, không theo dõi</dt>
+            <dd>uSafe không gửi dữ liệu cho nhà phát triển và không đọc các trang bạn xem.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="ma-hoa">
+      <div class="wrap">
+        <h2 id="ma-hoa">Cách uSafe khoá mật khẩu của bạn</h2>
+        <p>Mọi bước đều chạy trên máy bạn, bằng các thuật toán mã hoá đã được kiểm chứng rộng rãi.</p>
+        <ol class="chain">
+          <li><strong>Mật khẩu chính</strong><span>Một câu bạn nhớ được, dài ít nhất 10 ký tự. Không được lưu ở đâu cả.</span></li>
+          <li><strong>Argon2id</strong><span>Biến mật khẩu chính thành khoá. Cố ý chậm và tốn bộ nhớ để việc đoán mò rất tốn kém.</span></li>
+          <li><strong>Khoá kho</strong><span>Một khoá ngẫu nhiên 32 byte, chỉ mở ra được bằng khoá từ mật khẩu chính.</span></li>
+          <li><strong>AES-256-GCM</strong><span>Mã hoá từng mục riêng, và phát hiện nếu dữ liệu bị ai sửa.</span></li>
+        </ol>
+        <div class="warning" role="note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b26b00" d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg>
+          <p><strong>Quên mật khẩu chính thì không ai lấy lại được dữ liệu</strong>, kể cả chúng tôi, vì chúng tôi không bao giờ có nó. Hãy chọn một câu bạn chắc chắn nhớ, và xuất file sao lưu thường xuyên.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="dung-o-dau">
+      <div class="wrap">
+        <h2 id="dung-o-dau">Dùng ở đâu</h2>
+        <div class="platforms">
+          <section>
+            <h3>Chrome trên máy tính</h3>
+            <p>Extension cho Chrome 116 trở lên, trên Windows, macOS và Linux. Giao diện tiếng Việt và tiếng Anh.</p>
+            <span class="state later">Sắp có trên Chrome Web Store</span>
+          </section>
+          <section>
+            <h3>iPhone</h3>
+            <p>Mở bằng Face ID, gợi ý mật khẩu ngay trên bàn phím trong Safari và các app khác.</p>
+            <span class="state later">Đang hoàn thiện</span>
+          </section>
+          <section>
+            <h3>Máy chủ đồng bộ</h3>
+            <p>Tự dựng trên Cloudflare Workers với gói miễn phí, hoặc chạy trên máy của bạn bằng Node.js hay Docker.</p>
+            <span class="state">Sẵn sàng</span>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>uSafe, một sản phẩm của Amigo Studio</span>
+      <nav aria-label="Chân trang">
+        <a href="/privacy">Chính sách quyền riêng tư</a>
+        <a href="/en/" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/cipher.js" defer></script>
+</body>
+</html>
