@@ -3,6 +3,7 @@
 // - chrome.storage.session: khoá vault khi đang mở khoá. Chỉ nằm trong bộ nhớ,
 //   mất khi tắt Chrome, và content script của trang web không đọc được.
 import { fromBase64, toBase64 } from "./core/crypto";
+import { t } from "./i18n";
 import { parseVaultFile, VaultFile } from "./core/vault";
 import { emptySyncState, SyncState, SyncStore } from "./core/sync";
 
@@ -59,7 +60,7 @@ export function withVaultLock<T>(fn: () => Promise<T>): Promise<T> {
 export function updateVault(op: (current: VaultFile) => Promise<VaultFile> | VaultFile): Promise<VaultFile> {
   return withVaultLock(async () => {
     const current = await loadVault();
-    if (!current) throw new Error("Không tìm thấy kho.");
+    if (!current) throw new Error(t().vaultNotFound);
     const next = await op(current);
     await saveVault(next);
     return next;

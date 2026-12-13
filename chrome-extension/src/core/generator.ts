@@ -1,4 +1,5 @@
 // Tạo mật khẩu ngẫu nhiên bằng crypto.getRandomValues, chọn ký tự đều nhau (không lệch).
+import { t } from "../i18n";
 
 export interface GeneratorOptions {
   length: number;
@@ -36,7 +37,7 @@ export function generatePassword(o: GeneratorOptions = DEFAULT_GENERATOR): strin
   const groups = (Object.keys(SETS) as (keyof typeof SETS)[])
     .filter((k) => o[k])
     .map((k) => [...SETS[k]].filter((c) => !(o.avoidAmbiguous && AMBIGUOUS.has(c))).join(""));
-  if (groups.length === 0) throw new RangeError("Chọn ít nhất một loại ký tự.");
+  if (groups.length === 0) throw new RangeError(t().needCharset);
   const length = Math.max(Math.min(Math.floor(o.length), 128), Math.max(groups.length, 8));
   const all = groups.join("");
   const chars = groups.map((g) => g[randomInt(g.length)]); // mỗi loại ít nhất một ký tự

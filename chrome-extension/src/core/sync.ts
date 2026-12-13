@@ -5,6 +5,7 @@
 // - Cả hai cùng sửa: bản có updatedAt mới hơn được giữ; bản kia được lưu thành một mục riêng
 //   tên "… (bản xung đột …)" nếu nội dung khác, để không bao giờ mất một lần sửa.
 // - Một bên sửa, bên kia xoá: giữ bản đã sửa.
+import { t } from "../i18n";
 import { DecryptError, KdfParams, VaultError, checkKdfParams, deriveAuthKey, deriveMasterKey, randomBytes, toBase64 } from "./crypto";
 import {
   EncryptedItem, VaultFile, VaultItem, decryptItem, encryptItem, isValidItemId, newItemId, nowIso, unwrapVaultKey, wrapVaultKey,
@@ -48,11 +49,11 @@ type FetchFn = (url: string, init: RequestInit) => Promise<Response>;
 /** Kiểm tra địa chỉ máy chủ: phải là https (http chỉ cho máy này, để thử). */
 export function normalizeServer(input: string): string {
   let u: URL;
-  try { u = new URL(input.trim()); } catch { throw new SyncError("Địa chỉ máy chủ không hợp lệ."); }
+  try { u = new URL(input.trim()); } catch { throw new SyncError(t().badServerUrl); }
   const local = u.hostname === "localhost" || u.hostname === "127.0.0.1" || u.hostname === "[::1]";
   if (u.protocol !== "https:" && !(u.protocol === "http:" && local))
-    throw new SyncError("Máy chủ phải dùng https:// (http chỉ dùng được với localhost).");
-  if (u.username || u.password || u.search || u.hash) throw new SyncError("Địa chỉ máy chủ không hợp lệ.");
+    throw new SyncError(t().serverNeedsHttps);
+  if (u.username || u.password || u.search || u.hash) throw new SyncError(t().badServerUrl);
   return u.origin + u.pathname.replace(/\/+$/, "");
 }
 
@@ -70,12 +71,12 @@ export class SyncApi {
         cache: "no-store",
       });
     } catch {
-      throw new SyncError("Không kết nối được máy chủ đồng bộ.");
+      throw new SyncError(t().serverUnreachable);
     }
     let data: any = null;
     try { data = await res.json(); } catch { /* không phải JSON */ }
-    if (res.status === 401 && this.token) throw new SyncAuthError(data?.error ?? "Cần đăng nhập lại.");
-    if (!res.ok) throw new SyncError(data?.error ?? `Máy chủ trả lỗi ${res.status}.`);
+    if (res.status === 401 && this.token) throw new SyncAuthError(data?.error ?? t().needRelogin);
+    if (!res.ok) throw new SyncError(data?.error ?? t().serverStatus(res.status));
     return data as T;
   }
 
@@ -170,7 +171,7 @@ export async function changePasswordSynced(opts: { api: SyncApi; file: VaultFile
   try {
     vaultKey = await unwrapVaultKey(old.masterKey, opts.file.wrappedKey);
   } catch (e) {
-    if (e instanceof DecryptError) throw new SyncError("Sai mật khẩu hiện tại.");
+    if (e instanceof DecryptError) throw new SyncError(t().wrongCurrent);
     throw e;
   } finally {
     old.masterKey.fill(0);
@@ -194,7 +195,7 @@ const sameContent = (a: VaultItem, b: VaultItem) =>
 
 function conflictCopy(item: VaultItem): VaultItem {
   const day = nowIso().slice(0, 10);
-  return { ...item, title: `${item.title || item.urls[0] || "Mục"} (bản xung đột ${day})`, createdAt: nowIso() };
+  return { ...item, title: t().conflictTitle(item.title || item.urls[0] || t().item, day), createdAt: nowIso() };
 }
 
 /**
@@ -209,14 +210,14 @@ export async function mergeRemote(file: VaultFile, vaultKey: Uint8Array, state: 
   let conflicts = 0;
 
   for (const r of remote) {
-    if (typeof r.id !== "string" || !isValidItemId(r.id) || !Number.isInteger(r.rev)) throw new SyncError("Máy chủ gửi dữ liệu không hợp lệ.");
+    if (typeof r.id !== "string" || !isValidItemId(r.id) || !Number.isInteger(r.rev)) throw new SyncError(t().serverBadData);
     const remoteData = r.deleted ? null : r.data;
     let remoteItem: VaultItem | null = null;
     if (remoteData !== null) {
       try {
         remoteItem = await decryptItem(vaultKey, { id: r.id, data: remoteData });
       } catch {
-        throw new SyncError("Dữ liệu trên máy chủ không mở được bằng khoá kho này. Đã dừng đồng bộ để giữ an toàn cho kho.");
+        throw new SyncError(t().serverWrongKey);
       }
     }
     const localData = items.get(r.id) ?? null;
@@ -284,14 +285,14 @@ export async function syncOnce(store: SyncStore, vaultKey: Uint8Array, fetchFn?:
   const summary: SyncSummary = { pulled: 0, pushed: 0, conflicts: 0, changed: false };
   const first = await store.load();
   const cfg = first.state.config;
-  if (!cfg) throw new SyncError("Chưa kết nối đồng bộ.");
+  if (!cfg) throw new SyncError(t().notConnected);
   const api = new SyncApi(cfg.server, cfg.token, fetchFn);
 
   // Gộp một nhóm mục từ máy chủ vào kho, trong khoá.
   const apply = async (remote: RemoteItem[], seq: number | null) => {
     await store.withLock(async () => {
       const { file, state } = await store.load();
-      if (!file || state.config?.token !== cfg.token) throw new SyncError("Kho hoặc tài khoản vừa thay đổi. Thử đồng bộ lại.");
+      if (!file || state.config?.token !== cfg.token) throw new SyncError(t().changedMeanwhile);
       const m = await mergeRemote(file, vaultKey, state, remote);
       if (seq !== null) m.state.lastSeq = Math.max(m.state.lastSeq, seq);
       summary.conflicts += m.conflicts;
@@ -306,7 +307,7 @@ export async function syncOnce(store: SyncStore, vaultKey: Uint8Array, fetchFn?:
       for (;;) {
         const { state } = await store.load();
         const res = await api.pull(state.lastSeq);
-        if (!Array.isArray(res.items) || !Number.isInteger(res.seq)) throw new SyncError("Máy chủ gửi dữ liệu không hợp lệ.");
+        if (!Array.isArray(res.items) || !Number.isInteger(res.seq)) throw new SyncError(t().serverBadData);
         summary.pulled += res.items.length;
         await apply(res.items, res.seq);
         if (!res.more) break;

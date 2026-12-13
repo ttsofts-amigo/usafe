@@ -17,6 +17,9 @@ Lệnh build tạo thư mục `dist/`. Sau đó:
 
 Không muốn cài Node.js: nếu bạn có file `usafe-extension-dist.zip` (bản build sẵn, không nằm trong kho GitHub này), giải nén vào một thư mục rồi chọn thư mục đó ở bước 3.
 
+## Ngôn ngữ
+Giao diện có tiếng Việt và tiếng Anh, tự theo ngôn ngữ của Chrome (Chrome tiếng Việt thì hiện tiếng Việt, còn lại hiện tiếng Anh). Toàn bộ chữ nằm trong `src/i18n.ts`; tên và mô tả extension nằm trong `public/_locales/`. Thêm một câu mới thì thêm vào cả hai bản, TypeScript báo lỗi nếu thiếu.
+
 ## Dùng
 - Lần đầu: đặt mật khẩu chính (ít nhất 10 ký tự).
 - Thêm mục: tên, địa chỉ trang (vd `github.com`), tên đăng nhập, mật khẩu (có nút tạo ngẫu nhiên).
@@ -33,7 +36,7 @@ Cần một máy chủ đồng bộ đang chạy (xem `server/README.md`).
 
 ## Kiểm tra
 ```
-npm test          # 40 bài test: mã hoá, so khớp tên miền, điền form, popup, đồng bộ
+npm test          # 43 bài test: mã hoá, so khớp tên miền, điền form, popup (hai ngôn ngữ), đồng bộ
 npm run typecheck
 ```
 

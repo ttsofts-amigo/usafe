@@ -186,3 +186,18 @@ test("kiểm tra dữ liệu đầu vào và CORS", async () => {
   const evil = await call("GET", "/v1/health", null, null, "1.2.3.4", { origin: "https://evil.example" });
   assert.equal(evil.headers.get("access-control-allow-origin"), null);
 });
+
+test("thông báo lỗi theo ngôn ngữ của máy gọi (Accept-Language)", async () => {
+  const { call } = await registered();
+  const body = { account: "andy", authKey: b64(32, 9) };
+  const en = await call("POST", "/v1/login", body, null, "5.6.7.8", { "accept-language": "en-US,en;q=0.9" });
+  assert.equal(en.status, 401);
+  assert.equal(en.body.error, "Wrong account name or master password.");
+  const vi = await call("POST", "/v1/login", body, null, "5.6.7.8", { "accept-language": "vi-VN,vi;q=0.9,en;q=0.8" });
+  assert.equal(vi.body.error, "Sai tên tài khoản hoặc mật khẩu chính.");
+  const none = await call("POST", "/v1/login", body, null, "5.6.7.8"); // không nói ngôn ngữ: giữ tiếng Việt như trước
+  assert.equal(none.body.error, "Sai tên tài khoản hoặc mật khẩu chính.");
+  const fr = await call("GET", "/v1/khong-co", undefined, null, "5.6.7.8", { "accept-language": "fr-FR" });
+  assert.equal(fr.status, 404);
+  assert.equal(fr.body.error, "Not found.");
+});

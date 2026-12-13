@@ -1,5 +1,5 @@
 // Giả lập một phần API của Chrome để chạy thử popup trong môi trường test (jsdom).
-export function makeFakeChrome(tabUrl: string) {
+export function makeFakeChrome(tabUrl: string, uiLanguage = "vi") {
   const local: Record<string, unknown> = {};
   const session: Record<string, unknown> = {};
   const area = (store: Record<string, unknown>) => ({
@@ -26,6 +26,7 @@ export function makeFakeChrome(tabUrl: string) {
         return [{ result: "filled" }];
       },
     },
+    i18n: { getUILanguage: () => uiLanguage },
     runtime: { id: "test", openOptionsPage() {}, async sendMessage() { return undefined; } },
   };
   return { chrome, local, session, alarms, scriptCalls };

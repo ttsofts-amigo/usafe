@@ -2,6 +2,7 @@
 // - Argon2id: thư viện hash-wasm (WebAssembly, biên dịch từ mã tham chiếu Argon2).
 // - AES-256-GCM và số ngẫu nhiên: WebCrypto có sẵn trong Chrome.
 import { argon2id } from "hash-wasm";
+import { t } from "../i18n";
 
 export interface KdfParams {
   name: "argon2id";
@@ -47,13 +48,13 @@ export const encodeUtf8 = (s: string) => utf8.encode(s);
 export const decodeUtf8 = (b: Uint8Array) => utf8d.decode(b);
 
 export function checkKdfParams(p: KdfParams): void {
-  if (p.name !== "argon2id") throw new VaultError("Thuật toán sinh khoá không được hỗ trợ.");
-  if (p.parallelism !== 1) throw new VaultError("Tham số parallelism phải bằng 1.");
+  if (p.name !== "argon2id") throw new VaultError(t().kdfUnsupported);
+  if (p.parallelism !== 1) throw new VaultError(t().kdfParallelism);
   if (!Number.isInteger(p.memoryKiB) || p.memoryKiB < KDF_LIMITS.minMemoryKiB || p.memoryKiB > KDF_LIMITS.maxMemoryKiB)
-    throw new VaultError("Tham số bộ nhớ của Argon2id không hợp lệ.");
+    throw new VaultError(t().kdfMemory);
   if (!Number.isInteger(p.iterations) || p.iterations < KDF_LIMITS.minIterations || p.iterations > KDF_LIMITS.maxIterations)
-    throw new VaultError("Số vòng của Argon2id không hợp lệ.");
-  if (fromBase64(p.salt).length !== 16) throw new VaultError("Salt phải dài 16 byte.");
+    throw new VaultError(t().kdfIterations);
+  if (fromBase64(p.salt).length !== 16) throw new VaultError(t().saltLength);
 }
 
 /** Master password → khoá chủ 32 byte. Mật khẩu được chuẩn hoá NFC để gõ tiếng Việt trên máy nào cũng ra cùng khoá. */
@@ -79,7 +80,7 @@ export async function argon2idRaw(password: Uint8Array, salt: Uint8Array, memory
  *  Máy chủ chỉ thấy khoá này (và lưu mã băm của nó); từ nó không tính ngược ra khoá chính,
  *  nên máy chủ không mở được khoá kho. */
 export async function deriveAuthKey(masterKey: Uint8Array): Promise<Uint8Array> {
-  if (masterKey.length !== 32) throw new VaultError("Khoá phải dài 32 byte.");
+  if (masterKey.length !== 32) throw new VaultError(t().keyLength);
   const k = await crypto.subtle.importKey("raw", masterKey as Uint8Array<ArrayBuffer>, "HKDF", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits(
     { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(0), info: encodeUtf8("usafe:v1:auth") }, k, 256);
@@ -90,7 +91,7 @@ export async function deriveAuthKey(masterKey: Uint8Array): Promise<Uint8Array> 
 const ab = (u: Uint8Array) => u as Uint8Array<ArrayBuffer>;
 
 async function importAesKey(raw: Uint8Array): Promise<CryptoKey> {
-  if (raw.length !== 32) throw new VaultError("Khoá phải dài 32 byte.");
+  if (raw.length !== 32) throw new VaultError(t().keyLength);
   return crypto.subtle.importKey("raw", ab(raw), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
 }
 
@@ -125,6 +126,6 @@ export async function open(key: Uint8Array, combined: Uint8Array, aad: string): 
 export class VaultError extends Error {}
 export class DecryptError extends VaultError {
   constructor() {
-    super("Không giải mã được: sai mật khẩu hoặc dữ liệu đã bị thay đổi.");
+    super(t().decryptFailed);
   }
 }

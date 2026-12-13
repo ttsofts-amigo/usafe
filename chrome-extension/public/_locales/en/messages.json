@@ -1,0 +1,6 @@
+{
+  "appDescription": {
+    "message": "Personal password manager: encrypted on your device, fills passwords when you click.",
+    "description": "Short description shown on chrome://extensions and in the Chrome Web Store (max 132 characters)."
+  }
+}

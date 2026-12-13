@@ -48,8 +48,16 @@ const ID_RE = /^[A-Za-z0-9-]{1,64}$/;
 const B64_RE = /^[A-Za-z0-9+/]*={0,2}$/;
 
 class HttpError extends Error {
-  /** @param {number} status @param {string} message */
-  constructor(status, message) { super(message); this.status = status; }
+  /** @param {number} status @param {string} message tiếng Việt @param {string} [en] tiếng Anh */
+  constructor(status, message, en = message) { super(message); this.status = status; this.en = en; }
+}
+
+/** Trả lời bằng tiếng Việt nếu ngôn ngữ ưu tiên của máy gọi là tiếng Việt, hoặc khi máy gọi không nói ngôn ngữ nào. */
+function wantsVietnamese(req) {
+  const h = req.headers.get("accept-language");
+  if (!h || !h.trim()) return true;
+  const first = h.split(",")[0].trim().toLowerCase();
+  return first === "*" || first.startsWith("vi");
 }
 
 // ---------- Tiện ích mã hoá ----------
@@ -69,19 +77,20 @@ function sameHash(a, b) {
 
 /** Kiểm tra chuỗi base64 và độ dài sau khi giải mã. */
 function checkB64(v, name, { exact, max } = {}) {
-  if (typeof v !== "string" || !B64_RE.test(v) || v.length % 4 !== 0) throw new HttpError(400, `${name} không hợp lệ.`);
-  if (max !== undefined && v.length > max) throw new HttpError(413, `${name} quá lớn.`);
+  if (typeof v !== "string" || !B64_RE.test(v) || v.length % 4 !== 0) throw new HttpError(400, `${name} không hợp lệ.`, `Invalid ${name}.`);
+  if (max !== undefined && v.length > max) throw new HttpError(413, `${name} quá lớn.`, `${name} is too large.`);
   if (exact !== undefined) {
     let len;
-    try { len = unb64(v).length; } catch { throw new HttpError(400, `${name} không hợp lệ.`); }
-    if (len !== exact) throw new HttpError(400, `${name} phải dài ${exact} byte.`);
+    try { len = unb64(v).length; } catch { throw new HttpError(400, `${name} không hợp lệ.`, `Invalid ${name}.`); }
+    if (len !== exact) throw new HttpError(400, `${name} phải dài ${exact} byte.`, `${name} must be ${exact} bytes long.`);
   }
   return v;
 }
 
 function checkAccount(v) {
   const a = typeof v === "string" ? v.trim().toLowerCase() : "";
-  if (!ACCOUNT_RE.test(a)) throw new HttpError(400, "Tên tài khoản dài 3 đến 64 ký tự, chỉ gồm chữ thường không dấu, số và . _ @ + -");
+  if (!ACCOUNT_RE.test(a)) throw new HttpError(400, "Tên tài khoản dài 3 đến 64 ký tự, chỉ gồm chữ thường không dấu, số và . _ @ + -",
+    "Account names are 3 to 64 characters: lowercase letters a-z, digits and . _ @ + -");
   return a;
 }
 
@@ -89,7 +98,7 @@ function checkKdf(k) {
   const ok = k && typeof k === "object" && k.name === "argon2id" && k.parallelism === 1 &&
     Number.isInteger(k.memoryKiB) && k.memoryKiB >= KDF_LIMITS.minMemoryKiB && k.memoryKiB <= KDF_LIMITS.maxMemoryKiB &&
     Number.isInteger(k.iterations) && k.iterations >= KDF_LIMITS.minIterations && k.iterations <= KDF_LIMITS.maxIterations;
-  if (!ok) throw new HttpError(400, "Tham số Argon2id không hợp lệ.");
+  if (!ok) throw new HttpError(400, "Tham số Argon2id không hợp lệ.", "Invalid Argon2id parameters.");
   checkB64(k.salt, "Salt", { exact: 16 });
   return { name: "argon2id", memoryKiB: k.memoryKiB, iterations: k.iterations, parallelism: 1, salt: k.salt };
 }
@@ -138,7 +147,7 @@ export function createApp(getDb, opts = {}) {
     for (const [k, max] of keys) {
       const row = await one(d, `SELECT count, window_start FROM attempts WHERE k = ?`, [k]);
       if (row && t - row.window_start < WINDOW_MS && row.count >= max)
-        throw new HttpError(429, "Thử sai quá nhiều lần. Đợi 15 phút rồi thử lại.");
+        throw new HttpError(429, "Thử sai quá nhiều lần. Đợi 15 phút rồi thử lại.", "Too many failed attempts. Wait 15 minutes and try again.");
     }
   }
   async function recordFailure(d, keys) {
@@ -167,11 +176,11 @@ export function createApp(getDb, opts = {}) {
 
   async function requireSession(d, req) {
     const m = /^Bearer ([A-Za-z0-9+/=]{20,100})$/.exec(req.headers.get("authorization") ?? "");
-    if (!m) throw new HttpError(401, "Cần đăng nhập.");
+    if (!m) throw new HttpError(401, "Cần đăng nhập.", "Please sign in.");
     const hash = await sha256(enc.encode(m[1]));
     const s = await one(d, `SELECT account, expires_at, last_used FROM sessions WHERE token_hash = ?`, [hash]);
     const t = now();
-    if (!s || s.expires_at <= t) throw new HttpError(401, "Phiên đăng nhập đã hết hạn. Đăng nhập lại.");
+    if (!s || s.expires_at <= t) throw new HttpError(401, "Phiên đăng nhập đã hết hạn. Đăng nhập lại.", "Your session has expired. Sign in again.");
     if (t - s.last_used > 3_600_000) {
       await d.batch([{ sql: `UPDATE sessions SET last_used = ?, expires_at = ? WHERE token_hash = ?`,
         params: [t, t + SESSION_DAYS * 86_400_000, hash] }]);
@@ -186,7 +195,7 @@ export function createApp(getDb, opts = {}) {
     const hash = await sha256(unb64(authKey));
     if (!row || !sameHash(hash, row.auth_hash)) {
       await recordFailure(d, keys);
-      throw new HttpError(401, "Sai tên tài khoản hoặc mật khẩu chính.");
+      throw new HttpError(401, "Sai tên tài khoản hoặc mật khẩu chính.", "Wrong account name or master password.");
     }
     await d.batch([{ sql: `DELETE FROM attempts WHERE k = ?`, params: [`acct:${account}`] }]);
     return row;
@@ -220,10 +229,11 @@ export function createApp(getDb, opts = {}) {
       await checkAttempts(d, ipKey);
       if (opts.signupCode) {
         const ok = sameHash(await sha256(enc.encode(String(body.signupCode ?? ""))), await sha256(enc.encode(opts.signupCode)));
-        if (!ok) { await recordFailure(d, ipKey); throw new HttpError(403, "Mã đăng ký không đúng."); }
+        if (!ok) { await recordFailure(d, ipKey); throw new HttpError(403, "Mã đăng ký không đúng.", "Wrong sign-up code."); }
       } else {
         const { n } = await one(d, `SELECT COUNT(*) AS n FROM accounts`);
-        if (n > 0) throw new HttpError(403, "Máy chủ này đã có chủ. Muốn thêm tài khoản, hãy đặt USAFE_SIGNUP_CODE.");
+        if (n > 0) throw new HttpError(403, "Máy chủ này đã có chủ. Muốn thêm tài khoản, hãy đặt USAFE_SIGNUP_CODE.",
+          "This server already has an owner. To add accounts, set USAFE_SIGNUP_CODE.");
       }
       const session = await newSession(account, checkDevice(body.device));
       try {
@@ -233,7 +243,7 @@ export function createApp(getDb, opts = {}) {
           session.stmt,
         ]);
       } catch (e) {
-        if (/UNIQUE|constraint/i.test(String(e?.message ?? e))) throw new HttpError(409, "Tên tài khoản này đã có người dùng.");
+        if (/UNIQUE|constraint/i.test(String(e?.message ?? e))) throw new HttpError(409, "Tên tài khoản này đã có người dùng.", "This account name is already taken.");
         throw e;
       }
       return { token: session.token, kdf, wrappedKey, keyVersion: 1 };
@@ -259,7 +269,7 @@ export function createApp(getDb, opts = {}) {
     // Tải các mục thay đổi sau mốc `since`.
     "GET /v1/sync": async ({ req, url }) => {
       const since = Number(url.searchParams.get("since") ?? "0");
-      if (!Number.isInteger(since) || since < 0) throw new HttpError(400, "Tham số since không hợp lệ.");
+      if (!Number.isInteger(since) || since < 0) throw new HttpError(400, "Tham số since không hợp lệ.", "Invalid since parameter.");
       const d = await db();
       const s = await requireSession(d, req);
       const [acct, items] = await d.batch([
@@ -268,7 +278,7 @@ export function createApp(getDb, opts = {}) {
           params: [s.account, since, PAGE + 1] },
       ]);
       const a = acct.rows[0];
-      if (!a) throw new HttpError(401, "Tài khoản không còn tồn tại.");
+      if (!a) throw new HttpError(401, "Tài khoản không còn tồn tại.", "The account no longer exists.");
       let rows = items.rows;
       let seq = a.seq;
       let more = false;
@@ -277,7 +287,7 @@ export function createApp(getDb, opts = {}) {
         more = true;
         const lastRev = rows[PAGE - 1].rev;
         rows = rows.slice(0, PAGE).filter((r) => r.rev !== lastRev || rows[PAGE].rev !== lastRev);
-        if (!rows.length) throw new HttpError(500, "Trang dữ liệu quá lớn.");
+        if (!rows.length) throw new HttpError(500, "Trang dữ liệu quá lớn.", "The data page is too large.");
         seq = rows[rows.length - 1].rev;
       }
       return {
@@ -292,14 +302,14 @@ export function createApp(getDb, opts = {}) {
       const d = await db();
       const s = await requireSession(d, req);
       const changes = body.changes;
-      if (!Array.isArray(changes) || changes.length > MAX_CHANGES) throw new HttpError(400, `Mỗi lần gửi tối đa ${MAX_CHANGES} thay đổi.`);
+      if (!Array.isArray(changes) || changes.length > MAX_CHANGES) throw new HttpError(400, `Mỗi lần gửi tối đa ${MAX_CHANGES} thay đổi.`, `At most ${MAX_CHANGES} changes per request.`);
       const seen = new Set();
       const clean = changes.map((c) => {
-        if (!c || typeof c.id !== "string" || !ID_RE.test(c.id) || seen.has(c.id)) throw new HttpError(400, "Mã mục không hợp lệ.");
+        if (!c || typeof c.id !== "string" || !ID_RE.test(c.id) || seen.has(c.id)) throw new HttpError(400, "Mã mục không hợp lệ.", "Invalid entry ID.");
         seen.add(c.id);
-        if (!Number.isInteger(c.baseRev) || c.baseRev < 0) throw new HttpError(400, "baseRev không hợp lệ.");
+        if (!Number.isInteger(c.baseRev) || c.baseRev < 0) throw new HttpError(400, "baseRev không hợp lệ.", "Invalid baseRev.");
         const data = c.data === null ? null : checkB64(c.data, "Dữ liệu mục", { max: MAX_ITEM_DATA });
-        if (data !== null && data.length < 40) throw new HttpError(400, "Dữ liệu mục không hợp lệ.");
+        if (data !== null && data.length < 40) throw new HttpError(400, "Dữ liệu mục không hợp lệ.", "Invalid entry data.");
         return { id: c.id, data, baseRev: c.baseRev };
       });
       if (!clean.length) {
@@ -307,7 +317,7 @@ export function createApp(getDb, opts = {}) {
         return { seq: a.seq, results: [] };
       }
       const { n } = await one(d, `SELECT COUNT(*) AS n FROM items WHERE account = ?`, [s.account]);
-      if (n + clean.length > MAX_ITEMS) throw new HttpError(413, "Kho đã đạt số mục tối đa.");
+      if (n + clean.length > MAX_ITEMS) throw new HttpError(413, "Kho đã đạt số mục tối đa.", "The vault has reached the maximum number of entries.");
 
       const t = iso();
       const out = await d.batch([
@@ -432,21 +442,22 @@ export function createApp(getDb, opts = {}) {
       const url = new URL(req.url);
       if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
       const route = routes[`${req.method} ${url.pathname}`];
-      if (!route) throw new HttpError(404, "Không có đường dẫn này.");
+      if (!route) throw new HttpError(404, "Không có đường dẫn này.", "Not found.");
       let body = {};
       if (req.method === "POST") {
         const len = Number(req.headers.get("content-length") ?? "0");
-        if (len > MAX_BODY) throw new HttpError(413, "Dữ liệu gửi lên quá lớn.");
+        if (len > MAX_BODY) throw new HttpError(413, "Dữ liệu gửi lên quá lớn.", "The request is too large.");
         const text = await req.text();
-        if (text.length > MAX_BODY) throw new HttpError(413, "Dữ liệu gửi lên quá lớn.");
-        try { body = text ? JSON.parse(text) : {}; } catch { throw new HttpError(400, "Dữ liệu không phải JSON."); }
-        if (!body || typeof body !== "object" || Array.isArray(body)) throw new HttpError(400, "Dữ liệu không hợp lệ.");
+        if (text.length > MAX_BODY) throw new HttpError(413, "Dữ liệu gửi lên quá lớn.", "The request is too large.");
+        try { body = text ? JSON.parse(text) : {}; } catch { throw new HttpError(400, "Dữ liệu không phải JSON.", "The request is not JSON."); }
+        if (!body || typeof body !== "object" || Array.isArray(body)) throw new HttpError(400, "Dữ liệu không hợp lệ.", "Invalid request.");
       }
       return json(200, await route({ req, url, body, ip: clientIp }), cors);
     } catch (e) {
-      if (e instanceof HttpError) return json(e.status, { error: e.message }, cors);
+      const vi = wantsVietnamese(req);
+      if (e instanceof HttpError) return json(e.status, { error: vi ? e.message : e.en }, cors);
       console.error(e);
-      return json(500, { error: "Máy chủ gặp lỗi." }, cors);
+      return json(500, { error: vi ? "Máy chủ gặp lỗi." : "Server error." }, cors);
     }
   };
 }

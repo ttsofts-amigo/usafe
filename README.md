@@ -2,7 +2,7 @@
 
 Trình quản lý mật khẩu cá nhân gồm 3 phần:
 
-- `chrome-extension/`: extension Chrome (TypeScript). Đã chạy 26 bài test tự động; chưa thử trong Chrome thật.
+- `chrome-extension/`: extension Chrome (TypeScript), giao diện tiếng Việt và tiếng Anh theo ngôn ngữ của Chrome. Có 43 bài test tự động; đã chạy thử trên Chromium. Hồ sơ đăng Chrome Web Store ở `chrome-web-store/`.
 - `ios/`: app iPhone (Swift, SwiftUI) kèm phần AutoFill để điền mật khẩu trong Safari và app khác. **Chưa được build hay chạy thử**, vì cần máy Mac có Xcode.
 - `server/`: máy chủ đồng bộ (JavaScript, không cần thư viện ngoài). Chạy trên Cloudflare Workers + D1 hoặc trên máy riêng (Node.js/Docker). Cách cài ở `server/README.md`.
 

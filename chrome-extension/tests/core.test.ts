@@ -153,3 +153,28 @@ describe("tạo mật khẩu", () => {
     for (const c of counts) expect(Math.abs(c - 10000)).toBeLessThan(600);
   });
 });
+
+describe("hai ngôn ngữ", () => {
+  it("bản tiếng Anh có đủ mọi khoá của bản tiếng Việt, không khoá nào rỗng", async () => {
+    const { t } = await import("../src/i18n");
+    const g = globalThis as any;
+    const saved = g.chrome;
+    try {
+      g.chrome = { i18n: { getUILanguage: () => "vi" } };
+      const viMsgs = t();
+      g.chrome = { i18n: { getUILanguage: () => "en-GB" } };
+      const enMsgs = t();
+      expect(enMsgs).not.toBe(viMsgs);
+      expect(Object.keys(enMsgs).sort()).toEqual(Object.keys(viMsgs).sort());
+      for (const [k, v] of Object.entries(enMsgs)) {
+        const text = typeof v === "function" ? (v as (...a: unknown[]) => string)(1, 2, 3) : v;
+        expect(String(text).trim(), k).not.toBe("");
+      }
+      expect(enMsgs.unlock).toBe("Unlock");
+      g.chrome = { i18n: { getUILanguage: () => "vi-VN" } };
+      expect(t().unlock).toBe("Mở khoá");
+    } finally {
+      g.chrome = saved;
+    }
+  });
+});

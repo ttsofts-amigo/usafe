@@ -37,6 +37,34 @@ describe("popup", () => {
     (globalThis as any).confirm = () => true;
   });
 
+  it("Chrome dùng tiếng Anh thì giao diện bằng tiếng Anh", async () => {
+    const fake = makeFakeChrome("https://accounts.example.com/login", "en-US");
+    await openPopup(fake);
+    await until(() => byText("h1", "Create your vault"));
+    expect(document.documentElement.lang).toBe("en");
+    const [pw, pw2, ack] = inputs();
+    pw.value = pw2.value = "a long sentence I remember";
+    submit();
+    await until(() => document.querySelector(".error")?.textContent === "Please tick the confirmation box above.");
+    ack.checked = true;
+    submit();
+    await until(() => document.body.textContent?.includes("Your vault is empty"));
+    byText("button", "+")!.click();
+    await until(() => byText("h1", "Add entry"));
+    const [, user, pass] = inputs();
+    user.value = "andy";
+    pass.value = "secret-1";
+    submit();
+    await until(() => document.body.textContent?.includes("For accounts.example.com"));
+    byText("button", "Fill")!.click();
+    await until(() => fake.scriptCalls.length);
+  });
+
+  it("Chrome dùng ngôn ngữ khác (không phải tiếng Việt) thì dùng tiếng Anh", async () => {
+    await openPopup(makeFakeChrome("https://accounts.example.com/login", "fr"));
+    await until(() => byText("h1", "Create your vault"));
+  });
+
   it("tạo kho, thêm mục, điền vào đúng trang, khoá và mở lại", async () => {
     const fake = makeFakeChrome("https://accounts.example.com/login");
 

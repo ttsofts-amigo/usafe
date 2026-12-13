@@ -1,15 +1,22 @@
 # Nội dung điền vào Chrome Web Store
 
-Dán từng phần vào đúng ô trong trang quản lý nhà phát triển (Developer Dashboard). Ảnh nằm trong thư mục `images/`.
+Dán từng phần vào đúng ô trong trang quản lý nhà phát triển (Developer Dashboard). Ảnh nằm trong `images/vi/` (tiếng Việt) và `images/en/` (tiếng Anh).
+
+## Hai ngôn ngữ
+
+Extension có sẵn tiếng Việt và tiếng Anh (`chrome-extension/public/_locales/vi` và `en`). Giao diện tự theo ngôn ngữ của Chrome: Chrome tiếng Việt thì hiện tiếng Việt, mọi ngôn ngữ khác hiện tiếng Anh. Ngôn ngữ mặc định trong manifest là tiếng Anh.
+
+Trên Store, mỗi ngôn ngữ có trang giới thiệu riêng. Ở tab **Store listing**, ô chọn ngôn ngữ ở đầu trang cho phép chuyển giữa **English** và **Vietnamese**: điền mô tả và tải ảnh cho từng ngôn ngữ. Người dùng sẽ thấy trang theo ngôn ngữ của họ.
 
 ## Tab "Store listing"
 
-**Tên** (lấy từ manifest): `uSafe`
+**Tên** (lấy từ manifest, giống nhau ở hai ngôn ngữ): `uSafe`
 
-**Tóm tắt** (lấy từ manifest, tối đa 132 ký tự):
-> Trình quản lý mật khẩu cá nhân: mã hoá trên máy, điền mật khẩu khi bạn bấm.
+**Tóm tắt** (Store tự lấy từ `_locales`, không cần gõ):
+- Tiếng Việt: Trình quản lý mật khẩu cá nhân: mã hoá trên máy, điền mật khẩu khi bạn bấm.
+- English: Personal password manager: encrypted on your device, fills passwords when you click.
 
-**Mô tả** (tiếng Việt):
+**Mô tả** (Vietnamese):
 
 ```
 uSafe là trình quản lý mật khẩu cá nhân. Mật khẩu được mã hoá ngay trên máy bạn trước khi lưu, và chỉ mở được bằng mật khẩu chính của bạn.
@@ -32,7 +39,7 @@ Quên mật khẩu chính thì không ai lấy lại được dữ liệu, kể 
 Không quảng cáo, không theo dõi, không gửi dữ liệu cho nhà phát triển.
 ```
 
-**Mô tả** (tiếng Anh, nếu thêm ngôn ngữ English):
+**Mô tả** (English):
 
 ```
 uSafe is a personal password manager. Your passwords are encrypted on your device before they are stored, and only your master password can unlock them.
@@ -57,34 +64,34 @@ No ads, no tracking, no data sent to the developer.
 
 **Danh mục (Category):** Tools (hoặc Privacy & Security nếu có).
 
-**Ngôn ngữ (Language):** Vietnamese.
-
 **Ảnh:**
-- Icon cửa hàng 128×128: `chrome-extension/public/icons/128.png`
-- Ảnh chụp màn hình 1280×800: `images/screenshot-1-danh-sach.png`, `images/screenshot-2-tao-mat-khau.png`, `images/screenshot-3-dong-bo.png`
-- Ảnh quảng bá nhỏ 440×280: `images/promo-440x280.png`
+- Icon cửa hàng 128×128 (dùng chung): `chrome-extension/public/icons/128.png`
+- Vietnamese, ảnh chụp 1280×800: `images/vi/screenshot-1-danh-sach.png`, `images/vi/screenshot-2-tao-mat-khau.png`, `images/vi/screenshot-3-dong-bo.png`; ảnh quảng bá 440×280: `images/vi/promo-440x280.png`
+- English, ảnh chụp 1280×800: `images/en/screenshot-1-vault.png`, `images/en/screenshot-2-generator.png`, `images/en/screenshot-3-sync.png`; ảnh quảng bá 440×280: `images/en/promo-440x280.png`
 
 Dữ liệu trong ảnh là dữ liệu mẫu, không phải tài khoản thật.
 
 ## Tab "Privacy"
 
-**Single purpose (mục đích duy nhất):**
-> Lưu mật khẩu của người dùng trong một kho được mã hoá trên máy, và điền chúng vào trang đăng nhập khi người dùng yêu cầu.
+Tab Privacy chỉ có một bản, không chia theo ngôn ngữ. Người duyệt của Google đọc tiếng Anh, nên dán bản tiếng Anh dưới đây.
 
-**Giải thích quyền (Permission justification):**
+**Single purpose:**
+> Store the user's passwords in a vault that is encrypted on their device, and fill them into login pages when the user asks.
 
-| Quyền | Giải thích để dán |
-|---|---|
-| `storage` | Lưu kho mật khẩu đã mã hoá và cài đặt trong chrome.storage.local; giữ khoá kho trong chrome.storage.session (chỉ trong bộ nhớ) khi kho đang mở. |
-| `activeTab` | Đọc địa chỉ của tab đang mở khi người dùng mở popup, để gợi ý các mục có tên miền khớp và cho phép điền vào đúng trang đó. |
-| `scripting` | Khi người dùng bấm "Điền", chèn một đoạn mã đóng gói sẵn trong extension vào tab hiện tại để điền tên đăng nhập và mật khẩu. Không chạy trên trang nào khác và không chạy tự động. |
-| `alarms` | Hẹn giờ tự khoá kho sau thời gian không dùng, và đồng bộ định kỳ 5 phút một lần khi người dùng đã bật đồng bộ. |
-| `idle` | Khoá kho ngay khi máy tính chuyển sang trạng thái khoá màn hình. |
-| `clipboardWrite` | Sao chép tên đăng nhập hoặc mật khẩu vào bộ nhớ tạm khi người dùng bấm nút sao chép. |
+**Permission justification:**
+
+| Quyền | Dán vào ô (English) | Nghĩa |
+|---|---|---|
+| `storage` | Stores the encrypted password vault and settings in chrome.storage.local, and keeps the vault key in chrome.storage.session (memory only) while the vault is unlocked. | Lưu kho đã mã hoá và cài đặt; giữ khoá kho trong bộ nhớ khi kho đang mở. |
+| `activeTab` | Reads the address of the active tab when the user opens the popup, to suggest entries whose domain matches and to fill that page. | Đọc địa chỉ tab đang mở để gợi ý mục khớp tên miền. |
+| `scripting` | When the user clicks "Fill", injects a script bundled with the extension into the active tab to fill the username and password. It never runs on other pages or automatically. | Khi bấm Điền, chèn đoạn mã có sẵn trong extension vào tab hiện tại. |
+| `alarms` | Schedules auto-lock after inactivity, and a sync every 5 minutes when the user has turned on sync. | Hẹn giờ tự khoá và đồng bộ định kỳ. |
+| `idle` | Locks the vault as soon as the computer's screen is locked. | Khoá kho khi máy khoá màn hình. |
+| `clipboardWrite` | Copies a username or password to the clipboard when the user clicks a copy button. | Sao chép khi người dùng bấm nút chép. |
 
 **Host permission:** không xin quyền truy cập trang web nào.
 
-**Remote code (mã từ xa):** chọn **No, I am not using remote code**. Mọi mã JavaScript và WebAssembly (hash-wasm) đều nằm trong gói extension. Đồng bộ chỉ gửi và nhận dữ liệu JSON đã mã hoá.
+**Remote code:** chọn **No, I am not using remote code**. Nếu được hỏi lý do, dán: *All JavaScript and WebAssembly (hash-wasm) is bundled in the package. Sync only sends and receives encrypted JSON data.*
 
 **Data usage (khai báo dữ liệu):**
 - Đánh dấu **Authentication information**: extension lưu mật khẩu người dùng nhập vào, ở dạng đã mã hoá. Nếu bật đồng bộ, dữ liệu đã mã hoá được gửi tới máy chủ do chính người dùng chọn và vận hành, không gửi cho nhà phát triển.
@@ -94,10 +101,10 @@ Dữ liệu trong ảnh là dữ liệu mẫu, không phải tài khoản thật
   - I do not use or transfer user data for purposes that are unrelated to my item's single purpose
   - I do not use or transfer user data to determine creditworthiness or for lending purposes
 
-**Privacy policy URL:** địa chỉ nơi bạn đăng file `chinh-sach-quyen-rieng-tu.html` (xem README trong thư mục này).
+**Privacy policy URL:** địa chỉ nơi bạn đăng file `chinh-sach-quyen-rieng-tu.html` (xem README trong thư mục này). File này có cả tiếng Việt và tiếng Anh trên cùng một trang.
 
 ## Tab "Distribution"
 
 - **Payments:** Free.
 - **Visibility:** chọn **Unlisted** nếu chỉ muốn ai có đường link mới cài được, hoặc **Public** nếu muốn hiện khi tìm kiếm.
-- **Regions:** All regions (hoặc chỉ Việt Nam).
+- **Regions:** All regions.

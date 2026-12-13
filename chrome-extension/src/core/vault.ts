@@ -1,6 +1,7 @@
 // Định dạng vault v1 (mô tả đầy đủ ở docs/DINH-DANG-VAULT.md).
 // Khoá chủ (từ master password) chỉ dùng để bọc khoá vault ngẫu nhiên;
 // khoá vault mã hoá từng mục. Đổi master password chỉ cần bọc lại khoá vault.
+import { t } from "../i18n";
 import {
   DEFAULT_KDF, KdfParams, VaultError, checkKdfParams, decodeUtf8, deriveMasterKey, encodeUtf8,
   fromBase64, open, randomBytes, seal, toBase64,
@@ -56,14 +57,14 @@ export async function createVault(masterPassword: string, kdf: Partial<Omit<KdfP
 /** Kiểm tra cấu trúc file trước khi tin dùng (file có thể đến từ ngoài). */
 export function parseVaultFile(json: unknown): VaultFile {
   const v = json as VaultFile;
-  if (!v || typeof v !== "object" || v.format !== "pmvault") throw new VaultError("Đây không phải file vault.");
-  if (v.version !== 1) throw new VaultError("Phiên bản vault không được hỗ trợ.");
+  if (!v || typeof v !== "object" || v.format !== "pmvault") throw new VaultError(t().notVaultFile);
+  if (v.version !== 1) throw new VaultError(t().vaultVersion);
   checkKdfParams(v.kdf);
-  if (typeof v.wrappedKey !== "string" || !Array.isArray(v.items)) throw new VaultError("File vault bị hỏng.");
+  if (typeof v.wrappedKey !== "string" || !Array.isArray(v.items)) throw new VaultError(t().vaultCorrupt);
   const seen = new Set<string>();
   for (const it of v.items) {
     if (!it || typeof it.id !== "string" || !ID_RE.test(it.id) || typeof it.data !== "string" || seen.has(it.id))
-      throw new VaultError("File vault có mục không hợp lệ.");
+      throw new VaultError(t().vaultBadItem);
     seen.add(it.id);
   }
   return v;
@@ -82,7 +83,7 @@ export async function unlockVault(file: VaultFile, masterPassword: string): Prom
 /** Mở khoá kho từ khoá chính đã có (dùng khi đồng bộ). */
 export async function unwrapVaultKey(masterKey: Uint8Array, wrappedKey: string): Promise<Uint8Array> {
   const key = await open(masterKey, fromBase64(wrappedKey), WRAP_AAD);
-  if (key.length !== 32) throw new VaultError("Khoá vault không hợp lệ.");
+  if (key.length !== 32) throw new VaultError(t().vaultBadKey);
   return key;
 }
 
@@ -94,7 +95,7 @@ export async function wrapVaultKey(masterKey: Uint8Array, vaultKey: Uint8Array):
 export const isValidItemId = (id: string) => ID_RE.test(id);
 
 export async function encryptItem(vaultKey: Uint8Array, id: string, item: VaultItem): Promise<EncryptedItem> {
-  if (!ID_RE.test(id)) throw new VaultError("Mã mục không hợp lệ.");
+  if (!ID_RE.test(id)) throw new VaultError(t().badItemId);
   const data = await seal(vaultKey, encodeUtf8(JSON.stringify(item)), itemAad(id));
   return { id, data: toBase64(data) };
 }

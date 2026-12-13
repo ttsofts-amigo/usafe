@@ -88,3 +88,5 @@ Mục đã xoá được giữ dạng "bia mộ" (chỉ mã mục và rev) để
 | `POST /v1/logout` | Đăng xuất máy này |
 
 Các đường dẫn sau đăng nhập cần header `Authorization: Bearer <token>`.
+
+Khi lỗi, máy chủ trả `{error: "…"}`. Câu báo lỗi bằng tiếng Việt nếu header `Accept-Language` ưu tiên tiếng Việt hoặc không có header này, còn lại bằng tiếng Anh. Trình duyệt tự gửi header này theo ngôn ngữ của Chrome.

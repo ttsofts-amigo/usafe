@@ -4,7 +4,9 @@ Thư mục này có mọi thứ cần điền khi đăng extension:
 
 - `noi-dung-store.md`: mô tả, mục đích duy nhất, giải thích từng quyền, khai báo dữ liệu, cách phân phối.
 - `chinh-sach-quyen-rieng-tu.html`: chính sách quyền riêng tư (tiếng Việt và tiếng Anh). Store bắt buộc có đường link tới trang này vì extension xử lý mật khẩu.
-- `images/`: 3 ảnh chụp màn hình 1280×800 và ảnh quảng bá nhỏ 440×280. Icon 128×128 nằm ở `chrome-extension/public/icons/128.png`.
+- `images/vi/` và `images/en/`: mỗi ngôn ngữ 3 ảnh chụp màn hình 1280×800 và ảnh quảng bá nhỏ 440×280. Icon 128×128 nằm ở `chrome-extension/public/icons/128.png`.
+
+Extension có tiếng Việt và tiếng Anh, tự theo ngôn ngữ của Chrome. Trên Store, điền trang giới thiệu cho cả hai ngôn ngữ (xem mục "Hai ngôn ngữ" trong `noi-dung-store.md`).
 
 ## Các bước
 
@@ -12,7 +14,7 @@ Thư mục này có mọi thứ cần điền khi đăng extension:
 2. **Đăng ký nhà phát triển** tại https://chrome.google.com/webstore/devconsole bằng tài khoản Google sẽ sở hữu extension. Phí đăng ký 5 USD, trả một lần. Cần xác minh email liên hệ; email này hiện công khai trên trang extension.
 3. **Đăng chính sách quyền riêng tư** ở một địa chỉ công khai, rồi dùng địa chỉ đó cho ô Privacy policy.
 4. Trong Developer Dashboard bấm **New item**, tải file zip lên.
-5. Điền tab **Store listing**, **Privacy**, **Distribution** theo `noi-dung-store.md`.
+5. Điền tab **Store listing** cho từng ngôn ngữ (English và Vietnamese), rồi tab **Privacy** và **Distribution**, theo `noi-dung-store.md`.
 6. Bấm **Submit for review**. Thời gian duyệt thường vài ngày; extension xử lý mật khẩu có thể bị xem kỹ hơn.
 
 ## Khi ra bản mới

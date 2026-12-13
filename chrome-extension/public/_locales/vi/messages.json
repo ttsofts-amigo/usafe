@@ -1,0 +1,6 @@
+{
+  "appDescription": {
+    "message": "Trình quản lý mật khẩu cá nhân: mã hoá trên máy, điền mật khẩu khi bạn bấm.",
+    "description": "Mô tả ngắn trên chrome://extensions và Chrome Web Store (tối đa 132 ký tự)."
+  }
+}
