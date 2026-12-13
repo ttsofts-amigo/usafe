@@ -96,3 +96,9 @@ Hiện cả extension lẫn app iPhone chỉ biết 7 trường của một mụ
 - [Proton: bài học từ sự cố LastPass](https://proton.me/blog/lessons-from-lastpass)
 - [Security.org: đánh giá LastPass 2026](https://www.security.org/password-manager/lastpass/)
 - [Cybernews: đánh giá LastPass 2026](https://cybernews.com/password-managers/lastpass-review/)
+
+## Trạng thái (13/12/2026)
+
+- Đợt 0, 1, 2: **đã làm xong** trên extension Chrome (0.3.0) và app iOS (chờ phát hành 1.1.0).
+  - Riêng "hỏi lưu khi đăng nhập" chỉ có trên Chrome; trên iPhone, iOS tự hỏi lưu qua AutoFill của hệ thống, app bên thứ ba chưa làm được việc này.
+- Đợt 3 (chia sẻ, truy cập khẩn cấp, passkey): chưa làm.
