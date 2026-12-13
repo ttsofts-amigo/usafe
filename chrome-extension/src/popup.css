@@ -21,7 +21,8 @@ p { margin: 0; }
 .field > span { font-size: 12px; color: var(--muted); }
 .row { display: flex; gap: 6px; align-items: center; }
 .row > input, .row > textarea { flex: 1; min-width: 0; }
-input[type=text], input[type=password], input[type=search], input[type=number], textarea {
+.row > input[type=checkbox], .row > input[type=radio] { flex: none; margin: 0; }
+input[type=text], input[type=password], input[type=search], input[type=number], input[type=url], textarea {
   font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line);
   border-radius: 8px; padding: 8px 10px;
 }
