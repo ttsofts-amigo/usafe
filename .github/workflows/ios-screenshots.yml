@@ -1,0 +1,26 @@
+# Chụp ảnh màn hình App Store (tiếng Việt + tiếng Anh, iPhone 6.9" và iPad 13") trên máy ảo.
+# Ảnh nằm trong mục Artifacts của lần chạy, tên "app-store-screenshots".
+name: iOS screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["ios/USafe/**", "ios/Shared/**", "ios/tools/screenshots.sh", ".github/workflows/ios-screenshots.yml"]
+
+concurrency:
+  group: ios-shots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chụp ảnh
+        run: ios/tools/screenshots.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-store-screenshots
+          path: ios/screenshots
+          if-no-files-found: error

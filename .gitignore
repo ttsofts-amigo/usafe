@@ -16,3 +16,4 @@ xcuserdata/
 .env.*
 .DS_Store
 __pycache__/
+ios/screenshots/

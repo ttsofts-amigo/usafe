@@ -8,7 +8,7 @@ struct ItemEditView: View {
     @State var item: VaultItem
     @State private var urlsText: String
     @State private var reveal = false
-    @State private var showGenerator = false
+    @State private var showGenerator = Demo.is("generator")
     @State private var localError: String?
 
     init(id: String?, original: VaultItem) {

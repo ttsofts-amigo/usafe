@@ -29,6 +29,7 @@ struct UnlockView: View {
             }
             .navigationTitle(String(localized: "Kho đang khoá"))
             .task {
+                if Demo.isOn { return }
                 if model.biometricsEnabled { await model.unlockWithBiometrics() } else { focused = true }
             }
         }

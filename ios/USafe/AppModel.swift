@@ -27,7 +27,18 @@ final class AppModel {
 
     static let minMasterLength = 10
 
-    init() { reload() }
+    init() {
+        if Demo.isOn { openDemo(); return }
+        reload()
+    }
+
+    /// Kho minh hoạ trong bộ nhớ để chụp ảnh màn hình (xem Demo.swift).
+    private func openDemo() {
+        if Demo.is("locked") { screen = .locked; return }
+        key = Demo.key
+        entries = Demo.entries().sorted { $0.item.title.localizedStandardCompare($1.item.title) == .orderedAscending }
+        screen = .unlocked
+    }
 
     func reload() {
         do {

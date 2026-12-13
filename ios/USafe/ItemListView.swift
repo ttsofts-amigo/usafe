@@ -4,8 +4,9 @@ import VaultCore
 struct ItemListView: View {
     @Environment(AppModel.self) private var model
     @State private var query = ""
-    @State private var adding = false
-    @State private var showSettings = false
+    @State private var adding = Demo.is("generator")
+    @State private var showSettings = Demo.is("settings")
+    @State private var path: [String] = Demo.is("detail") ? ["1"] : []
 
     private var shown: [Entry] {
         let words = query.lowercased().split(separator: " ")
@@ -17,7 +18,7 @@ struct ItemListView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List(shown) { e in
                 NavigationLink(value: e.id) {
                     VStack(alignment: .leading) {
