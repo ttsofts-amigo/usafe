@@ -280,7 +280,7 @@ public enum Sync {
     static func normalizeAccount(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
 
     static func sameContent(_ a: VaultItem, _ b: VaultItem) -> Bool {
-        a.title == b.title && a.username == b.username && a.password == b.password && a.notes == b.notes && a.urls == b.urls
+        a.contentKey == b.contentKey
     }
 
     /// Gộp các mục tải từ máy chủ vào kho trên máy (xem docs/DONG-BO.md, mục "Đồng bộ và gộp").

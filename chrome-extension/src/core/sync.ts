@@ -8,7 +8,7 @@
 import { t } from "../i18n";
 import { DecryptError, KdfParams, VaultError, checkKdfParams, deriveAuthKey, deriveMasterKey, randomBytes, toBase64 } from "./crypto";
 import {
-  EncryptedItem, VaultFile, VaultItem, decryptItem, encryptItem, isValidItemId, newItemId, nowIso, unwrapVaultKey, wrapVaultKey,
+  EncryptedItem, VaultFile, contentKey, VaultItem, decryptItem, encryptItem, isValidItemId, newItemId, nowIso, unwrapVaultKey, wrapVaultKey,
 } from "./vault";
 
 // ---------- Trạng thái đồng bộ (lưu riêng, cạnh file kho) ----------
@@ -189,9 +189,7 @@ export async function changePasswordSynced(opts: { api: SyncApi; file: VaultFile
 
 // ---------- Gộp ----------
 
-const sameContent = (a: VaultItem, b: VaultItem) =>
-  a.title === b.title && a.username === b.username && a.password === b.password && a.notes === b.notes &&
-  a.urls.length === b.urls.length && a.urls.every((u, i) => u === b.urls[i]);
+const sameContent = (a: VaultItem, b: VaultItem) => contentKey(a) === contentKey(b);
 
 function conflictCopy(item: VaultItem): VaultItem {
   const day = nowIso().slice(0, 10);

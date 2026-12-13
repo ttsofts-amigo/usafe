@@ -107,6 +107,8 @@ final class AppModel {
         guard let key else { return false }
         var it = item
         it.updatedAt = Vault.nowISO()
+        let before = id.flatMap { id in entries.first { $0.id == id }?.item }
+        it = VaultItem.withPasswordHistory(before: before, after: it, now: it.updatedAt)
         let itemID = id ?? Vault.newID()
         let finalItem = it
         let ok = await run { try await self.commit { try Vault.upsert($0, id: itemID, item: finalItem, key: key) } }

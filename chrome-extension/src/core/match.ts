@@ -31,6 +31,25 @@ export function urlMatches(pageUrl: string, savedUrls: string[]): boolean {
     // Trang http chỉ khớp khi chính người dùng lưu địa chỉ http.
     if (page.protocol === "http:" && !/^http:\/\//i.test(raw.trim())) return false;
     const saved = stripWww(h);
-    return pageHost === saved || pageHost.endsWith("." + saved);
+    return sameSite(pageHost, saved) || equivalentSites(pageHost, saved);
   });
+}
+
+const sameSite = (pageHost: string, saved: string) => pageHost === saved || pageHost.endsWith("." + saved);
+
+/** Nhóm tên miền dùng chung một tài khoản (cùng công ty, cùng trang đăng nhập).
+ *  Chỉ gồm các trường hợp chắc chắn, vì điền nhầm mật khẩu sang trang khác là rủi ro. */
+export const EQUIVALENT_DOMAINS: string[][] = [
+  ["google.com", "youtube.com", "gmail.com", "google.com.vn"],
+  ["apple.com", "icloud.com"],
+  ["microsoft.com", "live.com", "outlook.com", "office.com", "microsoftonline.com", "xbox.com", "skype.com"],
+  ["facebook.com", "messenger.com"],
+  ["amazon.com", "aws.amazon.com", "primevideo.com"],
+];
+
+/** Hai tên miền có thuộc cùng một nhóm tương đương không (tính cả tên miền con). */
+export function equivalentSites(pageHost: string, savedHost: string): boolean {
+  const group = (host: string) => EQUIVALENT_DOMAINS.findIndex((g) => g.some((d) => sameSite(host, d)));
+  const a = group(pageHost);
+  return a >= 0 && a === group(savedHost);
 }

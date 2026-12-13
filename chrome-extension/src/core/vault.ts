@@ -7,7 +7,18 @@ import {
   fromBase64, open, randomBytes, seal, toBase64,
 } from "./crypto";
 
+export type ItemType = "login" | "note" | "card" | "wifi";
+export const ITEM_TYPES: ItemType[] = ["login", "note", "card", "wifi"];
+
+/** Mật khẩu cũ của một mục, mới nhất trước. */
+export interface PasswordHistoryEntry { password: string; changedAt: string }
+/** Thẻ thanh toán. expiry dạng "MM/YY". */
+export interface CardInfo { holder: string; number: string; expiry: string; cvv: string }
+export interface WifiInfo { ssid: string; security: string }
+
 export interface VaultItem {
+  /** Không có = "login" (giữ nguyên dạng mục của các bản cũ). */
+  type?: ItemType;
   title: string;
   username: string;
   password: string;
@@ -15,7 +26,93 @@ export interface VaultItem {
   notes: string;
   createdAt: string;
   updatedAt: string;
+  /** Khoá 2FA: URI otpauth:// hoặc chuỗi base32. */
+  totp?: string;
+  history?: PasswordHistoryEntry[];
+  card?: CardInfo;
+  wifi?: WifiInfo;
+  /** Trường do bản mới hơn thêm mà bản này chưa biết: giữ nguyên khi lưu để không làm mất dữ liệu. */
+  extra?: Record<string, unknown>;
 }
+
+export const HISTORY_LIMIT = 5;
+const KNOWN = new Set(["type", "title", "username", "password", "urls", "notes", "createdAt", "updatedAt",
+  "totp", "history", "card", "wifi"]);
+
+export const itemType = (it: VaultItem): ItemType => it.type ?? "login";
+
+/** Đọc JSON của một mục (đã giải mã), chấp nhận cả dữ liệu từ bản cũ hoặc mới hơn. */
+export function itemFromJson(o: Record<string, unknown>): VaultItem {
+  const str = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));
+  const item: VaultItem = {
+    title: str(o.title),
+    username: str(o.username),
+    password: str(o.password),
+    urls: Array.isArray(o.urls) ? o.urls.map(String) : [],
+    notes: str(o.notes),
+    createdAt: str(o.createdAt),
+    updatedAt: str(o.updatedAt),
+  };
+  if (typeof o.type === "string" && o.type !== "login") {
+    if ((ITEM_TYPES as string[]).includes(o.type)) item.type = o.type as ItemType;
+    else (item.extra ??= {}).type = o.type; // loại mới chưa biết: giữ nguyên
+  }
+  if (typeof o.totp === "string" && o.totp) item.totp = o.totp;
+  if (Array.isArray(o.history)) {
+    item.history = o.history
+      .filter((h): h is Record<string, unknown> => !!h && typeof h === "object")
+      .map((h) => ({ password: str(h.password), changedAt: str(h.changedAt) }));
+  }
+  if (o.card && typeof o.card === "object") {
+    const c = o.card as Record<string, unknown>;
+    item.card = { holder: str(c.holder), number: str(c.number), expiry: str(c.expiry), cvv: str(c.cvv) };
+  }
+  if (o.wifi && typeof o.wifi === "object") {
+    const w = o.wifi as Record<string, unknown>;
+    item.wifi = { ssid: str(w.ssid), security: str(w.security) };
+  }
+  for (const [k, v] of Object.entries(o)) if (!KNOWN.has(k)) (item.extra ??= {})[k] = v;
+  return item;
+}
+
+/** JSON để mã hoá: trường lạ được giữ, trường tuỳ chọn rỗng thì bỏ (mục đăng nhập trông như bản cũ). */
+export function itemToJson(it: VaultItem): Record<string, unknown> {
+  const o: Record<string, unknown> = { ...(it.extra ?? {}) };
+  if (it.type && it.type !== "login") o.type = it.type;
+  Object.assign(o, {
+    title: it.title, username: it.username, password: it.password, urls: it.urls, notes: it.notes,
+    createdAt: it.createdAt, updatedAt: it.updatedAt,
+  });
+  if (it.totp) o.totp = it.totp;
+  if (it.history?.length) o.history = it.history;
+  if (it.card) o.card = it.card;
+  if (it.wifi) o.wifi = it.wifi;
+  return o;
+}
+
+/** Chuỗi so sánh nội dung (bỏ qua thời gian), thứ tự khoá cố định. */
+export function contentKey(it: VaultItem): string {
+  const o = itemToJson(it);
+  delete o.createdAt;
+  delete o.updatedAt;
+  const norm = (v: unknown): unknown =>
+    Array.isArray(v) ? v.map(norm)
+      : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, norm((v as Record<string, unknown>)[k])]))
+        : v;
+  return JSON.stringify(norm(o));
+}
+
+/** Khi sửa mục: nếu mật khẩu đổi thì đưa mật khẩu cũ vào lịch sử (giữ tối đa HISTORY_LIMIT). */
+export function withPasswordHistory(before: VaultItem | undefined, after: VaultItem, now = nowIso()): VaultItem {
+  if (!before || !before.password || before.password === after.password) return after;
+  const history = [{ password: before.password, changedAt: now }, ...(after.history ?? before.history ?? [])]
+    .filter((h, i, a) => h.password !== after.password && a.findIndex((x) => x.password === h.password) === i)
+    .slice(0, HISTORY_LIMIT);
+  return { ...after, history };
+}
+
+/** Lần đổi mật khẩu gần nhất (để biết mật khẩu đã cũ chưa). */
+export const passwordChangedAt = (it: VaultItem) => it.history?.[0]?.changedAt || it.createdAt || it.updatedAt;
 
 export interface EncryptedItem {
   id: string;
@@ -96,22 +193,15 @@ export const isValidItemId = (id: string) => ID_RE.test(id);
 
 export async function encryptItem(vaultKey: Uint8Array, id: string, item: VaultItem): Promise<EncryptedItem> {
   if (!ID_RE.test(id)) throw new VaultError(t().badItemId);
-  const data = await seal(vaultKey, encodeUtf8(JSON.stringify(item)), itemAad(id));
+  const data = await seal(vaultKey, encodeUtf8(JSON.stringify(itemToJson(item))), itemAad(id));
   return { id, data: toBase64(data) };
 }
 
 export async function decryptItem(vaultKey: Uint8Array, enc: EncryptedItem): Promise<VaultItem> {
   const pt = await open(vaultKey, fromBase64(enc.data), itemAad(enc.id));
   const o = JSON.parse(decodeUtf8(pt));
-  return {
-    title: String(o.title ?? ""),
-    username: String(o.username ?? ""),
-    password: String(o.password ?? ""),
-    urls: Array.isArray(o.urls) ? o.urls.map(String) : [],
-    notes: String(o.notes ?? ""),
-    createdAt: String(o.createdAt ?? ""),
-    updatedAt: String(o.updatedAt ?? ""),
-  };
+  if (!o || typeof o !== "object" || Array.isArray(o)) throw new VaultError(t().vaultCorrupt);
+  return itemFromJson(o);
 }
 
 export async function decryptAll(vaultKey: Uint8Array, file: VaultFile) {

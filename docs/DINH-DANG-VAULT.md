@@ -31,6 +31,22 @@ JSON của một mục:
 { "title": "", "username": "", "password": "", "urls": ["github.com"], "notes": "", "createdAt": "", "updatedAt": "" }
 ```
 
+Các trường thêm sau (đều tuỳ chọn; không có thì bỏ hẳn khoá, nên mục đăng nhập vẫn giống hệt dạng cũ):
+
+| Trường | Ý nghĩa |
+|---|---|
+| `type` | `"note"` (ghi chú bảo mật), `"card"` (thẻ thanh toán), `"wifi"`. Không có = `"login"`. |
+| `totp` | khoá 2FA: URI `otpauth://totp/...` hoặc chuỗi base32 |
+| `history` | `[{ "password": "", "changedAt": "" }]`, mật khẩu cũ, mới nhất trước, tối đa 5 |
+| `card` | `{ "holder": "", "number": "", "expiry": "MM/YY", "cvv": "" }` |
+| `wifi` | `{ "ssid": "", "security": "" }` (mật khẩu Wi-Fi nằm ở `password`) |
+
+**Giữ trường lạ:** khi đọc một mục có khoá mà bản đang chạy chưa biết (do bản mới hơn thêm vào), phải giữ nguyên
+khoá đó và ghi lại y nguyên khi lưu. Nếu `type` là giá trị chưa biết, coi mục như `login` để hiển thị nhưng vẫn ghi lại
+`type` cũ. Nhờ vậy một máy chạy bản cũ sửa mục rồi đồng bộ cũng không làm mất dữ liệu của bản mới.
+
+Khi đồng bộ, hai bản của một mục được coi là giống nhau nếu mọi trường (kể cả trường lạ) giống nhau, trừ `createdAt` và `updatedAt`.
+
 ## Cách ghép bản mã
 Mọi giá trị AES-GCM có dạng base64 của `nonce (12 byte) || bản mã || tag (16 byte)`,
 trùng với `AES.GCM.SealedBox.combined` của CryptoKit. Mỗi lần mã hoá dùng nonce ngẫu nhiên mới.
