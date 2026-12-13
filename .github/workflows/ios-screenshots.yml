@@ -19,6 +19,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Chụp ảnh
         run: ios/tools/screenshots.sh
+      - name: Ảnh thu nhỏ trong log (để xem nhanh khi không tải được artifact)
+        run: |
+          cd ios/screenshots
+          for f in */*/*.png; do
+            sips -Z 640 "$f" --out "$RUNNER_TEMP/t.png" >/dev/null
+            echo "THUMB $f $(base64 -i "$RUNNER_TEMP/t.png" | tr -d '\n')"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: app-store-screenshots
