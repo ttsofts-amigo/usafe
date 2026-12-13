@@ -23,8 +23,10 @@ Giao diện có tiếng Việt và tiếng Anh, tự theo ngôn ngữ của Chro
 ## Dùng
 - Lần đầu: đặt mật khẩu chính (ít nhất 10 ký tự).
 - Thêm mục: tên, địa chỉ trang (vd `github.com`), tên đăng nhập, mật khẩu (có nút tạo ngẫu nhiên).
-- Trên trang đăng nhập: mở extension, mục khớp tên miền hiện ở mục "Cho <trang>", bấm **Điền**.
-- Cài đặt (chuột phải biểu tượng > Options): thời gian tự khoá, xuất/nhập file kho, đổi mật khẩu chính, xoá kho, đồng bộ.
+- Trên trang đăng nhập: mở extension, mục khớp tên miền hiện ở mục "Cho <trang>", bấm **Điền**. Mục có mã 2FA thì mã được chép sẵn sau khi điền.
+- Đăng nhập trên một trang mới (hoặc đổi mật khẩu): uSafe hiện khung nhỏ góc phải hỏi **Lưu**/**Cập nhật**. Nếu kho đang khoá, biểu tượng có dấu chấm; mở popup, mở khoá rồi lưu.
+- Thêm mục loại ghi chú bảo mật, thẻ thanh toán (nút ↧ điền vào form thanh toán), Wi-Fi.
+- Cài đặt (chuột phải biểu tượng > Options): thời gian tự khoá, hỏi lưu mật khẩu và danh sách trang không hỏi, sức khoẻ mật khẩu và kiểm tra bị lộ, nhập CSV từ trình quản lý khác, xuất/nhập file kho, đổi mật khẩu chính, xoá kho, đồng bộ.
 
 ## Đồng bộ giữa các thiết bị
 Cần một máy chủ đồng bộ đang chạy (xem `server/README.md`).
@@ -36,7 +38,7 @@ Cần một máy chủ đồng bộ đang chạy (xem `server/README.md`).
 
 ## Kiểm tra
 ```
-npm test          # 43 bài test: mã hoá, so khớp tên miền, điền form, popup (hai ngôn ngữ), đồng bộ
+npm test          # 71 bài test: mã hoá, so khớp tên miền, điền form và thẻ, popup (hai ngôn ngữ), đồng bộ, hỏi lưu, CSV, TOTP, sức khoẻ
 npm run typecheck
 ```
 
@@ -46,4 +48,6 @@ npm run typecheck
 - `src/background.ts`: tự khoá, đồng bộ định kỳ.
 - `src/core/sync.ts`, `src/syncRunner.ts`, `src/syncSettings.ts`: đồng bộ.
 - `src/fill.ts`: đoạn mã chạy trong trang để điền form, chỉ chạy khi bạn bấm Điền.
-- `public/manifest.json`: quyền của extension (không xin quyền đọc mọi trang web).
+- `src/capture.ts` (chạy trong trang) và `src/captureBg.ts`: hỏi lưu khi đăng nhập. Chỉ đọc ô tên đăng nhập/mật khẩu lúc gửi form; mật khẩu chờ giữ trong `chrome.storage.session` tối đa 3 phút.
+- `src/core/totp.ts`, `health.ts`, `pwned.ts`, `csv.ts`: mã 2FA, sức khoẻ mật khẩu, kiểm tra bị lộ, nhập CSV.
+- `public/manifest.json`: quyền của extension. Từ 0.3.0 có quyền trên mọi trang (`https://*/*`, `http://*/*`) cho tính năng hỏi lưu.

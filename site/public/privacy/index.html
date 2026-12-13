@@ -29,7 +29,7 @@
 <div class="summary"><p>uSafe không gửi bất kỳ dữ liệu nào cho nhà phát triển. Mật khẩu của bạn được mã hoá trên thiết bị và chỉ mở được bằng mật khẩu chính của bạn. Không có quảng cáo, không có công cụ theo dõi hay phân tích.</p></div>
 
 <h2>Dữ liệu uSafe lưu</h2>
-<p>Những gì bạn nhập vào uSafe (tên mục, tên đăng nhập, mật khẩu, địa chỉ trang, ghi chú) được mã hoá bằng AES-256-GCM với khoá tạo từ mật khẩu chính của bạn (Argon2id), rồi lưu trong bộ nhớ của trình duyệt hoặc của iPhone. Mật khẩu chính không được lưu ở bất kỳ đâu.</p>
+<p>Những gì bạn nhập hoặc nhập từ file vào uSafe (tên mục, tên đăng nhập, mật khẩu, địa chỉ trang, ghi chú, khoá 2FA, thông tin thẻ thanh toán và Wi-Fi, tối đa 5 mật khẩu cũ của mỗi mục) được mã hoá bằng AES-256-GCM với khoá tạo từ mật khẩu chính của bạn (Argon2id), rồi lưu trong bộ nhớ của trình duyệt hoặc của iPhone. Mật khẩu chính không được lưu ở bất kỳ đâu.</p>
 <p>Khi kho đang mở, khoá giải mã được giữ tạm trong bộ nhớ của trình duyệt hoặc của app và bị xoá khi kho khoá lại: sau thời gian không dùng, khi máy khoá màn hình, khi rời app, hoặc khi bạn bấm Khoá.</p>
 <p>Trên iPhone, nếu bạn bật mở khoá bằng Face ID hoặc Touch ID, khoá kho được cất trong Keychain của máy và chỉ lấy ra được sau khi xác thực sinh trắc học thành công. uSafe không nhận được dữ liệu khuôn mặt hay vân tay; việc xác thực do iOS thực hiện. Để hiện gợi ý trên bàn phím, uSafe báo cho iOS tên đăng nhập và tên miền của các mục (không có mật khẩu); danh sách này nằm trên máy. Mật khẩu chỉ được giải mã khi bạn chọn một mục.</p>
 
@@ -43,7 +43,11 @@
 <p>Máy chủ đồng bộ có thể ghi tạm địa chỉ IP để giới hạn số lần đăng nhập sai. Dữ liệu trên máy chủ thuộc quyền quản lý của người vận hành máy chủ đó.</p>
 
 <h2>Quyền truy cập trang web</h2>
-<p>uSafe không đọc nội dung trang web. Khi bạn mở uSafe, extension chỉ xem địa chỉ của tab đang mở để gợi ý mục có tên miền khớp. Khi bạn bấm Điền, uSafe điền tên đăng nhập và mật khẩu vào trang đó, và chỉ khi tên miền khớp với mục đã lưu.</p>
+<p>Khi bạn mở uSafe, extension xem địa chỉ của tab đang mở để gợi ý mục có tên miền khớp. Khi bạn bấm Điền, uSafe điền tên đăng nhập và mật khẩu (hoặc thông tin thẻ) vào trang đó, và chỉ khi tên miền khớp với mục đã lưu.</p>
+<p>Để hỏi bạn có muốn lưu mật khẩu, extension chạy một đoạn mã nhỏ trên các trang web. Đoạn mã này không đọc nội dung trang; nó chỉ đọc ô tên đăng nhập và ô mật khẩu ngay lúc bạn gửi một form đăng nhập. Tên đăng nhập và mật khẩu đó được giữ tạm trong bộ nhớ của extension tối đa 3 phút để chờ bạn chọn Lưu hoặc bỏ qua, không ghi xuống ổ đĩa và không được gửi đi đâu. Bạn có thể tắt tính năng này, hoặc chọn "Không bao giờ cho trang này", trong Cài đặt của uSafe; danh sách trang không hỏi chỉ lưu trên máy.</p>
+
+<h2>Kiểm tra mật khẩu bị lộ (tuỳ chọn)</h2>
+<p>Đánh giá mật khẩu yếu, dùng lại hoặc lâu chưa đổi được làm hoàn toàn trên máy. Chỉ khi bạn bấm "Kiểm tra ngay", uSafe mới hỏi dịch vụ Pwned Passwords của Have I Been Pwned (api.pwnedpasswords.com) theo cách k-anonymity: với mỗi mật khẩu, uSafe chỉ gửi 5 ký tự đầu của mã băm SHA-1, dịch vụ trả về danh sách mã băm có cùng phần đầu, và việc so khớp làm trên máy. Mật khẩu và mã băm đầy đủ không bao giờ rời máy; yêu cầu không kèm cookie hay thông tin tài khoản.</p>
 
 <h2>Chia sẻ dữ liệu</h2>
 <p>Nhà phát triển không thu thập, không bán và không chuyển dữ liệu của bạn cho bên thứ ba, và không dùng dữ liệu cho mục đích nào khác ngoài chức năng quản lý mật khẩu.</p>
@@ -59,12 +63,15 @@
 <p class="meta">Applies to the uSafe Chrome extension and the uSafe iPhone app. Effective 13 December 2026.</p>
 <div class="summary"><p>uSafe sends no data to the developer. Your passwords are encrypted on your device and can only be opened with your master password. There are no ads, trackers or analytics.</p></div>
 <h2>What uSafe stores</h2>
-<p>Everything you enter (entry names, usernames, passwords, site addresses, notes) is encrypted with AES-256-GCM using a key derived from your master password with Argon2id, and stored in your browser's or iPhone's local storage. Your master password is never stored. While the vault is unlocked, the decryption key is kept temporarily in browser or app memory and is erased when the vault locks.</p>
+<p>Everything you enter or import (entry names, usernames, passwords, site addresses, notes, 2FA keys, payment card and Wi-Fi details, and up to 5 previous passwords per entry) is encrypted with AES-256-GCM using a key derived from your master password with Argon2id, and stored in your browser's or iPhone's local storage. Your master password is never stored. While the vault is unlocked, the decryption key is kept temporarily in browser or app memory and is erased when the vault locks.</p>
 <p>On iPhone, if you turn on Face ID or Touch ID unlock, the vault key is stored in the device Keychain and released only after successful biometric authentication. uSafe never receives face or fingerprint data; iOS performs the check. To show keyboard suggestions, uSafe gives iOS the usernames and domains of your entries (never passwords); this list stays on the device. A password is decrypted only when you choose an entry.</p>
 <h2>Optional sync</h2>
 <p>Sync works only if you turn it on and enter the address of a sync server that you run yourself; it is not operated by the developer. uSafe then sends that server your encrypted entries (which it cannot decrypt), your sync account name and device name, and an authentication value derived one-way from your master password. Your master password is never sent. The sync server may briefly record IP addresses to limit failed sign-in attempts.</p>
 <h2>Website access</h2>
-<p>uSafe does not read web page content. It only looks at the active tab's address to suggest matching entries, and fills a login form only when you click Fill and the domain matches the saved entry.</p>
+<p>uSafe looks at the active tab's address to suggest matching entries, and fills a login form (or a payment card form) only when you click Fill and the domain matches the saved entry.</p>
+<p>To offer to save passwords, the extension runs a small script on web pages. It does not read page content; it reads only the username and password fields at the moment you submit a login form. They are held in the extension's memory for at most 3 minutes while it waits for you to choose Save or dismiss, are never written to disk and are never sent anywhere. You can turn this off, or choose "Never for this site", in uSafe's settings; the never list stays on your device.</p>
+<h2>Breached password check (optional)</h2>
+<p>Weak, reused and old passwords are detected entirely on your device. Only when you tap "Check now" does uSafe query Have I Been Pwned's Pwned Passwords service (api.pwnedpasswords.com) using k-anonymity: for each password it sends only the first 5 characters of its SHA-1 hash, the service returns all hashes that start the same way, and the comparison happens on your device. Your passwords and their full hashes never leave the device, and requests carry no cookies or account details.</p>
 <h2>Sharing</h2>
 <p>The developer does not collect, sell or transfer your data to third parties, and does not use it for any purpose other than password management.</p>
 <h2>Deleting data</h2>

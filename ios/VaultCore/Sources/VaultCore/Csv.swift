@@ -55,7 +55,7 @@ public enum CsvImport {
 
     /// Ghi chú kiểu "Khoá:Giá trị" từng dòng của LastPass (thẻ, Wi-Fi...).
     static func lastPassFields(_ extra: String) -> [String: String]? {
-        guard extra.range(of: "^NoteType:", options: [.regularExpression, .anchorsMatchLines]) != nil else { return nil }
+        guard extra.range(of: "(?m)^NoteType:", options: .regularExpression) != nil else { return nil }
         var o: [String: String] = [:]
         for line in extra.components(separatedBy: .newlines) {
             guard let colon = line.firstIndex(of: ":") else { continue }
