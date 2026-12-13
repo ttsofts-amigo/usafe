@@ -14,48 +14,48 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("Mở khoá bằng \(BiometricKeyStore.biometryName)", isOn: $biometrics)
+                    Toggle(String(localized: "Mở khoá bằng \(BiometricKeyStore.biometryName)"), isOn: $biometrics)
                         .disabled(!BiometricKeyStore.isAvailable)
                         .onChange(of: biometrics) { _, on in
                             guard on != model.biometricsEnabled else { return }
                             Task { await model.setBiometrics(on); biometrics = model.biometricsEnabled }
                         }
                 } footer: {
-                    Text("Khoá được giữ trong Keychain của máy này, chỉ lấy ra sau khi \(BiometricKeyStore.biometryName) thành công.")
+                    Text(String(localized: "Khoá được giữ trong Keychain của máy này, chỉ lấy ra sau khi \(BiometricKeyStore.biometryName) thành công."))
                 }
 
                 Section {
                     NavigationLink {
                         SyncSettingsView()
                     } label: {
-                        LabeledContent("Đồng bộ giữa các thiết bị", value: model.syncConnected ? "Đang bật" : "Tắt")
+                        LabeledContent(String(localized: "Đồng bộ giữa các thiết bị"), value: model.syncConnected ? String(localized: "Đang bật") : String(localized: "Tắt"))
                     }
                 }
 
-                Section("Tự động điền") {
-                    Text("Để điền mật khẩu trong Safari, Chrome và các app: mở Cài đặt > Cài đặt chung > Tự động điền & mật khẩu (iOS 18 trở lên) hoặc Cài đặt > Mật khẩu > Tuỳ chọn mật khẩu (iOS 17), rồi bật uSafe.")
+                Section(String(localized: "Tự động điền")) {
+                    Text(String(localized: "Để điền mật khẩu trong Safari, Chrome và các app: mở Cài đặt > Cài đặt chung > Tự động điền & mật khẩu (iOS 18 trở lên) hoặc Cài đặt > Mật khẩu > Tuỳ chọn mật khẩu (iOS 17), rồi bật uSafe."))
                         .font(.callout)
                 }
 
                 Section {
-                    Button("Xuất file vault") { exporting = true }
-                    Button("Nhập file vault…") { importing = true }.disabled(model.syncConnected)
+                    Button(String(localized: "Xuất file vault")) { exporting = true }
+                    Button(String(localized: "Nhập file vault…")) { importing = true }.disabled(model.syncConnected)
                 } header: {
-                    Text("Sao lưu và chuyển máy")
+                    Text(String(localized: "Sao lưu và chuyển máy"))
                 } footer: {
                     Text(model.syncConnected
-                         ? "File xuất ra vẫn được mã hoá bằng master password. Khi đang đồng bộ thì không nhập file được, vì sẽ ghi đè kho chung."
-                         : "File xuất ra vẫn được mã hoá bằng master password. Nhập file sẽ thay toàn bộ kho hiện tại.")
+                         ? String(localized: "File xuất ra vẫn được mã hoá bằng master password. Khi đang đồng bộ thì không nhập file được, vì sẽ ghi đè kho chung.")
+                         : String(localized: "File xuất ra vẫn được mã hoá bằng master password. Nhập file sẽ thay toàn bộ kho hiện tại."))
                 }
 
-                Section { NavigationLink("Đổi master password") { ChangePasswordView() } }
+                Section { NavigationLink(String(localized: "Đổi master password")) { ChangePasswordView() } }
 
-                Section { Button("Xoá kho trên iPhone", role: .destructive) { confirmDelete = true } }
+                Section { Button(String(localized: "Xoá kho trên iPhone"), role: .destructive) { confirmDelete = true } }
                 ErrorText(message: model.errorMessage)
             }
-            .navigationTitle("Cài đặt")
+            .navigationTitle(String(localized: "Cài đặt"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Xong")) { dismiss() } } }
             .onAppear { biometrics = model.biometricsEnabled }
             .fileExporter(isPresented: $exporting, document: VaultDocument(data: model.exportData() ?? Data()),
                           contentType: .json, defaultFilename: "usafe.pmvault.json") { _ in }
@@ -63,9 +63,9 @@ struct SettingsView: View {
             .sheet(isPresented: Binding(get: { importData != nil }, set: { if !$0 { importData = nil } })) {
                 ImportPasswordSheet(data: importData ?? Data())
             }
-            .confirmationDialog("Xoá vĩnh viễn kho trên iPhone? Nếu đang đồng bộ, dữ liệu trên máy chủ và máy khác vẫn còn. Nếu không, chỉ lấy lại được từ file đã xuất.",
+            .confirmationDialog(String(localized: "Xoá vĩnh viễn kho trên iPhone? Nếu đang đồng bộ, dữ liệu trên máy chủ và máy khác vẫn còn. Nếu không, chỉ lấy lại được từ file đã xuất."),
                                 isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Xoá kho", role: .destructive) { Task { await model.deleteVault(); dismiss() } }
+                Button(String(localized: "Xoá kho"), role: .destructive) { Task { await model.deleteVault(); dismiss() } }
             }
         }
     }
@@ -81,27 +81,27 @@ struct ChangePasswordView: View {
 
     var body: some View {
         Form {
-            SecureField("Mật khẩu hiện tại", text: $old).textContentType(.password)
-            SecureField("Mật khẩu mới", text: $new).textContentType(.newPassword)
-            SecureField("Nhập lại mật khẩu mới", text: $confirm).textContentType(.newPassword)
+            SecureField(String(localized: "Mật khẩu hiện tại"), text: $old).textContentType(.password)
+            SecureField(String(localized: "Mật khẩu mới"), text: $new).textContentType(.newPassword)
+            SecureField(String(localized: "Nhập lại mật khẩu mới"), text: $confirm).textContentType(.newPassword)
             Text(model.syncConnected
-                 ? "Mật khẩu mới được đổi trên máy chủ trước. Các máy khác sẽ được hỏi đăng nhập lại bằng mật khẩu mới. File đã xuất trước đây vẫn mở bằng mật khẩu cũ."
-                 : "File đã xuất trước đây vẫn mở bằng mật khẩu cũ. Nếu dùng cả extension Chrome, hãy xuất file mới và nhập lại vào Chrome.")
+                 ? String(localized: "Mật khẩu mới được đổi trên máy chủ trước. Các máy khác sẽ được hỏi đăng nhập lại bằng mật khẩu mới. File đã xuất trước đây vẫn mở bằng mật khẩu cũ.")
+                 : String(localized: "File đã xuất trước đây vẫn mở bằng mật khẩu cũ. Nếu dùng cả extension Chrome, hãy xuất file mới và nhập lại vào Chrome."))
                 .font(.caption).foregroundStyle(.secondary)
             ErrorText(message: localError ?? model.errorMessage)
             Button {
                 Task {
                     localError = nil
-                    guard new.count >= AppModel.minMasterLength else { localError = "Mật khẩu mới cần ít nhất \(AppModel.minMasterLength) ký tự."; return }
-                    guard new == confirm else { localError = "Hai lần nhập không giống nhau."; return }
+                    guard new.count >= AppModel.minMasterLength else { localError = String(localized: "Mật khẩu mới cần ít nhất \(AppModel.minMasterLength) ký tự."); return }
+                    guard new == confirm else { localError = String(localized: "Hai lần nhập không giống nhau."); return }
                     if await model.changePassword(old: old, new: new) { dismiss() }
                 }
             } label: {
-                if model.busy { ProgressView() } else { Text("Đổi").bold() }
+                if model.busy { ProgressView() } else { Text(String(localized: "Đổi")).bold() }
             }
             .disabled(model.busy)
         }
-        .navigationTitle("Đổi master password")
+        .navigationTitle(String(localized: "Đổi master password"))
     }
 }
 

@@ -48,3 +48,15 @@ jobs:
       - name: Đưa lỗi lên thành chú thích
         if: failure()
         run: python3 ios/tools/ci_annotate.py build.log
+      - name: Kiểm tra bản dịch trong app đã build
+        working-directory: ios/build/Build/Products/Debug-iphonesimulator
+        run: |
+          set -e
+          for b in USafe.app USafe.app/PlugIns/AutoFill.appex; do
+            for l in en vi; do
+              plutil -lint "$b/$l.lproj/Localizable.strings" "$b/$l.lproj/InfoPlist.strings"
+            done
+          done
+          core=$(find USafe.app -name 'VaultCore_VaultCore.bundle' -maxdepth 3 | head -1)
+          echo "VaultCore bundle: $core"
+          test -n "$core" && ls "$core" && plutil -lint "$core"/*.lproj/Localizable.strings

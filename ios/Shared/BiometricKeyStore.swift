@@ -12,10 +12,10 @@ enum BiometricKeyStore {
         case status(OSStatus)
         var errorDescription: String? {
             switch self {
-            case .status(errSecUserCanceled): return "Đã huỷ."
-            case .status(errSecItemNotFound): return "Chưa bật mở khoá bằng sinh trắc học, hoặc khuôn mặt/vân tay đã thay đổi."
-            case .status(errSecAuthFailed): return "Xác thực không thành công."
-            case .status(let s): return "Lỗi Keychain (\(s))."
+            case .status(errSecUserCanceled): return String(localized: "Đã huỷ.")
+            case .status(errSecItemNotFound): return String(localized: "Chưa bật mở khoá bằng sinh trắc học, hoặc khuôn mặt/vân tay đã thay đổi.")
+            case .status(errSecAuthFailed): return String(localized: "Xác thực không thành công.")
+            case .status(let s): return String(localized: "Lỗi Keychain (\(Int(s))).")
             }
         }
     }
@@ -38,7 +38,7 @@ enum BiometricKeyStore {
         case .faceID: return "Face ID"
         case .touchID: return "Touch ID"
         case .opticID: return "Optic ID"
-        default: return "sinh trắc học"
+        default: return String(localized: "sinh trắc học")
         }
     }
 

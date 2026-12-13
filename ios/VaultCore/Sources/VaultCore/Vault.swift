@@ -79,13 +79,13 @@ public enum Vault {
     /// Đọc và kiểm tra file (file có thể đến từ ngoài, ví dụ do bạn nhập vào).
     public static func parse(_ data: Data) throws -> VaultFile {
         guard let file = try? JSONDecoder().decode(VaultFile.self, from: data), file.format == "pmvault" else {
-            throw VaultError.invalidFile("Đây không phải file vault.")
+            throw VaultError.invalidFile(String(localized: "Đây không phải file vault.", bundle: .module))
         }
-        guard file.version == 1 else { throw VaultError.invalidFile("Phiên bản vault không được hỗ trợ.") }
+        guard file.version == 1 else { throw VaultError.invalidFile(String(localized: "Phiên bản vault không được hỗ trợ.", bundle: .module)) }
         try file.kdf.validate()
         var seen = Set<String>()
         for item in file.items {
-            guard isValidID(item.id), !seen.contains(item.id) else { throw VaultError.invalidFile("File vault có mục không hợp lệ.") }
+            guard isValidID(item.id), !seen.contains(item.id) else { throw VaultError.invalidFile(String(localized: "File vault có mục không hợp lệ.", bundle: .module)) }
             seen.insert(item.id)
         }
         return file
@@ -118,7 +118,7 @@ public enum Vault {
     }
 
     public static func encrypt(_ item: VaultItem, id: String, key: SymmetricKey) throws -> EncryptedItem {
-        guard isValidID(id) else { throw VaultError.invalidFile("Mã mục không hợp lệ.") }
+        guard isValidID(id) else { throw VaultError.invalidFile(String(localized: "Mã mục không hợp lệ.", bundle: .module)) }
         let json = try JSONEncoder().encode(item)
         let sealed = try Crypto.seal(json, key: key, aad: itemAAD(id))
         return EncryptedItem(id: id, data: sealed.base64EncodedString())
@@ -128,7 +128,7 @@ public enum Vault {
         guard let data = Data(base64Encoded: enc.data) else { throw VaultError.wrongPasswordOrCorrupted }
         let plain = try Crypto.open(data, key: key, aad: itemAAD(enc.id))
         guard let item = try? JSONDecoder().decode(VaultItem.self, from: plain) else {
-            throw VaultError.invalidFile("Một mục trong kho bị hỏng.")
+            throw VaultError.invalidFile(String(localized: "Một mục trong kho bị hỏng.", bundle: .module))
         }
         return item
     }

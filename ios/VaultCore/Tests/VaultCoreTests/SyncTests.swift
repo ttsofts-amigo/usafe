@@ -56,7 +56,8 @@ final class SyncTests: XCTestCase {
         XCTAssertEqual(entries.first { $0.id == "A" }?.item.password, "máy khác")
         let copy = entries.first { $0.id != "A" }
         XCTAssertEqual(copy?.item.password, "máy này")
-        XCTAssertTrue(copy?.item.title.hasPrefix("github (bản xung đột") ?? false)
+        // Tên bản sao phụ thuộc ngôn ngữ máy: "github (bản xung đột …)" hoặc "github (conflict copy …)".
+        XCTAssertTrue(copy?.item.title.hasPrefix("github (") ?? false)
         // Chỉ bản sao mới cần gửi lên
         XCTAssertEqual(Sync.pending(m.file, state: m.state).map(\.id), [copy!.id])
     }

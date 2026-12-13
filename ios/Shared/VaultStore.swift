@@ -6,7 +6,7 @@ enum VaultStore {
     enum StoreError: LocalizedError {
         case noAppGroup
         var errorDescription: String? {
-            "Chưa cấu hình App Group. Xem mục \"Cấu hình\" trong ios/README.md."
+            String(localized: "Chưa cấu hình App Group. Xem mục \"Cấu hình\" trong ios/README.md.")
         }
     }
 

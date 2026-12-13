@@ -11,9 +11,9 @@ public enum VaultError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .wrongPasswordOrCorrupted: return "Không giải mã được: sai mật khẩu hoặc dữ liệu đã bị thay đổi."
+        case .wrongPasswordOrCorrupted: return String(localized: "Không giải mã được: sai mật khẩu hoặc dữ liệu đã bị thay đổi.", bundle: .module)
         case .invalidFile(let why): return why
-        case .kdfFailed: return "Không sinh được khoá (thiếu bộ nhớ?)."
+        case .kdfFailed: return String(localized: "Không sinh được khoá (thiếu bộ nhớ?).", bundle: .module)
         }
     }
 }
@@ -33,11 +33,11 @@ public struct KdfParams: Codable, Equatable, Sendable {
     }
 
     public func validate() throws {
-        guard name == "argon2id" else { throw VaultError.invalidFile("Thuật toán sinh khoá không được hỗ trợ.") }
-        guard parallelism == 1 else { throw VaultError.invalidFile("Tham số parallelism phải bằng 1.") }
-        guard (19456...262144).contains(memoryKiB) else { throw VaultError.invalidFile("Tham số bộ nhớ của Argon2id không hợp lệ.") }
-        guard (2...20).contains(iterations) else { throw VaultError.invalidFile("Số vòng của Argon2id không hợp lệ.") }
-        guard Data(base64Encoded: salt)?.count == 16 else { throw VaultError.invalidFile("Salt phải dài 16 byte.") }
+        guard name == "argon2id" else { throw VaultError.invalidFile(String(localized: "Thuật toán sinh khoá không được hỗ trợ.", bundle: .module)) }
+        guard parallelism == 1 else { throw VaultError.invalidFile(String(localized: "Tham số parallelism phải bằng 1.", bundle: .module)) }
+        guard (19456...262144).contains(memoryKiB) else { throw VaultError.invalidFile(String(localized: "Tham số bộ nhớ của Argon2id không hợp lệ.", bundle: .module)) }
+        guard (2...20).contains(iterations) else { throw VaultError.invalidFile(String(localized: "Số vòng của Argon2id không hợp lệ.", bundle: .module)) }
+        guard Data(base64Encoded: salt)?.count == 16 else { throw VaultError.invalidFile(String(localized: "Salt phải dài 16 byte.", bundle: .module)) }
     }
 }
 
@@ -49,7 +49,7 @@ public enum Crypto {
     public static func randomBytes(_ count: Int) -> [UInt8] {
         var bytes = [UInt8](repeating: 0, count: count)
         let status = SecRandomCopyBytes(kSecRandomDefault, count, &bytes)
-        precondition(status == errSecSuccess, "Không lấy được số ngẫu nhiên")
+        precondition(status == errSecSuccess, String(localized: "Không lấy được số ngẫu nhiên", bundle: .module))
         return bytes
     }
 

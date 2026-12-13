@@ -19,7 +19,9 @@ def swift_files(folder):
     return sorted(f for f in os.listdir(os.path.join(ROOT, folder)) if f.endswith(".swift"))
 
 FILETYPES = {".swift": "sourcecode.swift", ".plist": "text.plist.xml", ".entitlements": "text.plist.entitlements",
-             ".xcconfig": "text.xcconfig", ".xcassets": "folder.assetcatalog"}
+             ".xcconfig": "text.xcconfig", ".xcassets": "folder.assetcatalog",
+             ".xcprivacy": "text.xml", ".strings": "text.plist.strings"}
+LANGS = ["en", "vi"]
 
 def fileref(path):
     name = os.path.basename(path)
@@ -36,9 +38,17 @@ def group(folder, extra=()):
     groups[folder] = {os.path.basename(p): r for p, r in zip(files, refs)}
     return add(oid("group", folder), "PBXGroup", children=refs, path=folder, sourceTree="<group>")
 
-g_app = group("USafe", ["Assets.xcassets", "Info.plist", "USafe.entitlements"])
-g_ext = group("AutoFill", ["Info.plist", "AutoFill.entitlements"])
+g_app = group("USafe", ["Assets.xcassets", "Info.plist", "USafe.entitlements", "PrivacyInfo.xcprivacy"])
+g_ext = group("AutoFill", ["Info.plist", "AutoFill.entitlements", "PrivacyInfo.xcprivacy"])
 g_shared = group("Shared")
+
+# Bản dịch: Shared/<lang>.lproj/<tên>.strings, dùng chung cho app và AutoFill.
+def variant(name):
+    kids = [add(oid("ref", "Shared", lang, name), "PBXFileReference", lastKnownFileType="text.plist.strings",
+                name=lang, path=f"{lang}.lproj/{name}", sourceTree="<group>") for lang in LANGS]
+    return add(oid("variant", name), "PBXVariantGroup", children=kids, name=name, sourceTree="<group>")
+LOC = [variant("Localizable.strings"), variant("InfoPlist.strings")]
+objects[g_shared]["children"] += LOC
 config_ref = fileref("Config.xcconfig")
 
 APP_PRODUCT = add(oid("product", "app"), "PBXFileReference", explicitFileType="wrapper.application", includeInIndex="0",
@@ -103,7 +113,7 @@ ext_settings = {**COMMON_TARGET,
 EXT = add(oid("target", "AutoFill"), "PBXNativeTarget",
           buildConfigurationList=config_list("AutoFill", ext_settings, ext_settings),
           buildPhases=[sources_phase("AutoFill", ["AutoFill", "Shared"]), frameworks_phase("AutoFill", ext_dep),
-                       resources_phase("AutoFill", [])],
+                       resources_phase("AutoFill", [groups["AutoFill"]["PrivacyInfo.xcprivacy"], *LOC])],
           buildRules=[], dependencies=[], name="AutoFill", packageProductDependencies=[ext_dep], productName="AutoFill",
           productReference=EXT_PRODUCT, productType="com.apple.product-type.app-extension")
 
@@ -133,7 +143,7 @@ app_settings = {**COMMON_TARGET,
 APP = add(oid("target", "USafe"), "PBXNativeTarget",
           buildConfigurationList=config_list("USafe", app_settings, app_settings),
           buildPhases=[sources_phase("USafe", ["USafe", "Shared"]), frameworks_phase("USafe", app_dep),
-                       resources_phase("USafe", [groups["USafe"]["Assets.xcassets"]]), embed],
+                       resources_phase("USafe", [groups["USafe"]["Assets.xcassets"], groups["USafe"]["PrivacyInfo.xcprivacy"], *LOC]), embed],
           buildRules=[], dependencies=[tdep], name="USafe", packageProductDependencies=[app_dep],
           productName="USafe", productReference=APP_PRODUCT, productType="com.apple.product-type.application")
 
@@ -155,8 +165,8 @@ add(PROJECT, "PBXProject",
     attributes={"BuildIndependentTargetsInParallel": "1", "LastSwiftUpdateCheck": "1500", "LastUpgradeCheck": "1500",
                 "TargetAttributes": {APP: {"CreatedOnToolsVersion": "15.0"}, EXT: {"CreatedOnToolsVersion": "15.0"}}},
     buildConfigurationList=config_list("project", proj_debug, proj_release, base=config_ref),
-    compatibilityVersion='"Xcode 14.0"', developmentRegion="vi", hasScannedForEncodings="0",
-    knownRegions=["vi", "en", "Base"], mainGroup=g_main, packageReferences=[PKG], productRefGroup=g_products,
+    compatibilityVersion='"Xcode 14.0"', developmentRegion="en", hasScannedForEncodings="0",
+    knownRegions=["en", "vi", "Base"], mainGroup=g_main, packageReferences=[PKG], productRefGroup=g_products,
     projectDirPath='""', projectRoot='""', targets=[APP, EXT])
 
 # --- Ghi ra định dạng plist của Xcode ---

@@ -4,8 +4,8 @@
 // Team ID trong tài khoản Apple Developer (10 ký tự, xem ở developer.apple.com > Membership).
 DEVELOPMENT_TEAM =
 
-// Tiền tố bundle ID, phải là của bạn, ví dụ com.tenban
-BUNDLE_PREFIX = com.example
+// Tiền tố bundle ID, theo tên miền amigostudio.app viết ngược.
+BUNDLE_PREFIX = app.amigostudio
 
 // Không cần sửa các dòng dưới.
 APP_BUNDLE_ID = $(BUNDLE_PREFIX).usafe

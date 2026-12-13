@@ -35,14 +35,14 @@ final class AutoFillModel {
             errorMessage = error.localizedDescription
             return
         }
-        if file == nil { errorMessage = "Chưa có kho. Mở app uSafe để tạo kho trước."; return }
+        if file == nil { errorMessage = String(localized: "Chưa có kho. Mở app uSafe để tạo kho trước."); return }
         if mode != .configured, biometricsEnabled { await unlockWithBiometrics() }
     }
 
     func unlockWithBiometrics() async {
         guard let file else { return }
         await run {
-            let key = try await BiometricKeyStore.load(reason: "Điền mật khẩu")
+            let key = try await BiometricKeyStore.load(reason: String(localized: "Điền mật khẩu"))
             try self.opened(file: file, key: key)
         }
     }

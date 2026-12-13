@@ -16,29 +16,29 @@ struct ItemDetailView: View {
         if let e = entry {
             List {
                 Section {
-                    row("Tên đăng nhập", e.item.username, secret: false)
-                    row("Mật khẩu", reveal ? e.item.password : String(repeating: "•", count: 10), secret: true, copyValue: e.item.password)
-                    Toggle("Hiện mật khẩu", isOn: $reveal)
+                    row(String(localized: "Tên đăng nhập"), e.item.username, secret: false)
+                    row(String(localized: "Mật khẩu"), reveal ? e.item.password : String(repeating: "•", count: 10), secret: true, copyValue: e.item.password)
+                    Toggle(String(localized: "Hiện mật khẩu"), isOn: $reveal)
                 }
                 if !e.item.urls.isEmpty {
-                    Section("Trang web") { ForEach(e.item.urls, id: \.self) { Text($0) } }
+                    Section(String(localized: "Trang web")) { ForEach(e.item.urls, id: \.self) { Text($0) } }
                 }
                 if !e.item.notes.isEmpty {
-                    Section("Ghi chú") { Text(e.item.notes) }
+                    Section(String(localized: "Ghi chú")) { Text(e.item.notes) }
                 }
                 Section {
-                    Button("Xoá mục", role: .destructive) { confirmDelete = true }
+                    Button(String(localized: "Xoá mục"), role: .destructive) { confirmDelete = true }
                 }
                 if let copied { Text(copied).foregroundStyle(.secondary).font(.caption) }
             }
             .navigationTitle(e.item.title)
-            .toolbar { Button("Sửa") { editing = true } }
+            .toolbar { Button(String(localized: "Sửa")) { editing = true } }
             .sheet(isPresented: $editing) { ItemEditView(id: e.id, original: e.item) }
-            .confirmationDialog("Xoá \"\(e.item.title)\"? Không lấy lại được.", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Xoá", role: .destructive) { Task { await model.delete(id: e.id); dismiss() } }
+            .confirmationDialog(String(localized: "Xoá \"\(e.item.title)\"? Không lấy lại được."), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(String(localized: "Xoá"), role: .destructive) { Task { await model.delete(id: e.id); dismiss() } }
             }
         } else {
-            ContentUnavailableView("Không còn mục này", systemImage: "questionmark")
+            ContentUnavailableView(String(localized: "Không còn mục này"), systemImage: "questionmark")
         }
     }
 
@@ -51,10 +51,10 @@ struct ItemDetailView: View {
             Spacer()
             Button {
                 Clipboard.copySecret(copyValue ?? value)
-                copied = "Đã chép \(label.lowercased()), tự xoá sau 60 giây."
+                copied = String(localized: "Đã chép \(label.lowercased()), tự xoá sau 60 giây.")
             } label: { Image(systemName: "doc.on.doc") }
             .buttonStyle(.borderless)
-            .accessibilityLabel("Chép \(label.lowercased())")
+            .accessibilityLabel(String(localized: "Chép \(label.lowercased())"))
         }
     }
 }

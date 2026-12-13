@@ -13,7 +13,7 @@ struct AutoFillView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     if model.mode != .configured {
-                        ToolbarItem(placement: .cancellationAction) { Button("Huỷ") { model.onCancel() } }
+                        ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Huỷ")) { model.onCancel() } }
                     }
                 }
         }
@@ -24,8 +24,8 @@ struct AutoFillView: View {
         if model.mode == .configured {
             VStack(spacing: 16) {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 56)).foregroundStyle(.green)
-                Text("Đã bật uSafe cho Tự động điền.").multilineTextAlignment(.center)
-                Button("Xong") { model.onConfigured() }.buttonStyle(.borderedProminent)
+                Text(String(localized: "Đã bật uSafe cho Tự động điền.")).multilineTextAlignment(.center)
+                Button(String(localized: "Xong")) { model.onConfigured() }.buttonStyle(.borderedProminent)
             }
             .padding()
         } else if let entries = model.entries {
@@ -43,13 +43,13 @@ struct AutoFillView: View {
                 Button {
                     Task { await model.unlock(password: password) }
                 } label: {
-                    if model.busy { ProgressView() } else { Text("Mở khoá").bold() }
+                    if model.busy { ProgressView() } else { Text(String(localized: "Mở khoá")).bold() }
                 }
                 .disabled(model.busy || password.isEmpty)
             }
             if let msg = model.errorMessage { Text(msg).foregroundStyle(.red).font(.callout) }
             if model.biometricsEnabled {
-                Button("Mở bằng \(BiometricKeyStore.biometryName)") { Task { await model.unlockWithBiometrics() } }
+                Button(String(localized: "Mở bằng \(BiometricKeyStore.biometryName)")) { Task { await model.unlockWithBiometrics() } }
             }
         }
     }
@@ -62,19 +62,19 @@ struct AutoFillView: View {
         }
         return List {
             if query.isEmpty, !model.suggested.isEmpty {
-                Section("Gợi ý cho \(model.requestHosts.first ?? "trang này")") {
+                Section(model.requestHosts.first.map { String(localized: "Gợi ý cho \($0)") } ?? String(localized: "Gợi ý cho trang này")) {
                     ForEach(model.suggested) { row($0) }
                 }
             }
-            Section("Tất cả") { ForEach(filtered) { row($0) } }
+            Section(String(localized: "Tất cả")) { ForEach(filtered) { row($0) } }
         }
-        .searchable(text: $query, prompt: "Tìm")
+        .searchable(text: $query, prompt: String(localized: "Tìm"))
     }
 
     private func row(_ e: Entry) -> some View {
         Button { model.onPick(e) } label: {
             VStack(alignment: .leading) {
-                Text(e.item.title.isEmpty ? "(không tên)" : e.item.title).foregroundStyle(.primary)
+                Text(e.item.title.isEmpty ? String(localized: "(không tên)") : e.item.title).foregroundStyle(.primary)
                 Text(e.item.username).font(.caption).foregroundStyle(.secondary)
             }
         }

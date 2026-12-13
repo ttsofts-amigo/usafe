@@ -21,14 +21,14 @@ struct ItemListView: View {
             List(shown) { e in
                 NavigationLink(value: e.id) {
                     VStack(alignment: .leading) {
-                        Text(e.item.title.isEmpty ? "(không tên)" : e.item.title)
+                        Text(e.item.title.isEmpty ? String(localized: "(không tên)") : e.item.title)
                         Text(e.item.username).font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
             .overlay {
                 if model.entries.isEmpty {
-                    ContentUnavailableView("Kho đang trống", systemImage: "key", description: Text("Bấm + để thêm mục đầu tiên."))
+                    ContentUnavailableView(String(localized: "Kho đang trống"), systemImage: "key", description: Text(String(localized: "Bấm + để thêm mục đầu tiên.")))
                 } else if shown.isEmpty {
                     ContentUnavailableView.search(text: query)
                 }
@@ -37,19 +37,19 @@ struct ItemListView: View {
                 if model.syncConnected { SyncStatusText().padding(.bottom, 4) }
             }
             .refreshable { await model.syncNow(showErrors: true) }
-            .alert("Đồng bộ", isPresented: Binding(get: { model.syncNotice != nil }, set: { if !$0 { model.syncNotice = nil } })) {
+            .alert(String(localized: "Đồng bộ"), isPresented: Binding(get: { model.syncNotice != nil }, set: { if !$0 { model.syncNotice = nil } })) {
                 Button("OK") { model.syncNotice = nil }
             } message: { Text(model.syncNotice ?? "") }
-            .searchable(text: $query, prompt: "Tìm")
+            .searchable(text: $query, prompt: String(localized: "Tìm"))
             .navigationTitle("uSafe")
             .navigationDestination(for: String.self) { id in ItemDetailView(id: id) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { model.lock() } label: { Image(systemName: "lock") }.accessibilityLabel("Khoá")
+                    Button { model.lock() } label: { Image(systemName: "lock") }.accessibilityLabel(String(localized: "Khoá"))
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button { showSettings = true } label: { Image(systemName: "gearshape") }.accessibilityLabel("Cài đặt")
-                    Button { adding = true } label: { Image(systemName: "plus") }.accessibilityLabel("Thêm mục")
+                    Button { showSettings = true } label: { Image(systemName: "gearshape") }.accessibilityLabel(String(localized: "Cài đặt"))
+                    Button { adding = true } label: { Image(systemName: "plus") }.accessibilityLabel(String(localized: "Thêm mục"))
                 }
             }
             .sheet(isPresented: $adding) { ItemEditView(id: nil, original: VaultItem()) }

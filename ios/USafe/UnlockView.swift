@@ -16,18 +16,18 @@ struct UnlockView: View {
                     Button {
                         Task { await model.unlock(password: password) }
                     } label: {
-                        if model.busy { ProgressView() } else { Text("Mở khoá").bold() }
+                        if model.busy { ProgressView() } else { Text(String(localized: "Mở khoá")).bold() }
                     }
                     .disabled(model.busy || password.isEmpty)
                 }
                 ErrorText(message: model.errorMessage)
                 if model.biometricsEnabled {
-                    Button("Mở bằng \(BiometricKeyStore.biometryName)") {
+                    Button(String(localized: "Mở bằng \(BiometricKeyStore.biometryName)")) {
                         Task { await model.unlockWithBiometrics() }
                     }
                 }
             }
-            .navigationTitle("Kho đang khoá")
+            .navigationTitle(String(localized: "Kho đang khoá"))
             .task {
                 if model.biometricsEnabled { await model.unlockWithBiometrics() } else { focused = true }
             }

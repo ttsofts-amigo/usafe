@@ -16,27 +16,27 @@ struct SetupView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Master password dùng để mở khoá mọi thứ. Nên dài ít nhất \(AppModel.minMasterLength) ký tự, ví dụ một câu ngắn bạn nhớ được.")
+                    Text(String(localized: "Master password dùng để mở khoá mọi thứ. Nên dài ít nhất \(AppModel.minMasterLength) ký tự, ví dụ một câu ngắn bạn nhớ được."))
                         .foregroundStyle(.secondary)
                     SecureField("Master password", text: $password).textContentType(.newPassword)
-                    SecureField("Nhập lại", text: $confirm).textContentType(.newPassword)
-                    Toggle("Tôi hiểu: quên master password thì không ai lấy lại được dữ liệu.", isOn: $understood)
+                    SecureField(String(localized: "Nhập lại"), text: $confirm).textContentType(.newPassword)
+                    Toggle(String(localized: "Tôi hiểu: quên master password thì không ai lấy lại được dữ liệu."), isOn: $understood)
                 }
                 ErrorText(message: localError ?? model.errorMessage)
                 Section {
                     Button {
                         Task { await create() }
                     } label: {
-                        if model.busy { ProgressView() } else { Text("Tạo kho").bold() }
+                        if model.busy { ProgressView() } else { Text(String(localized: "Tạo kho")).bold() }
                     }
                     .disabled(model.busy)
-                    Button("Nhập từ file…") { showImporter = true }
-                    Button("Đăng nhập tài khoản đồng bộ…") { syncLogin = true }
+                    Button(String(localized: "Nhập từ file…")) { showImporter = true }
+                    Button(String(localized: "Đăng nhập tài khoản đồng bộ…")) { syncLogin = true }
                 } footer: {
-                    Text("Đã dùng uSafe đồng bộ ở máy khác? Chọn đăng nhập để tải kho về, không cần tạo kho mới.")
+                    Text(String(localized: "Đã dùng uSafe đồng bộ ở máy khác? Chọn đăng nhập để tải kho về, không cần tạo kho mới."))
                 }
             }
-            .navigationTitle("Tạo kho mật khẩu")
+            .navigationTitle(String(localized: "Tạo kho mật khẩu"))
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json, .data]) { result in
                 importData = readPicked(result)
             }
@@ -50,10 +50,10 @@ struct SetupView: View {
     private func create() async {
         localError = nil
         guard password.count >= AppModel.minMasterLength else {
-            localError = "Master password cần ít nhất \(AppModel.minMasterLength) ký tự."; return
+            localError = String(localized: "Master password cần ít nhất \(AppModel.minMasterLength) ký tự."); return
         }
-        guard password == confirm else { localError = "Hai lần nhập không giống nhau."; return }
-        guard understood else { localError = "Bạn cần bật ô xác nhận ở trên."; return }
+        guard password == confirm else { localError = String(localized: "Hai lần nhập không giống nhau."); return }
+        guard understood else { localError = String(localized: "Bạn cần bật ô xác nhận ở trên."); return }
         await model.create(password: password)
     }
 }
@@ -77,19 +77,19 @@ struct ImportPasswordSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Nhập sẽ thay toàn bộ kho trên iPhone bằng nội dung file.").foregroundStyle(.secondary)
-                    SecureField("Master password của file", text: $password)
+                    Text(String(localized: "Nhập sẽ thay toàn bộ kho trên iPhone bằng nội dung file.")).foregroundStyle(.secondary)
+                    SecureField(String(localized: "Master password của file"), text: $password)
                 }
                 ErrorText(message: model.errorMessage)
                 Button {
                     Task { if await model.importVault(data: data, password: password) { dismiss() } }
                 } label: {
-                    if model.busy { ProgressView() } else { Text("Nhập").bold() }
+                    if model.busy { ProgressView() } else { Text(String(localized: "Nhập")).bold() }
                 }
                 .disabled(model.busy || password.isEmpty)
             }
-            .navigationTitle("Nhập file vault")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Huỷ") { dismiss() } } }
+            .navigationTitle(String(localized: "Nhập file vault"))
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Huỷ")) { dismiss() } } }
         }
     }
 }

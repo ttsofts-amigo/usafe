@@ -122,18 +122,18 @@ public struct SyncAPI: Sendable {
         guard var c = URLComponents(string: input.trimmingCharacters(in: .whitespacesAndNewlines)),
               let scheme = c.scheme?.lowercased(), let host = c.host?.lowercased(), !host.isEmpty,
               c.user == nil, c.password == nil, c.query == nil, c.fragment == nil
-        else { throw SyncError.message("Địa chỉ máy chủ không hợp lệ.") }
+        else { throw SyncError.message(String(localized: "Địa chỉ máy chủ không hợp lệ.", bundle: .module)) }
         let local = host == "localhost" || host == "127.0.0.1"
         guard scheme == "https" || (scheme == "http" && local) else {
-            throw SyncError.message("Máy chủ phải dùng https:// (http chỉ dùng được với localhost).")
+            throw SyncError.message(String(localized: "Máy chủ phải dùng https:// (http chỉ dùng được với localhost).", bundle: .module))
         }
         while c.path.hasSuffix("/") { c.path.removeLast() }
-        guard let s = c.string else { throw SyncError.message("Địa chỉ máy chủ không hợp lệ.") }
+        guard let s = c.string else { throw SyncError.message(String(localized: "Địa chỉ máy chủ không hợp lệ.", bundle: .module)) }
         return s
     }
 
     func call<B: Encodable, T: Decodable>(_ method: String, _ path: String, _ body: B?) async throws -> T {
-        guard let url = URL(string: server + path) else { throw SyncError.message("Địa chỉ máy chủ không hợp lệ.") }
+        guard let url = URL(string: server + path) else { throw SyncError.message(String(localized: "Địa chỉ máy chủ không hợp lệ.", bundle: .module)) }
         var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
         req.httpMethod = method
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -144,17 +144,17 @@ public struct SyncAPI: Sendable {
         do {
             result = try await session.data(for: req)
         } catch {
-            throw SyncError.message("Không kết nối được máy chủ đồng bộ.")
+            throw SyncError.message(String(localized: "Không kết nối được máy chủ đồng bộ.", bundle: .module))
         }
         let (data, response) = result
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         let message = (try? JSONDecoder().decode(ErrorResponse.self, from: data))?.error
-        if status == 401 && token != nil { throw SyncError.needsLogin(message ?? "Cần đăng nhập lại.") }
-        guard (200..<300).contains(status) else { throw SyncError.message(message ?? "Máy chủ trả lỗi \(status).") }
+        if status == 401 && token != nil { throw SyncError.needsLogin(message ?? String(localized: "Cần đăng nhập lại.", bundle: .module)) }
+        guard (200..<300).contains(status) else { throw SyncError.message(message ?? String(localized: "Máy chủ trả lỗi \(status).", bundle: .module)) }
         do {
             return try JSONDecoder().decode(T.self, from: data)
         } catch {
-            throw SyncError.message("Máy chủ gửi dữ liệu không hợp lệ.")
+            throw SyncError.message(String(localized: "Máy chủ gửi dữ liệu không hợp lệ.", bundle: .module))
         }
     }
 
@@ -245,10 +245,10 @@ public enum Sync {
 
     /// Đổi master password khi đang đồng bộ: đổi trên máy chủ trước, rồi mới đổi trên máy.
     public static func changePassword(api: SyncAPI, file: VaultFile, state: SyncState, old: String, new: String) async throws -> (VaultFile, SyncState) {
-        guard let cfg = state.config else { throw SyncError.message("Chưa kết nối đồng bộ.") }
+        guard let cfg = state.config else { throw SyncError.message(String(localized: "Chưa kết nối đồng bộ.", bundle: .module)) }
         let oldMaster = try Crypto.deriveMasterKey(password: old, params: file.kdf)
         let key: SymmetricKey
-        do { key = try Vault.unwrap(file.wrappedKey, masterKey: oldMaster) } catch { throw SyncError.message("Sai mật khẩu hiện tại.") }
+        do { key = try Vault.unwrap(file.wrappedKey, masterKey: oldMaster) } catch { throw SyncError.message(String(localized: "Sai mật khẩu hiện tại.", bundle: .module)) }
         var kdf = file.kdf
         kdf.salt = Data(Crypto.randomBytes(16)).base64EncodedString()
         let newMaster = try Crypto.deriveMasterKey(password: new, params: kdf)
@@ -293,12 +293,12 @@ public enum Sync {
         }
 
         for r in remote {
-            guard Vault.isValidID(r.id) else { throw SyncError.message("Máy chủ gửi dữ liệu không hợp lệ.") }
+            guard Vault.isValidID(r.id) else { throw SyncError.message(String(localized: "Máy chủ gửi dữ liệu không hợp lệ.", bundle: .module)) }
             let remoteData = r.deleted ? nil : r.data
             var remoteItem: VaultItem?
             if let remoteData {
                 do { remoteItem = try Vault.decrypt(EncryptedItem(id: r.id, data: remoteData), key: key) } catch {
-                    throw SyncError.message("Dữ liệu trên máy chủ không mở được bằng khoá kho này. Đã dừng đồng bộ để giữ an toàn cho kho.")
+                    throw SyncError.message(String(localized: "Dữ liệu trên máy chủ không mở được bằng khoá kho này. Đã dừng đồng bộ để giữ an toàn cho kho.", bundle: .module))
                 }
             }
             let localData = items[r.id]
@@ -316,7 +316,8 @@ public enum Sync {
             var loser = localWins ? remoteItem : localItem
             if !localWins { set(r.id, remoteData) }
             let day = String(Vault.nowISO().prefix(10))
-            loser.title = "\(loser.title.isEmpty ? (loser.urls.first ?? "Mục") : loser.title) (bản xung đột \(day))"
+            let base = loser.title.isEmpty ? (loser.urls.first ?? String(localized: "Mục", bundle: .module)) : loser.title
+            loser.title = String(localized: "\(base) (bản xung đột \(day))", bundle: .module)
             loser.createdAt = Vault.nowISO()
             let copy = try Vault.encrypt(loser, id: Vault.newID(), key: key)
             set(copy.id, copy.data)
@@ -348,14 +349,14 @@ public enum Sync {
     /// Một lượt đồng bộ: tải về, gộp, gửi lên, gộp phần bị từ chối, lặp tối đa 5 vòng.
     public static func run(store: SyncStore, key: SymmetricKey, session: URLSession = .shared) async throws -> SyncSummary {
         let cfg = try await store.transact { _, s in s.config }
-        guard let cfg else { throw SyncError.message("Chưa kết nối đồng bộ.") }
+        guard let cfg else { throw SyncError.message(String(localized: "Chưa kết nối đồng bộ.", bundle: .module)) }
         let api = SyncAPI(server: cfg.server, token: cfg.token, session: session)
         var summary = SyncSummary()
 
         func apply(_ remote: [RemoteItem], seq: Int?) async throws {
             let (changed, conflicts) = try await store.transact { file, state -> (Bool, Int) in
                 guard let f = file, state.config?.token == cfg.token else {
-                    throw SyncError.message("Kho hoặc tài khoản vừa thay đổi. Thử đồng bộ lại.")
+                    throw SyncError.message(String(localized: "Kho hoặc tài khoản vừa thay đổi. Thử đồng bộ lại.", bundle: .module))
                 }
                 var m = try merge(f, key: key, state: state, remote: remote)
                 if let seq { m.state.lastSeq = max(m.state.lastSeq, seq) }

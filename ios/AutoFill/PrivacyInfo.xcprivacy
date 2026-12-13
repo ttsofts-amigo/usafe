@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Khai báo quyền riêng tư cho App Store: uSafe không theo dõi, không thu thập dữ liệu nào gửi cho nhà phát triển,
+     và không dùng API nào thuộc diện phải nêu lý do. Đồng bộ chỉ gửi dữ liệu đã mã hoá tới máy chủ do người dùng tự dựng. -->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array/>
+</dict>
+</plist>

@@ -1,0 +1,27 @@
+/* uSafe: bản dịch tiếng Việt (khoá là câu gốc tiếng Việt trong mã). */
+
+"%@ (bản xung đột %@)" = "%@ (bản xung đột %@)";
+"Chưa kết nối đồng bộ." = "Chưa kết nối đồng bộ.";
+"Cần đăng nhập lại." = "Cần đăng nhập lại.";
+"Dữ liệu trên máy chủ không mở được bằng khoá kho này. Đã dừng đồng bộ để giữ an toàn cho kho." = "Dữ liệu trên máy chủ không mở được bằng khoá kho này. Đã dừng đồng bộ để giữ an toàn cho kho.";
+"File vault có mục không hợp lệ." = "File vault có mục không hợp lệ.";
+"Kho hoặc tài khoản vừa thay đổi. Thử đồng bộ lại." = "Kho hoặc tài khoản vừa thay đổi. Thử đồng bộ lại.";
+"Không giải mã được: sai mật khẩu hoặc dữ liệu đã bị thay đổi." = "Không giải mã được: sai mật khẩu hoặc dữ liệu đã bị thay đổi.";
+"Không kết nối được máy chủ đồng bộ." = "Không kết nối được máy chủ đồng bộ.";
+"Không lấy được số ngẫu nhiên" = "Không lấy được số ngẫu nhiên";
+"Không sinh được khoá (thiếu bộ nhớ?)." = "Không sinh được khoá (thiếu bộ nhớ?).";
+"Máy chủ gửi dữ liệu không hợp lệ." = "Máy chủ gửi dữ liệu không hợp lệ.";
+"Máy chủ phải dùng https:// (http chỉ dùng được với localhost)." = "Máy chủ phải dùng https:// (http chỉ dùng được với localhost).";
+"Máy chủ trả lỗi %lld." = "Máy chủ trả lỗi %lld.";
+"Mã mục không hợp lệ." = "Mã mục không hợp lệ.";
+"Một mục trong kho bị hỏng." = "Một mục trong kho bị hỏng.";
+"Mục" = "Mục";
+"Phiên bản vault không được hỗ trợ." = "Phiên bản vault không được hỗ trợ.";
+"Sai mật khẩu hiện tại." = "Sai mật khẩu hiện tại.";
+"Salt phải dài 16 byte." = "Salt phải dài 16 byte.";
+"Số vòng của Argon2id không hợp lệ." = "Số vòng của Argon2id không hợp lệ.";
+"Tham số bộ nhớ của Argon2id không hợp lệ." = "Tham số bộ nhớ của Argon2id không hợp lệ.";
+"Tham số parallelism phải bằng 1." = "Tham số parallelism phải bằng 1.";
+"Thuật toán sinh khoá không được hỗ trợ." = "Thuật toán sinh khoá không được hỗ trợ.";
+"Đây không phải file vault." = "Đây không phải file vault.";
+"Địa chỉ máy chủ không hợp lệ." = "Địa chỉ máy chủ không hợp lệ.";

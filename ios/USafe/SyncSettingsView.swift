@@ -11,30 +11,30 @@ struct SyncSettingsView: View {
                 ConnectedSection(config: cfg)
                 if model.syncState.needsLogin {
                     Section {
-                        Text("Máy chủ không nhận phiên đăng nhập của iPhone này nữa (có thể master password đã đổi ở máy khác). Đăng nhập lại bằng master password hiện tại của tài khoản.")
+                        Text(String(localized: "Máy chủ không nhận phiên đăng nhập của iPhone này nữa (có thể master password đã đổi ở máy khác). Đăng nhập lại bằng master password hiện tại của tài khoản."))
                             .font(.callout)
                         SyncLoginForm(mode: .relogin, server: cfg.server, account: cfg.account, device: cfg.device)
                     }
                 }
             } else {
                 Section {
-                    Text("Kho được mã hoá trên iPhone trước khi gửi đi. Máy chủ chỉ giữ dữ liệu đã mã hoá, không biết master password và không đọc được mục nào.")
+                    Text(String(localized: "Kho được mã hoá trên iPhone trước khi gửi đi. Máy chủ chỉ giữ dữ liệu đã mã hoá, không biết master password và không đọc được mục nào."))
                         .font(.callout).foregroundStyle(.secondary)
                 }
-                Section("Tạo tài khoản từ kho này") {
+                Section(String(localized: "Tạo tài khoản từ kho này")) {
                     SyncLoginForm(mode: .create)
                 }
                 Section {
                     SyncLoginForm(mode: .login)
                 } header: {
-                    Text("Hoặc đăng nhập tài khoản đã có")
+                    Text(String(localized: "Hoặc đăng nhập tài khoản đã có"))
                 } footer: {
-                    Text("Các mục đang có trên iPhone sẽ được gộp vào tài khoản. Từ đó kho mở bằng master password của tài khoản.")
+                    Text(String(localized: "Các mục đang có trên iPhone sẽ được gộp vào tài khoản. Từ đó kho mở bằng master password của tài khoản."))
                 }
             }
             ErrorText(message: model.errorMessage)
         }
-        .navigationTitle("Đồng bộ")
+        .navigationTitle(String(localized: "Đồng bộ"))
     }
 }
 
@@ -47,50 +47,50 @@ private struct ConnectedSection: View {
 
     var body: some View {
         Section {
-            LabeledContent("Máy chủ", value: config.server)
-            LabeledContent("Tài khoản", value: config.account)
-            LabeledContent("Tên iPhone này", value: config.device)
+            LabeledContent(String(localized: "Máy chủ"), value: config.server)
+            LabeledContent(String(localized: "Tài khoản"), value: config.account)
+            LabeledContent(String(localized: "Tên iPhone này"), value: config.device)
             SyncStatusText()
             Button {
                 Task { await model.syncNow(showErrors: true) }
             } label: {
-                if model.syncing { ProgressView() } else { Text("Đồng bộ ngay") }
+                if model.syncing { ProgressView() } else { Text(String(localized: "Đồng bộ ngay")) }
             }
             .disabled(model.syncing || model.syncState.needsLogin)
         } header: {
-            Text("Đang đồng bộ")
+            Text(String(localized: "Đang đồng bộ"))
         }
 
         Section {
-            Button("Xem thiết bị đang đăng nhập") { Task { info = await model.syncAccountInfo() } }
+            Button(String(localized: "Xem thiết bị đang đăng nhập")) { Task { info = await model.syncAccountInfo() } }
             if let info {
                 ForEach(info.devices) { d in
                     VStack(alignment: .leading) {
-                        Text(d.current ? "\(d.device) (máy này)" : d.device)
-                        Text("Dùng lần cuối: \(d.lastUsed.prefix(10))").font(.caption).foregroundStyle(.secondary)
+                        Text(d.current ? String(localized: "\(d.device) (máy này)") : d.device)
+                        Text(String(localized: "Dùng lần cuối: \(String(d.lastUsed.prefix(10)))")).font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
-            Button("Đăng xuất mọi máy khác") {
+            Button(String(localized: "Đăng xuất mọi máy khác")) {
                 Task {
                     if await model.logoutOtherDevices() {
-                        done = "Đã đăng xuất các máy khác."
+                        done = String(localized: "Đã đăng xuất các máy khác.")
                         info = await model.syncAccountInfo()
                     }
                 }
             }
             if let done { Text(done).font(.callout).foregroundStyle(.secondary) }
         } header: {
-            Text("Thiết bị")
+            Text(String(localized: "Thiết bị"))
         } footer: {
-            Text("Mất máy: đăng xuất mọi máy khác rồi đổi master password, để máy đó không tải được dữ liệu mới.")
+            Text(String(localized: "Mất máy: đăng xuất mọi máy khác rồi đổi master password, để máy đó không tải được dữ liệu mới."))
         }
 
         Section {
-            Button("Ngắt đồng bộ trên iPhone này", role: .destructive) { confirmDisconnect = true }
-                .confirmationDialog("Ngắt đồng bộ? Kho trên iPhone và dữ liệu trên máy chủ vẫn giữ nguyên.",
+            Button(String(localized: "Ngắt đồng bộ trên iPhone này"), role: .destructive) { confirmDisconnect = true }
+                .confirmationDialog(String(localized: "Ngắt đồng bộ? Kho trên iPhone và dữ liệu trên máy chủ vẫn giữ nguyên."),
                                     isPresented: $confirmDisconnect, titleVisibility: .visible) {
-                    Button("Ngắt đồng bộ", role: .destructive) { Task { await model.disconnectSync() } }
+                    Button(String(localized: "Ngắt đồng bộ"), role: .destructive) { Task { await model.disconnectSync() } }
                 }
         }
     }
@@ -105,15 +105,15 @@ struct SyncStatusText: View {
         if s.config == nil {
             EmptyView()
         } else if s.needsLogin {
-            Text("Cần đăng nhập lại đồng bộ trong Cài đặt.").font(.caption).foregroundStyle(.red)
+            Text(String(localized: "Cần đăng nhập lại đồng bộ trong Cài đặt.")).font(.caption).foregroundStyle(.red)
         } else if let err = s.lastError {
-            Text("Chưa đồng bộ được: \(err)").font(.caption).foregroundStyle(.red)
+            Text(String(localized: "Chưa đồng bộ được: \(err)")).font(.caption).foregroundStyle(.red)
         } else if model.syncing {
-            Text("Đang đồng bộ…").font(.caption).foregroundStyle(.secondary)
+            Text(String(localized: "Đang đồng bộ…")).font(.caption).foregroundStyle(.secondary)
         } else if let at = s.lastSyncAt, let date = ISO8601DateFormatter.withFraction.date(from: at) ?? ISO8601DateFormatter().date(from: at) {
-            Text("Đồng bộ lần cuối \(date.formatted(.relative(presentation: .named)))").font(.caption).foregroundStyle(.secondary)
+            Text(String(localized: "Đồng bộ lần cuối \(date.formatted(.relative(presentation: .named)))")).font(.caption).foregroundStyle(.secondary)
         } else {
-            Text("Chưa đồng bộ lần nào.").font(.caption).foregroundStyle(.secondary)
+            Text(String(localized: "Chưa đồng bộ lần nào.")).font(.caption).foregroundStyle(.secondary)
         }
     }
 }
@@ -149,16 +149,16 @@ struct SyncLoginForm: View {
 
     var body: some View {
         if mode != .relogin {
-            TextField("Địa chỉ máy chủ (https://…)", text: $server)
+            TextField(String(localized: "Địa chỉ máy chủ (https://…)"), text: $server)
                 .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-            TextField("Tên tài khoản", text: $account)
+            TextField(String(localized: "Tên tài khoản"), text: $account)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
-            TextField("Tên iPhone này (để nhận ra trong danh sách thiết bị)", text: $device)
+            TextField(String(localized: "Tên iPhone này (để nhận ra trong danh sách thiết bị)"), text: $device)
         }
-        SecureField(mode == .create ? "Master password của kho này" : "Master password của tài khoản", text: $password)
+        SecureField(mode == .create ? String(localized: "Master password của kho này") : String(localized: "Master password của tài khoản"), text: $password)
             .textContentType(.password)
         if mode == .create {
-            TextField("Mã đăng ký (nếu máy chủ có đặt)", text: $signupCode)
+            TextField(String(localized: "Mã đăng ký (nếu máy chủ có đặt)"), text: $signupCode)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
         }
         ErrorText(message: localError)
@@ -172,16 +172,16 @@ struct SyncLoginForm: View {
 
     private var title: String {
         switch mode {
-        case .create: "Tạo tài khoản đồng bộ"
-        case .login: "Đăng nhập"
-        case .relogin: "Đăng nhập lại"
+        case .create: String(localized: "Tạo tài khoản đồng bộ")
+        case .login: String(localized: "Đăng nhập")
+        case .relogin: String(localized: "Đăng nhập lại")
         }
     }
 
     private func submit() async {
         localError = nil
-        guard !server.trimmingCharacters(in: .whitespaces).isEmpty else { localError = "Nhập địa chỉ máy chủ."; return }
-        guard account.trimmingCharacters(in: .whitespaces).count >= 3 else { localError = "Tên tài khoản cần ít nhất 3 ký tự."; return }
+        guard !server.trimmingCharacters(in: .whitespaces).isEmpty else { localError = String(localized: "Nhập địa chỉ máy chủ."); return }
+        guard account.trimmingCharacters(in: .whitespaces).count >= 3 else { localError = String(localized: "Tên tài khoản cần ít nhất 3 ký tự."); return }
         let ok: Bool
         switch mode {
         case .create:
@@ -205,14 +205,14 @@ struct SyncLoginSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Dùng tài khoản đồng bộ đã tạo ở máy khác (Chrome hoặc iPhone khác). Kho sẽ được tải về và mở bằng master password của tài khoản.")
+                    Text(String(localized: "Dùng tài khoản đồng bộ đã tạo ở máy khác (Chrome hoặc iPhone khác). Kho sẽ được tải về và mở bằng master password của tài khoản."))
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 Section { SyncLoginForm(mode: .login) { dismiss() } }
                 ErrorText(message: model.errorMessage)
             }
-            .navigationTitle("Đăng nhập đồng bộ")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Huỷ") { dismiss() } } }
+            .navigationTitle(String(localized: "Đăng nhập đồng bộ"))
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Huỷ")) { dismiss() } } }
         }
     }
 }

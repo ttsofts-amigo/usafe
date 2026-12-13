@@ -66,7 +66,7 @@ final class AppModel {
     func unlockWithBiometrics() async {
         guard let file else { return }
         await run {
-            let k = try await BiometricKeyStore.load(reason: "Mở kho mật khẩu")
+            let k = try await BiometricKeyStore.load(reason: String(localized: "Mở kho mật khẩu"))
             do {
                 self.open(with: k, entries: try Vault.decryptAll(file, key: k))
             } catch {
@@ -111,7 +111,7 @@ final class AppModel {
     private func commit(_ op: @escaping @Sendable (VaultFile) throws -> VaultFile) async throws {
         guard let key else { return }
         let next = try await store.transact { f, _ -> VaultFile in
-            guard let cur = f else { throw SyncError.message("Không tìm thấy kho trên máy.") }
+            guard let cur = f else { throw SyncError.message(String(localized: "Không tìm thấy kho trên máy.")) }
             let n = try op(cur)
             f = n
             return n
@@ -133,7 +133,7 @@ final class AppModel {
             let next: VaultFile
             if let cfg = self.syncState.config {
                 guard !self.syncState.needsLogin else {
-                    throw SyncError.message("Đăng nhập lại đồng bộ trong Cài đặt trước khi đổi master password.")
+                    throw SyncError.message(String(localized: "Đăng nhập lại đồng bộ trong Cài đặt trước khi đổi master password."))
                 }
                 let api = SyncAPI(server: cfg.server, token: cfg.token)
                 let (changed, st) = try await Sync.changePassword(api: api, file: file, state: self.syncState, old: old, new: new)
@@ -170,7 +170,7 @@ final class AppModel {
     func importVault(data: Data, password: String) async -> Bool {
         await run {
             guard !self.syncConnected else {
-                throw SyncError.message("Đang bật đồng bộ nên không nhập được (sẽ ghi đè kho chung). Ngắt đồng bộ trước, hoặc thêm mục ở máy khác.")
+                throw SyncError.message(String(localized: "Đang bật đồng bộ nên không nhập được (sẽ ghi đè kho chung). Ngắt đồng bộ trước, hoặc thêm mục ở máy khác."))
             }
             let incoming = try Vault.parse(data)
             let k = try await Task.detached { try Vault.unlock(incoming, masterPassword: password) }.value
@@ -191,7 +191,7 @@ final class AppModel {
             try SyncFileStore.removeState()
             self.syncState = SyncState()
             BiometricKeyStore.remove()
-            ASCredentialIdentityStore.shared.removeAllCredentialIdentities(nil)
+            try? await ASCredentialIdentityStore.shared.removeAllCredentialIdentities()
             self.file = nil
             self.key = nil
             self.entries = []
@@ -209,7 +209,7 @@ final class AppModel {
         do {
             let summary = try await Sync.run(store: store, key: key)
             if summary.conflicts > 0 {
-                syncNotice = "Có \(summary.conflicts) mục bị sửa ở hai nơi cùng lúc. Bản cũ hơn được giữ lại thành mục có chữ \"bản xung đột\"."
+                syncNotice = String(localized: "Có \(summary.conflicts) mục bị sửa ở hai nơi cùng lúc. Bản cũ hơn được giữ lại thành mục có chữ \"bản xung đột\".")
             }
         } catch {
             if showErrors { errorMessage = error.localizedDescription }
@@ -257,7 +257,7 @@ final class AppModel {
         }()
         let old = syncState
         let ok = await run {
-            if self.file != nil && local == nil { throw SyncError.message("Mở khoá kho trên iPhone trước.") }
+            if self.file != nil && local == nil { throw SyncError.message(String(localized: "Mở khoá kho trên iPhone trước.")) }
             let api = SyncAPI(server: try SyncAPI.normalize(server))
             let (nf, nk, st) = try await Sync.login(api: api, password: password, account: account,
                                                     device: self.device(deviceName), local: local)
@@ -318,9 +318,10 @@ final class AppModel {
                                              user: e.item.username, recordIdentifier: e.id)
             }
         }
-        ASCredentialIdentityStore.shared.getState { state in
-            guard state.isEnabled else { return } // chưa bật trong Cài đặt thì thôi
-            ASCredentialIdentityStore.shared.replaceCredentialIdentities(with: identities, completion: nil)
+        Task {
+            let store = ASCredentialIdentityStore.shared
+            guard await store.state().isEnabled else { return } // chưa bật trong Cài đặt thì thôi
+            try? await store.replaceCredentialIdentities(identities)
         }
     }
 

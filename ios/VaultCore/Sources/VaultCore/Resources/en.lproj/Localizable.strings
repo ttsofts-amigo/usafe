@@ -1,0 +1,27 @@
+/* uSafe: English translations. Keys are the Vietnamese source strings. */
+
+"%@ (bản xung đột %@)" = "%@ (conflict copy %@)";
+"Chưa kết nối đồng bộ." = "Sync is not connected.";
+"Cần đăng nhập lại." = "You need to sign in again.";
+"Dữ liệu trên máy chủ không mở được bằng khoá kho này. Đã dừng đồng bộ để giữ an toàn cho kho." = "The data on the server cannot be opened with this vault's key. Sync has been stopped to keep the vault safe.";
+"File vault có mục không hợp lệ." = "The vault file contains an invalid item.";
+"Kho hoặc tài khoản vừa thay đổi. Thử đồng bộ lại." = "The vault or account just changed. Try syncing again.";
+"Không giải mã được: sai mật khẩu hoặc dữ liệu đã bị thay đổi." = "Could not decrypt: wrong password or the data has been modified.";
+"Không kết nối được máy chủ đồng bộ." = "Could not connect to the sync server.";
+"Không lấy được số ngẫu nhiên" = "Could not get random numbers";
+"Không sinh được khoá (thiếu bộ nhớ?)." = "Could not derive the key (out of memory?).";
+"Máy chủ gửi dữ liệu không hợp lệ." = "The server sent invalid data.";
+"Máy chủ phải dùng https:// (http chỉ dùng được với localhost)." = "The server must use https:// (http only works with localhost).";
+"Máy chủ trả lỗi %lld." = "The server returned error %lld.";
+"Mã mục không hợp lệ." = "Invalid item ID.";
+"Một mục trong kho bị hỏng." = "An item in the vault is corrupted.";
+"Mục" = "Item";
+"Phiên bản vault không được hỗ trợ." = "Unsupported vault version.";
+"Sai mật khẩu hiện tại." = "Wrong current password.";
+"Salt phải dài 16 byte." = "Salt must be 16 bytes long.";
+"Số vòng của Argon2id không hợp lệ." = "Invalid Argon2id iteration count.";
+"Tham số bộ nhớ của Argon2id không hợp lệ." = "Invalid Argon2id memory parameter.";
+"Tham số parallelism phải bằng 1." = "The parallelism parameter must be 1.";
+"Thuật toán sinh khoá không được hỗ trợ." = "Unsupported key derivation algorithm.";
+"Đây không phải file vault." = "This is not a vault file.";
+"Địa chỉ máy chủ không hợp lệ." = "Invalid server address.";

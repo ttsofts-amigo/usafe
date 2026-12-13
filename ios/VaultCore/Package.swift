@@ -5,6 +5,7 @@ import PackageDescription
 
 let package = Package(
     name: "VaultCore",
+    defaultLocalization: "en",
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [.library(name: "VaultCore", targets: ["VaultCore"])],
     dependencies: [
@@ -12,7 +13,8 @@ let package = Package(
         .package(url: "https://github.com/jedisct1/swift-sodium.git", from: "0.9.1"),
     ],
     targets: [
-        .target(name: "VaultCore", dependencies: [.product(name: "Sodium", package: "swift-sodium")]),
+        .target(name: "VaultCore", dependencies: [.product(name: "Sodium", package: "swift-sodium")],
+                resources: [.process("Resources")]),
         .testTarget(name: "VaultCoreTests", dependencies: ["VaultCore"], resources: [.copy("vectors.json")]),
     ]
 )
