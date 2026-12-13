@@ -305,6 +305,17 @@ final class AppModel {
         }
     }
 
+    /// Xoá tài khoản đồng bộ trên máy chủ (theo yêu cầu của App Store: tạo được tài khoản thì phải xoá được trong app).
+    /// Kho trên iPhone vẫn giữ nguyên; máy khác sẽ được báo cần đăng nhập lại.
+    func deleteSyncAccount(password: String) async -> Bool {
+        guard let file, let cfg = syncState.config else { return false }
+        return await run {
+            try await Sync.deleteAccount(api: SyncAPI(server: cfg.server, token: cfg.token), file: file, password: password)
+            try await self.store.transact { _, s in s = SyncState() }
+            self.syncState = SyncState()
+        }
+    }
+
     func syncAccountInfo() async -> AccountInfo? {
         guard let cfg = syncState.config else { return nil }
         var info: AccountInfo?

@@ -1,0 +1,178 @@
+# Nội dung điền vào App Store Connect
+
+Giới hạn ký tự của Apple ghi trong ngoặc. Các đoạn dưới đây đã nằm trong giới hạn.
+
+## Thông tin chung (App Information)
+
+| Mục | Giá trị |
+|---|---|
+| Bundle ID | `app.amigostudio.usafe` |
+| SKU | `usafe-ios` |
+| Primary category | Utilities |
+| Secondary category | Productivity |
+| Content rights | Không chứa nội dung của bên thứ ba |
+| Age rating | 4+ (trả lời "None" / "No" cho mọi câu hỏi) |
+| Price | Free |
+| Privacy Policy URL | https://usafe.amigostudio.app/privacy |
+| Support URL | https://usafe.amigostudio.app |
+| Marketing URL | https://usafe.amigostudio.app |
+| Copyright | 2026 Amigo Studio |
+
+Tên app trên App Store phải chưa ai dùng. Nếu "uSafe – Quản lý mật khẩu" đã có người lấy, thử "uSafe: Kho mật khẩu" hoặc "uSafe Vault".
+
+## Tiếng Việt
+
+**Name** (30): `uSafe – Quản lý mật khẩu`
+
+**Subtitle** (30): `Kho mật khẩu mã hoá riêng`
+
+**Promotional text** (170):
+```
+Kho mật khẩu mã hoá ngay trên iPhone. Tự động điền trong Safari và app, mở bằng Face ID, đồng bộ với Chrome qua máy chủ của riêng bạn. Không quảng cáo, không theo dõi.
+```
+
+**Keywords** (100, cách nhau bằng dấu phẩy, không có dấu cách):
+```
+mật khẩu,bảo mật,tự động điền,autofill,mã hoá,face id,đồng bộ,password,tạo mật khẩu,kho
+```
+
+**Description** (4000):
+```
+uSafe là kho mật khẩu riêng của bạn. Mọi thứ được mã hoá ngay trên iPhone và chỉ mở được bằng master password mà chỉ bạn biết.
+
+AN TOÀN TỪ GỐC
+• Mã hoá AES-256-GCM, khoá tạo từ master password bằng Argon2id.
+• Master password không được lưu ở bất kỳ đâu.
+• Mở khoá nhanh bằng Face ID hoặc Touch ID.
+• Tự khoá khi rời app, che nội dung ở màn hình chuyển app.
+
+TỰ ĐỘNG ĐIỀN
+• Điền tên đăng nhập và mật khẩu trong Safari, Chrome và các app qua Tự động điền của iOS.
+• Gợi ý đúng tài khoản theo tên miền của trang.
+
+TIỆN DỤNG
+• Tạo mật khẩu mạnh: chọn độ dài, loại ký tự, bỏ các ký tự dễ nhầm.
+• Chép mật khẩu, tự xoá khỏi bộ nhớ tạm sau 60 giây.
+• Tìm nhanh theo tên, tên đăng nhập, địa chỉ trang hoặc ghi chú.
+• Sao lưu bằng file vault vẫn được mã hoá, chuyển sang máy khác dễ dàng.
+
+ĐỒNG BỘ (TUỲ CHỌN)
+• Đồng bộ với extension uSafe trên Chrome và các iPhone khác qua máy chủ đồng bộ của riêng bạn.
+• Máy chủ chỉ giữ dữ liệu đã mã hoá, không đọc được mục nào.
+• Xem thiết bị đang đăng nhập, đăng xuất máy bị mất, xoá tài khoản ngay trong app.
+
+KHÔNG THEO DÕI
+Không quảng cáo, không công cụ phân tích, không gửi dữ liệu cho nhà phát triển.
+
+Lưu ý: nếu quên master password, không ai lấy lại được dữ liệu, kể cả nhà phát triển.
+```
+
+**What's New** (bản đầu tiên có thể bỏ trống):
+```
+Phiên bản đầu tiên.
+```
+
+## English
+
+**Name** (30): `uSafe – Password Manager`
+
+**Subtitle** (30): `Your private, encrypted vault`
+
+**Promotional text** (170):
+```
+A password vault encrypted on your iPhone. AutoFill in Safari and apps, unlock with Face ID, and sync with Chrome through your own server. No ads, no tracking.
+```
+
+**Keywords** (100):
+```
+password,manager,vault,autofill,encryption,security,face id,sync,generator,offline,keychain
+```
+
+**Description** (4000):
+```
+uSafe is your private password vault. Everything is encrypted on your iPhone and can only be opened with a master password that only you know.
+
+SECURE BY DESIGN
+• AES-256-GCM encryption with a key derived from your master password using Argon2id.
+• Your master password is never stored anywhere.
+• Quick unlock with Face ID or Touch ID.
+• Locks when you leave the app and hides its content in the app switcher.
+
+AUTOFILL
+• Fill usernames and passwords in Safari, Chrome and other apps with iOS AutoFill.
+• Suggests the right account for each website's domain.
+
+EVERYDAY TOOLS
+• Strong password generator: choose the length and character types, skip look-alike characters.
+• Copy a password and it is cleared from the clipboard after 60 seconds.
+• Search by name, username, website or notes.
+• Back up to an encrypted vault file and move to another device easily.
+
+OPTIONAL SYNC
+• Sync with the uSafe Chrome extension and other iPhones through your own sync server.
+• The server only stores encrypted data and cannot read any item.
+• See signed-in devices, sign out a lost device, and delete your account right in the app.
+
+NO TRACKING
+No ads, no analytics, no data sent to the developer.
+
+Note: if you forget your master password, nobody can recover your data, not even the developer.
+```
+
+**What's New**:
+```
+First release.
+```
+
+## Quyền riêng tư (App Privacy)
+
+Trả lời **"No, we do not collect data from this app"**. Kết quả trên App Store: **Data Not Collected**.
+
+Lý do đúng với định nghĩa của Apple ("thu thập" là dữ liệu rời khỏi máy tới nhà phát triển hoặc đối tác của họ):
+- Kho mật khẩu được mã hoá và lưu trên máy.
+- App không có quảng cáo, công cụ phân tích hay báo lỗi gửi về nhà phát triển.
+- Đồng bộ là tuỳ chọn và gửi tới máy chủ do chính người dùng nhập địa chỉ và vận hành, không có máy chủ mặc định của nhà phát triển.
+
+Nếu sau này bạn mở máy chủ đồng bộ của mình cho người khác dùng (hoặc đặt sẵn địa chỉ máy chủ trong app), phải sửa lại mục này: khai báo **Identifiers > User ID** (tên tài khoản) và **User Content > Other User Content** (dữ liệu đã mã hoá), mục đích **App Functionality**, có liên kết với danh tính, không dùng để theo dõi.
+
+## Mã hoá (Export Compliance)
+
+Mỗi bản build App Store Connect sẽ hỏi về mã hoá. uSafe dùng thuật toán mã hoá chuẩn (AES-256-GCM, Argon2id qua libsodium) để bảo vệ dữ liệu của chính người dùng, cùng HTTPS của iOS.
+
+Trả lời gợi ý, bạn tự quyết vì đây là khai báo pháp lý của bạn:
+1. "Does your app use encryption?" → **Yes**.
+2. Chọn **"Standard encryption algorithms instead of, or in addition to, using or accessing the encryption within Apple's operating system"**.
+3. Câu hỏi về phân phối ở Pháp: nếu chưa nộp hồ sơ khai báo mã hoá với Pháp (ANSSI), bỏ Pháp khỏi danh sách quốc gia phân phối (Pricing and Availability).
+
+Theo quy định xuất khẩu của Mỹ, app dùng mã hoá chuẩn cho phần mềm phổ thông thường thuộc diện "mass market" (5D992.c) và cần nộp báo cáo tự phân loại hằng năm cho BIS. Tham khảo: https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations
+
+Sau khi đã có câu trả lời ổn định, có thể thêm `ITSAppUsesNonExemptEncryption` vào Info.plist để App Store Connect khỏi hỏi lại mỗi bản build.
+
+## Ghi chú cho người duyệt (App Review Information)
+
+**Sign-in required**: bỏ chọn (app không cần đăng nhập; người dùng tự tạo kho trên máy).
+
+**Notes** (tiếng Anh, dán nguyên văn):
+```
+uSafe is an offline-first password manager. No account is needed: on first launch, create a vault with any master password of at least 10 characters (for example "review-test-2026") and tick the confirmation box.
+
+AutoFill: Settings > General > AutoFill & Passwords, turn on uSafe. Then a login field in Safari shows uSafe suggestions for saved entries whose website matches.
+
+Optional sync: Settings > Sync across devices. Sync uses a server run by the user. For review you can use our test server:
+  Server: https://usafe-sync.ttsofts.workers.dev
+  Registration code: <SIGNUP_CODE>
+Choose "Create an account from this vault", enter any account name and the vault's master password. Account deletion: Settings > Sync across devices > Delete sync account; it removes the account and all of its data on the server.
+
+Encryption: vault data is encrypted on device with AES-256-GCM using a key derived with Argon2id (libsodium). The developer receives no user data.
+```
+
+### Chuẩn bị máy chủ cho người duyệt
+
+Máy chủ `usafe-sync` chỉ cho tài khoản **đầu tiên** đăng ký tự do; từ tài khoản thứ hai phải có mã đăng ký. Trước khi gửi duyệt:
+
+1. Tạo tài khoản đồng bộ của bạn trước (trong extension hoặc app), để người duyệt không thành "chủ" máy chủ.
+2. Đặt mã đăng ký cho máy chủ: trong thư mục `server`, chạy `npx wrangler secret put USAFE_SIGNUP_CODE` rồi nhập một chuỗi ngẫu nhiên.
+3. Thay `<SIGNUP_CODE>` trong ghi chú ở trên bằng chuỗi đó.
+4. Sau khi được duyệt, có thể đổi hoặc xoá mã này. Tài khoản người duyệt tạo có thể đã bị họ xoá; nếu còn, nó không đọc được dữ liệu của bạn.
+
+**Contact information**: tên, số điện thoại và email của bạn (Apple dùng để liên hệ khi duyệt, không công khai).

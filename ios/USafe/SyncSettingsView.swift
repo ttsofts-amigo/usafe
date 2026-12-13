@@ -92,7 +92,39 @@ private struct ConnectedSection: View {
                                     isPresented: $confirmDisconnect, titleVisibility: .visible) {
                     Button(String(localized: "Ngắt đồng bộ"), role: .destructive) { Task { await model.disconnectSync() } }
                 }
+            NavigationLink(String(localized: "Xoá tài khoản đồng bộ…")) { DeleteAccountView(account: config.account) }
+                .foregroundStyle(.red)
         }
+    }
+}
+
+/// Xoá hẳn tài khoản đồng bộ và dữ liệu trên máy chủ.
+struct DeleteAccountView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let account: String
+    @State private var password = ""
+    @State private var confirm = false
+
+    var body: some View {
+        Form {
+            Section {
+                Text(String(localized: "Tài khoản \(account) và toàn bộ dữ liệu đã mã hoá của nó trên máy chủ sẽ bị xoá vĩnh viễn. Kho trên iPhone này vẫn giữ nguyên. Các máy khác đang dùng tài khoản sẽ ngừng đồng bộ."))
+                SecureField(String(localized: "Master password của tài khoản"), text: $password).textContentType(.password)
+            }
+            ErrorText(message: model.errorMessage)
+            Button(role: .destructive) { confirm = true } label: {
+                if model.busy { ProgressView() } else { Text(String(localized: "Xoá tài khoản")).bold() }
+            }
+            .disabled(model.busy || password.isEmpty)
+            .confirmationDialog(String(localized: "Xoá vĩnh viễn tài khoản \(account)? Không lấy lại được."),
+                                isPresented: $confirm, titleVisibility: .visible) {
+                Button(String(localized: "Xoá tài khoản"), role: .destructive) {
+                    Task { if await model.deleteSyncAccount(password: password) { dismiss() } }
+                }
+            }
+        }
+        .navigationTitle(String(localized: "Xoá tài khoản đồng bộ"))
     }
 }
 

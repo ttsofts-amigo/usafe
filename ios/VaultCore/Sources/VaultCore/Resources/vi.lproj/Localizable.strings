@@ -17,6 +17,7 @@
 "Một mục trong kho bị hỏng." = "Một mục trong kho bị hỏng.";
 "Mục" = "Mục";
 "Phiên bản vault không được hỗ trợ." = "Phiên bản vault không được hỗ trợ.";
+"Sai master password." = "Sai master password.";
 "Sai mật khẩu hiện tại." = "Sai mật khẩu hiện tại.";
 "Salt phải dài 16 byte." = "Salt phải dài 16 byte.";
 "Số vòng của Argon2id không hợp lệ." = "Số vòng của Argon2id không hợp lệ.";

@@ -163,6 +163,7 @@ public struct SyncAPI: Sendable {
     struct RegisterBody: Codable { var account: String; var kdf: KdfParams; var wrappedKey: String; var authKey: String; var device: String; var signupCode: String? }
     struct LoginBody: Codable { var account: String; var authKey: String; var device: String }
     struct PushBody: Codable { var changes: [Change] }
+    struct DeleteBody: Codable { var authKey: String }
     struct PasswordBody: Codable { var authKey: String; var newAuthKey: String; var kdf: KdfParams; var wrappedKey: String; var device: String }
 
     func prelogin(_ account: String) async throws -> KdfParams {
@@ -177,6 +178,7 @@ public struct SyncAPI: Sendable {
     public func account() async throws -> AccountInfo { try await call("GET", "/v1/account", Empty?.none) }
     public func logoutOthers() async throws { let _: Empty = try await call("POST", "/v1/account/logout-others", Empty()) }
     public func logout() async throws { let _: Empty = try await call("POST", "/v1/logout", Empty()) }
+    func deleteAccount(authKey: String) async throws { let _: Empty = try await call("POST", "/v1/account/delete", DeleteBody(authKey: authKey)) }
 }
 
 // MARK: - Nơi lưu kho và trạng thái đồng bộ
@@ -263,6 +265,16 @@ public enum Sync {
         st.config?.token = header.token
         st.needsLogin = false
         return (next, st)
+    }
+
+    /// Xoá hẳn tài khoản và mọi dữ liệu trên máy chủ. Kho trên máy không bị đụng tới.
+    /// Cần master password của tài khoản (cũng là của kho, vì kho đang đồng bộ với tài khoản này).
+    public static func deleteAccount(api: SyncAPI, file: VaultFile, password: String) async throws {
+        let master = try Crypto.deriveMasterKey(password: password, params: file.kdf)
+        do { _ = try Vault.unwrap(file.wrappedKey, masterKey: master) } catch {
+            throw SyncError.message(String(localized: "Sai master password.", bundle: .module))
+        }
+        try await api.deleteAccount(authKey: authKey(masterKey: master))
     }
 
     static func normalizeAccount(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }

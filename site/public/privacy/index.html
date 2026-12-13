@@ -30,7 +30,8 @@
 
 <h2>Dữ liệu uSafe lưu</h2>
 <p>Những gì bạn nhập vào uSafe (tên mục, tên đăng nhập, mật khẩu, địa chỉ trang, ghi chú) được mã hoá bằng AES-256-GCM với khoá tạo từ mật khẩu chính của bạn (Argon2id), rồi lưu trong bộ nhớ của trình duyệt hoặc của iPhone. Mật khẩu chính không được lưu ở bất kỳ đâu.</p>
-<p>Khi kho đang mở, khoá giải mã được giữ tạm trong bộ nhớ của trình duyệt và bị xoá khi kho khoá lại: sau thời gian không dùng, khi máy khoá màn hình, hoặc khi bạn bấm Khoá.</p>
+<p>Khi kho đang mở, khoá giải mã được giữ tạm trong bộ nhớ của trình duyệt hoặc của app và bị xoá khi kho khoá lại: sau thời gian không dùng, khi máy khoá màn hình, khi rời app, hoặc khi bạn bấm Khoá.</p>
+<p>Trên iPhone, nếu bạn bật mở khoá bằng Face ID hoặc Touch ID, khoá kho được cất trong Keychain của máy và chỉ lấy ra được sau khi xác thực sinh trắc học thành công. uSafe không nhận được dữ liệu khuôn mặt hay vân tay; việc xác thực do iOS thực hiện. Để hiện gợi ý trên bàn phím, uSafe báo cho iOS tên đăng nhập và tên miền của các mục (không có mật khẩu); danh sách này nằm trên máy. Mật khẩu chỉ được giải mã khi bạn chọn một mục.</p>
 
 <h2>Đồng bộ (tuỳ chọn)</h2>
 <p>Đồng bộ chỉ hoạt động khi bạn tự bật và nhập địa chỉ một máy chủ đồng bộ. Máy chủ này do bạn dựng và quản lý, không phải của nhà phát triển. Khi đồng bộ, uSafe gửi tới máy chủ đó:</p>
@@ -48,17 +49,18 @@
 <p>Nhà phát triển không thu thập, không bán và không chuyển dữ liệu của bạn cho bên thứ ba, và không dùng dữ liệu cho mục đích nào khác ngoài chức năng quản lý mật khẩu.</p>
 
 <h2>Xoá dữ liệu</h2>
-<p>Bạn có thể xoá kho trong phần Cài đặt của uSafe, hoặc gỡ extension để xoá toàn bộ dữ liệu trong trình duyệt. Dữ liệu trên máy chủ đồng bộ do người vận hành máy chủ đó xoá.</p>
+<p>Bạn có thể xoá kho trong phần Cài đặt của uSafe, gỡ extension để xoá toàn bộ dữ liệu trong trình duyệt, hoặc xoá app để xoá dữ liệu trên iPhone. Tài khoản đồng bộ và toàn bộ dữ liệu của nó trên máy chủ có thể xoá ngay trong app iPhone: Cài đặt &gt; Đồng bộ giữa các thiết bị &gt; Xoá tài khoản đồng bộ.</p>
 
 <h2>Liên hệ</h2>
-<p>Mọi câu hỏi về chính sách này, vui lòng gửi tới địa chỉ email liên hệ trên trang uSafe ở Chrome Web Store.</p>
+<p>Mọi câu hỏi về chính sách này, vui lòng gửi tới địa chỉ email liên hệ trên trang uSafe ở Chrome Web Store hoặc App Store.</p>
       </article>
       <article id="en" class="lang-split" lang="en">
 <h1>uSafe Privacy Policy</h1>
 <p class="meta">Applies to the uSafe Chrome extension and the uSafe iPhone app. Effective 13 December 2026.</p>
 <div class="summary"><p>uSafe sends no data to the developer. Your passwords are encrypted on your device and can only be opened with your master password. There are no ads, trackers or analytics.</p></div>
 <h2>What uSafe stores</h2>
-<p>Everything you enter (entry names, usernames, passwords, site addresses, notes) is encrypted with AES-256-GCM using a key derived from your master password with Argon2id, and stored in your browser's or iPhone's local storage. Your master password is never stored. While the vault is unlocked, the decryption key is kept temporarily in browser memory and is erased when the vault locks.</p>
+<p>Everything you enter (entry names, usernames, passwords, site addresses, notes) is encrypted with AES-256-GCM using a key derived from your master password with Argon2id, and stored in your browser's or iPhone's local storage. Your master password is never stored. While the vault is unlocked, the decryption key is kept temporarily in browser or app memory and is erased when the vault locks.</p>
+<p>On iPhone, if you turn on Face ID or Touch ID unlock, the vault key is stored in the device Keychain and released only after successful biometric authentication. uSafe never receives face or fingerprint data; iOS performs the check. To show keyboard suggestions, uSafe gives iOS the usernames and domains of your entries (never passwords); this list stays on the device. A password is decrypted only when you choose an entry.</p>
 <h2>Optional sync</h2>
 <p>Sync works only if you turn it on and enter the address of a sync server that you run yourself; it is not operated by the developer. uSafe then sends that server your encrypted entries (which it cannot decrypt), your sync account name and device name, and an authentication value derived one-way from your master password. Your master password is never sent. The sync server may briefly record IP addresses to limit failed sign-in attempts.</p>
 <h2>Website access</h2>
@@ -66,9 +68,9 @@
 <h2>Sharing</h2>
 <p>The developer does not collect, sell or transfer your data to third parties, and does not use it for any purpose other than password management.</p>
 <h2>Deleting data</h2>
-<p>Delete the vault in uSafe's settings, or uninstall the extension to remove all of its data from the browser. Data on a sync server is removed by the operator of that server.</p>
+<p>Delete the vault in uSafe's settings, uninstall the extension to remove all of its data from the browser, or delete the app to remove its data from your iPhone. You can delete your sync account and all of its data on the server from the iPhone app: Settings &gt; Sync across devices &gt; Delete sync account.</p>
 <h2>Contact</h2>
-<p>Please use the contact email shown on uSafe's Chrome Web Store page.</p>
+<p>Please use the contact email shown on uSafe's Chrome Web Store or App Store page.</p>
       </article>
     </div>
   </main>
