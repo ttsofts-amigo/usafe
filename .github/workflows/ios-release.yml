@@ -10,6 +10,9 @@
 name: iOS release
 
 on:
+  # Sửa số phiên bản trong ios/release.txt rồi đẩy lên là tự build và tải lên.
+  push:
+    paths: ["ios/release.txt"]
   workflow_dispatch:
     inputs:
       version:
@@ -60,8 +63,10 @@ jobs:
         working-directory: ios
         run: |
           set -o pipefail
+          [ -z "$VERSION" ] && [ -f release.txt ] && VERSION=$(tr -d '[:space:]' < release.txt)
           extra=()
           [ -n "$VERSION" ] && extra+=("MARKETING_VERSION=$VERSION")
+          echo "Phiên bản: ${VERSION:-theo Config.xcconfig}, build ${{ github.run_number }}" | tee -a "$GITHUB_STEP_SUMMARY"
           xcodebuild archive \
             -project USafe.xcodeproj -scheme USafe -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/USafe.xcarchive" \
