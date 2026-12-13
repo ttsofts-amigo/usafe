@@ -46,7 +46,30 @@ jobs:
       - name: Chuẩn bị khoá API
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
-          printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
+          # Chuẩn hoá khoá: chấp nhận cả khi dán thiếu dòng BEGIN/END, có \r của Windows,
+          # dấu ngoặc kép thừa, hoặc dán cả file đã mã hoá base64. Chỉ in thông tin chẩn đoán, không in khoá.
+          python3 - "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" <<'PY'
+          import base64, os, re, sys
+          raw = os.environ["KEY_P8"].replace("\r", "").strip().strip('"').strip("'")
+          raw = raw.replace("\\n", "\n")
+          body = re.sub(r"-----(BEGIN|END)[A-Z ]*-----", "", raw)
+          body = re.sub(r"[^A-Za-z0-9+/=]", "", body)
+          der = base64.b64decode(body + "=" * (-len(body) % 4))
+          if der[:1] != b"\x30":  # có thể đã dán cả file .p8 ở dạng base64
+              inner = der.decode("ascii", "ignore")
+              if "BEGIN" in inner:
+                  body = re.sub(r"[^A-Za-z0-9+/=]", "", re.sub(r"-----(BEGIN|END)[A-Z ]*-----", "", inner))
+                  der = base64.b64decode(body)
+          seq = der[:1] == b"\x30"
+          print(f"Khoá: có BEGIN={'BEGIN' in raw}, độ dài base64={len(body)}, DER hợp lệ={seq}, {len(der)} byte")
+          if not seq or not 100 < len(der) < 200:
+              print("::error::Secret ASC_KEY_P8 không phải khoá .p8 hợp lệ. Mở file AuthKey_*.p8 bằng Notepad, chép toàn bộ và dán lại.")
+              sys.exit(1)
+          b64 = base64.b64encode(der).decode()
+          pem = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(b64[i:i+64] for i in range(0, len(b64), 64)) + "\n-----END PRIVATE KEY-----\n"
+          open(sys.argv[1], "w").write(pem)
+          PY
+          echo "Key ID: ${#KEY_ID} ký tự, Issuer ID: ${#ISSUER} ký tự, Team ID: ${#TEAM} ký tự"
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
