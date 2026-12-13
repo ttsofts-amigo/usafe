@@ -5,6 +5,7 @@ struct ItemListView: View {
     @Environment(AppModel.self) private var model
     @State private var query = ""
     @State private var adding = Demo.is("generator")
+    @State private var addKind = ItemKind.login
     @State private var showSettings = Demo.is("settings")
     @State private var path: [String] = Demo.is("detail") ? ["1"] : []
 
@@ -12,7 +13,7 @@ struct ItemListView: View {
         let words = query.lowercased().split(separator: " ")
         guard !words.isEmpty else { return model.entries }
         return model.entries.filter { e in
-            let hay = "\(e.item.title) \(e.item.username) \(e.item.urls.joined(separator: " ")) \(e.item.notes)".lowercased()
+            let hay = e.item.searchText
             return words.allSatisfy { hay.contains($0) }
         }
     }
@@ -21,9 +22,13 @@ struct ItemListView: View {
         NavigationStack(path: $path) {
             List(shown) { e in
                 NavigationLink(value: e.id) {
-                    VStack(alignment: .leading) {
-                        Text(e.item.title.isEmpty ? String(localized: "(không tên)") : e.item.title)
-                        Text(e.item.username).font(.caption).foregroundStyle(.secondary)
+                    HStack(spacing: 12) {
+                        Image(systemName: e.item.type.symbol).foregroundStyle(.tint).frame(width: 24)
+                            .accessibilityLabel(e.item.type.label)
+                        VStack(alignment: .leading) {
+                            Text(e.item.title.isEmpty ? String(localized: "(không tên)") : e.item.title)
+                            Text(e.item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
                     }
                 }
             }
@@ -50,10 +55,15 @@ struct ItemListView: View {
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button { showSettings = true } label: { Image(systemName: "gearshape") }.accessibilityLabel(String(localized: "Cài đặt"))
-                    Button { adding = true } label: { Image(systemName: "plus") }.accessibilityLabel(String(localized: "Thêm mục"))
+                    Menu {
+                        ForEach(ItemKind.allCases, id: \.self) { kind in
+                            Button { addKind = kind; adding = true } label: { Label(kind.label, systemImage: kind.symbol) }
+                        }
+                    } label: { Image(systemName: "plus") } primaryAction: { addKind = .login; adding = true }
+                    .accessibilityLabel(String(localized: "Thêm mục"))
                 }
             }
-            .sheet(isPresented: $adding) { ItemEditView(id: nil, original: VaultItem()) }
+            .sheet(isPresented: $adding) { ItemEditView(id: nil, original: VaultItem(type: addKind)) }
             .sheet(isPresented: $showSettings) { SettingsView() }
         }
     }

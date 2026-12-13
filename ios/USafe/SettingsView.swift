@@ -8,6 +8,8 @@ struct SettingsView: View {
     @State private var exporting = false
     @State private var importing = false
     @State private var importData: Data?
+    @State private var importingCsv = false
+    @State private var csvData: Data?
     @State private var confirmDelete = false
 
     var body: some View {
@@ -30,6 +32,13 @@ struct SettingsView: View {
                     } label: {
                         LabeledContent(String(localized: "Đồng bộ giữa các thiết bị"), value: model.syncConnected ? String(localized: "Đang bật") : String(localized: "Tắt"))
                     }
+                }
+
+                Section {
+                    NavigationLink(String(localized: "Sức khoẻ mật khẩu")) { HealthView() }
+                    Button(String(localized: "Nhập từ CSV…")) { importingCsv = true }
+                } footer: {
+                    Text(String(localized: "Nhập file CSV xuất từ LastPass, Chrome, Safari, Bitwarden, 1Password hoặc Firefox. Mục đã có sẽ được bỏ qua."))
                 }
 
                 Section(String(localized: "Tự động điền")) {
@@ -62,6 +71,14 @@ struct SettingsView: View {
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .data]) { importData = readPicked($0) }
             .sheet(isPresented: Binding(get: { importData != nil }, set: { if !$0 { importData = nil } })) {
                 ImportPasswordSheet(data: importData ?? Data())
+            }
+            .background {
+                // fileImporter thứ hai phải gắn vào view khác, nếu không SwiftUI chỉ giữ một cái.
+                Color.clear
+                    .fileImporter(isPresented: $importingCsv, allowedContentTypes: [.commaSeparatedText, .plainText, .data]) { csvData = readPicked($0) }
+                    .sheet(isPresented: Binding(get: { csvData != nil }, set: { if !$0 { csvData = nil } })) {
+                        CsvImportView(data: csvData ?? Data())
+                    }
             }
             .confirmationDialog(String(localized: "Xoá vĩnh viễn kho trên iPhone? Nếu đang đồng bộ, dữ liệu trên máy chủ và máy khác vẫn còn. Nếu không, chỉ lấy lại được từ file đã xuất."),
                                 isPresented: $confirmDelete, titleVisibility: .visible) {

@@ -116,6 +116,22 @@ final class AppModel {
         return ok
     }
 
+    /// Thêm nhiều mục một lần (nhập CSV). Trả về số mục đã thêm, nil nếu lỗi.
+    func importItems(_ items: [VaultItem]) async -> Int? {
+        guard let key else { return nil }
+        let incoming = CsvImport.newOnly(existing: entries.map(\.item), incoming: items).add
+        guard !incoming.isEmpty else { return 0 }
+        let ok = await run {
+            try await self.commit { file in
+                var next = file
+                for it in incoming { next = try Vault.upsert(next, id: Vault.newID(), item: it, key: key) }
+                return next
+            }
+        }
+        if ok { Task { await syncNow() } }
+        return ok ? incoming.count : nil
+    }
+
     func delete(id: String) async {
         if await run({ try await self.commit { Vault.delete($0, id: id) } }) { Task { await syncNow() } }
     }
@@ -335,7 +351,7 @@ final class AppModel {
     /// Báo cho iOS tên đăng nhập + tên miền (không có mật khẩu) để hiện gợi ý trên bàn phím.
     private func syncAutoFillSuggestions() {
         let identities = entries.flatMap { e -> [ASPasswordCredentialIdentity] in
-            guard !e.item.username.isEmpty else { return [] }
+            guard e.item.type == .login, !e.item.username.isEmpty else { return [] }
             let hosts = Set(e.item.urls.compactMap(DomainMatch.host(of:)))
             return hosts.map {
                 ASPasswordCredentialIdentity(serviceIdentifier: ASCredentialServiceIdentifier(identifier: $0, type: .domain),

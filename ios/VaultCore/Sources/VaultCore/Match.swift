@@ -23,7 +23,26 @@ public enum DomainMatch {
         return savedURLs.contains { raw in
             guard let h = host(of: raw) else { return false }
             let saved = stripWWW(h)
-            return page == saved || page.hasSuffix("." + saved)
+            return sameSite(page, saved) || equivalentSites(page, saved)
         }
+    }
+
+    static func sameSite(_ page: String, _ saved: String) -> Bool { page == saved || page.hasSuffix("." + saved) }
+
+    /// Nhóm tên miền dùng chung một tài khoản (cùng công ty, cùng trang đăng nhập). Giống extension Chrome.
+    /// Chỉ gồm các trường hợp chắc chắn, vì điền nhầm mật khẩu sang trang khác là rủi ro.
+    public static let equivalentDomains: [[String]] = [
+        ["google.com", "youtube.com", "gmail.com", "google.com.vn"],
+        ["apple.com", "icloud.com"],
+        ["microsoft.com", "live.com", "outlook.com", "office.com", "microsoftonline.com", "xbox.com", "skype.com"],
+        ["facebook.com", "messenger.com"],
+        ["amazon.com", "aws.amazon.com", "primevideo.com"],
+    ]
+
+    /// Hai tên miền có thuộc cùng một nhóm tương đương không (tính cả tên miền con).
+    public static func equivalentSites(_ pageHost: String, _ savedHost: String) -> Bool {
+        func group(_ h: String) -> Int? { equivalentDomains.firstIndex { $0.contains { sameSite(h, $0) } } }
+        guard let a = group(pageHost) else { return false }
+        return a == group(savedHost)
     }
 }

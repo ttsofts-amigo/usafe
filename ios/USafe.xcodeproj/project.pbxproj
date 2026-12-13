@@ -23,6 +23,10 @@
 			isa = PBXBuildFile;
 			fileRef = 5904A81B7E839EAB8352E2D8;
 		};
+		1C505D64E4DEBCFE4455C7A5 = {
+			isa = PBXBuildFile;
+			fileRef = F8CDC10146794AB2B2900462;
+		};
 		2282542832DF24E250B98661 = {
 			isa = PBXBuildFile;
 			fileRef = D90773990FF0FAA58A5DC87B;
@@ -35,6 +39,10 @@
 					RemoveHeadersOnCopy,
 				);
 			};
+		};
+		3B6196E8822AA6015C370DBB = {
+			isa = PBXBuildFile;
+			fileRef = 95E624FEBF7BDABD8DB5AA66;
 		};
 		406A11B7F316EBB144E20588 = {
 			isa = PBXBuildFile;
@@ -131,6 +139,10 @@
 		EB3505641102A10E3377CDC6 = {
 			isa = PBXBuildFile;
 			fileRef = 477D9D91D4DD8846651E6A6A;
+		};
+		EE047E897D18CF31A53F14E6 = {
+			isa = PBXBuildFile;
+			fileRef = B2347996FD6BBC8B3770D18C;
 		};
 		EEDF8EBE8B7F2BF075B15F75 = {
 			isa = PBXBuildFile;
@@ -273,6 +285,12 @@
 			path = UnlockView.swift;
 			sourceTree = "<group>";
 		};
+		95E624FEBF7BDABD8DB5AA66 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ItemKindUI.swift;
+			sourceTree = "<group>";
+		};
 		9734BCCBD04476D83E72C6E4 = {
 			isa = PBXFileReference;
 			lastKnownFileType = text.plist.xml;
@@ -289,6 +307,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = text.plist.entitlements;
 			path = AutoFill.entitlements;
+			sourceTree = "<group>";
+		};
+		B2347996FD6BBC8B3770D18C = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = CsvImportView.swift;
 			sourceTree = "<group>";
 		};
 		B50A554780D9C3C1D73E1A37 = {
@@ -360,6 +384,12 @@
 			path = ItemListView.swift;
 			sourceTree = "<group>";
 		};
+		F8CDC10146794AB2B2900462 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = HealthView.swift;
+			sourceTree = "<group>";
+		};
 		F91288DB192297DC903FE08C = {
 			isa = PBXFileReference;
 			explicitFileType = wrapper.application;
@@ -425,9 +455,12 @@
 			isa = PBXGroup;
 			children = (
 				2742F2306B3B4BEDDD0E4F9F,
+				B2347996FD6BBC8B3770D18C,
 				C50B7A12E2DF2F60BF9D7CFE,
+				F8CDC10146794AB2B2900462,
 				D231F9C82E19A14ABA8F46B9,
 				3B152A641F9D8B18FA52E56A,
+				95E624FEBF7BDABD8DB5AA66,
 				F6076317A1A501DB9EC2BE0E,
 				54ABB959641B3E19A26227D3,
 				FD4EDBFCC2274A10DCF7A859,
@@ -601,9 +634,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				A75FCD439888124DF7213B0E,
+				EE047E897D18CF31A53F14E6,
 				50DB648405EF346123F32CD9,
+				1C505D64E4DEBCFE4455C7A5,
 				05F0CCEAD14E4408C0C09B6A,
 				D5C70CD9B1CF3CA6CAA6162E,
+				3B6196E8822AA6015C370DBB,
 				A19D9097C3387115A697F84A,
 				C12CB30A66EB40B625C89DD0,
 				EEDF8EBE8B7F2BF075B15F75,

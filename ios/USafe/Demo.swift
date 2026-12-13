@@ -25,8 +25,12 @@ enum Demo {
             Entry(id: id, item: VaultItem(title: title, username: user, password: "q7#Vt2!mXr9$Lp4w",
                                           urls: ["https://\(url)"], notes: notes))
         }
+        var github = e("1", "GitHub", "minh.dev", "github.com", vi ? "Bật xác thực hai lớp." : "Two-factor authentication is on.")
+        github.item.totp = "JBSWY3DPEHPK3PXP"
+        let card = Entry(id: "9", item: VaultItem(type: .card, title: "Visa", card: CardInfo(holder: "MINH NGUYEN", number: "4111111111111111", expiry: "08/29", cvv: "123")))
+        let wifi = Entry(id: "10", item: VaultItem(type: .wifi, title: vi ? "Wi-Fi nhà" : "Home Wi-Fi", password: "q7#Vt2!mXr9$Lp4w", wifi: WifiInfo(ssid: "Minh-Home-5G", security: "WPA3")))
         return [
-            e("1", "GitHub", "minh.dev", "github.com", vi ? "Bật xác thực hai lớp." : "Two-factor authentication is on."),
+            github, card, wifi,
             e("2", vi ? "Ngân hàng" : "Bank", "minh.nguyen", "bank.example.com"),
             e("3", "Gmail", "minh.nguyen@gmail.com", "accounts.google.com"),
             e("4", "Netflix", "minh.nguyen@gmail.com", "netflix.com"),

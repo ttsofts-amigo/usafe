@@ -10,6 +10,8 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
     override func viewDidLoad() {
         super.viewDidLoad()
         model.onPick = { [weak self] entry in
+            // Trang thường hỏi mã 2FA ngay sau mật khẩu: chép sẵn mã để chỉ việc dán.
+            if let spec = TotpSpec.parse(entry.item.totp) { Clipboard.copySecret(spec.code()) }
             self?.extensionContext.completeRequest(
                 withSelectedCredential: ASPasswordCredential(user: entry.item.username, password: entry.item.password),
                 completionHandler: nil)

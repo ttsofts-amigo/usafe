@@ -75,7 +75,11 @@ struct AutoFillView: View {
         Button { model.onPick(e) } label: {
             VStack(alignment: .leading) {
                 Text(e.item.title.isEmpty ? String(localized: "(không tên)") : e.item.title).foregroundStyle(.primary)
-                Text(e.item.username).font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    Text(e.item.username)
+                    if TotpSpec.parse(e.item.totp) != nil { Image(systemName: "lock.rotation").accessibilityLabel(String(localized: "Có mã 2FA")) }
+                }
+                .font(.caption).foregroundStyle(.secondary)
             }
         }
     }

@@ -57,6 +57,7 @@ final class AutoFillModel {
 
     private func opened(file: VaultFile, key: SymmetricKey) throws {
         let list = try Vault.decryptAll(file, key: key)
+            .filter { $0.item.type == .login } // chỉ mục đăng nhập mới điền vào ô mật khẩu
             .sorted { $0.item.title.localizedStandardCompare($1.item.title) == .orderedAscending }
         if case .specific(let id) = mode {
             if let e = list.first(where: { $0.id == id }) { onPick(e) } else { onNotFound() }
