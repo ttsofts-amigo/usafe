@@ -1,10 +1,18 @@
-# Chụp ảnh màn hình App Store (tiếng Việt + tiếng Anh, iPhone 6.9" và iPad 13") trên máy ảo.
-# Ảnh nằm trong mục Artifacts của lần chạy, tên "app-store-screenshots".
+# Chụp ảnh màn hình App Store (tiếng Việt + tiếng Anh, iPhone 6.9", iPhone 6.3" và iPad 13") trên máy ảo.
+# Ảnh nằm trong mục Artifacts của lần chạy (tên "app-store-screenshots") và trên nhánh store-screenshots.
 name: iOS screenshots
 
 on:
   # Chỉ chạy khi gọi tay (Actions > iOS screenshots > Run workflow) để tiết kiệm phút máy macOS.
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Máy chạy: macos-15 (chip Apple) hoặc macos-15-intel khi máy chip Apple bị kẹt hàng chờ."
+        required: false
+        default: macos-15
+
+permissions:
+  contents: write
 
 concurrency:
   group: ios-shots-${{ github.ref }}
@@ -12,7 +20,7 @@ concurrency:
 
 jobs:
   shots:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +41,14 @@ jobs:
             sips -Z 640 "$f" --out "$RUNNER_TEMP/t.png" >/dev/null
             echo "THUMB $f $(base64 -i "$RUNNER_TEMP/t.png" | tr -d '\n')"
           done
+      - name: Đưa ảnh lên nhánh store-screenshots (để tải từng file)
+        run: |
+          cd ios/screenshots
+          git init -q -b store-screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Ảnh App Store từ lần chạy ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" store-screenshots
       - uses: actions/upload-artifact@v4
         with:
           name: app-store-screenshots
