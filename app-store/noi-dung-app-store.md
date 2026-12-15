@@ -182,29 +182,34 @@ Sau khi đã có câu trả lời ổn định, có thể thêm `ITSAppUsesNonEx
 
 ## Ghi chú cho người duyệt (App Review Information)
 
-**Sign-in required**: bỏ chọn (app không cần đăng nhập; người dùng tự tạo kho trên máy).
+**Sign-in required**: bỏ chọn. App không có đăng nhập bắt buộc: người dùng tự tạo kho trên máy. Đồng bộ là tuỳ chọn, chạy trên máy chủ do chính người dùng dựng, nên không có tài khoản thử của nhà phát triển.
 
 **Notes** (tiếng Anh, dán nguyên văn):
 ```
-uSafe is an offline-first password manager. No account is needed: on first launch, create a vault with any master password of at least 10 characters (for example "review-test-2026") and tick the confirmation box.
+uSafe does not require a login. It is an offline-first password manager: all features work without any account. On first launch, create a vault with any master password of at least 10 characters (for example "review-test-2026") and tick the confirmation box. The vault is stored and encrypted only on the device.
+
+What you can test without any account: adding logins, notes, cards and Wi-Fi entries, the password generator, 2FA (TOTP) codes, password health, CSV import, Face ID unlock and AutoFill.
 
 AutoFill: Settings > General > AutoFill & Passwords, turn on uSafe. Then a login field in Safari shows uSafe suggestions for saved entries whose website matches.
 
-Optional sync: Settings > Sync across devices. Sync uses a server run by the user. For review you can use our test server:
-  Server: https://usafe-sync.ttsofts.workers.dev
-  Registration code: <SIGNUP_CODE>
-Choose "Create an account from this vault", enter any account name and the vault's master password. Account deletion: Settings > Sync across devices > Delete sync account; it removes the account and all of its data on the server.
+The "Sync across devices" screen in Settings is an optional feature for self-hosting. It connects to a sync server that the user deploys and runs themselves (open source, in our public repository). The developer does not operate a sync service or user accounts, so there is no demo account; nothing in the app is locked behind a login.
 
 Encryption: vault data is encrypted on device with AES-256-GCM using a key derived with Argon2id (libsodium). The developer receives no user data.
 ```
 
-### Chuẩn bị máy chủ cho người duyệt
+### Trả lời tin nhắn của Apple (App Review Guideline Issue)
 
-Máy chủ `usafe-sync` chỉ cho tài khoản **đầu tiên** đăng ký tự do; từ tài khoản thứ hai phải có mã đăng ký. Trước khi gửi duyệt:
+Trong App Store Connect > App Review (hoặc Resolution Center), trả lời tin nhắn bằng nội dung sau (tiếng Anh):
+```
+Hello,
 
-1. Tạo tài khoản đồng bộ của bạn trước (trong extension hoặc app), để người duyệt không thành "chủ" máy chủ.
-2. Đặt mã đăng ký cho máy chủ: trong thư mục `server`, chạy `npx wrangler secret put USAFE_SIGNUP_CODE` rồi nhập một chuỗi ngẫu nhiên.
-3. Thay `<SIGNUP_CODE>` trong ghi chú ở trên bằng chuỗi đó.
-4. Sau khi được duyệt, có thể đổi hoặc xoá mã này. Tài khoản người duyệt tạo có thể đã bị họ xoá; nếu còn, nó không đọc được dữ liệu của bạn.
+Thank you for the review. We confirm that uSafe does not include a required login. It is an offline password manager: users create a vault on the device with a master password, and every feature works without an account.
+
+The "Sync across devices" option in Settings is optional and only connects to a sync server that the user deploys and runs themselves. We do not operate a sync service or user accounts, so there is no account to provide.
+
+We have added this information to the App Review Information section. To test the app, create a vault on first launch with any master password of at least 10 characters (for example "review-test-2026").
+
+Best regards
+```
 
 **Contact information**: tên, số điện thoại và email của bạn (Apple dùng để liên hệ khi duyệt, không công khai).
