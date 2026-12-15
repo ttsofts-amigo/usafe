@@ -33,7 +33,7 @@ Kho mật khẩu mã hoá ngay trên iPhone. Tự động điền trong Safari v
 
 **Keywords** (100, cách nhau bằng dấu phẩy, không có dấu cách):
 ```
-mật khẩu,bảo mật,tự động điền,autofill,mã hoá,face id,đồng bộ,password,tạo mật khẩu,kho
+mật khẩu,bảo mật,tự động điền,autofill,mã hoá,2fa,otp,đồng bộ,password,tạo mật khẩu,kho
 ```
 
 **Description** (4000):
@@ -49,6 +49,18 @@ AN TOÀN TỪ GỐC
 TỰ ĐỘNG ĐIỀN
 • Điền tên đăng nhập và mật khẩu trong Safari, Chrome và các app qua Tự động điền của iOS.
 • Gợi ý đúng tài khoản theo tên miền của trang.
+
+NHIỀU LOẠI MỤC
+• Tài khoản đăng nhập, ghi chú bảo mật, thẻ thanh toán, mật khẩu Wi-Fi.
+• Mã 2FA (TOTP): lưu khoá xác thực hai lớp, uSafe tạo mã 6 số; điền xong mã được chép sẵn.
+• Giữ 5 mật khẩu cũ gần nhất của mỗi mục.
+
+SỨC KHOẺ MẬT KHẨU
+• Tìm mật khẩu yếu, dùng lại ở nhiều nơi hoặc lâu chưa đổi, ngay trên máy.
+• Kiểm tra mật khẩu đã bị lộ qua Have I Been Pwned: chỉ gửi 5 ký tự đầu của mã băm, mật khẩu không rời máy.
+
+CHUYỂN TỪ APP KHÁC
+• Nhập file CSV xuất từ LastPass, Chrome, Safari, Bitwarden, 1Password hoặc Firefox.
 
 TIỆN DỤNG
 • Tạo mật khẩu mạnh: chọn độ dài, loại ký tự, bỏ các ký tự dễ nhầm.
@@ -67,9 +79,13 @@ Không quảng cáo, không công cụ phân tích, không gửi dữ liệu cho
 Lưu ý: nếu quên master password, không ai lấy lại được dữ liệu, kể cả nhà phát triển.
 ```
 
-**What's New** (bản đầu tiên có thể bỏ trống):
+**What's New** (bản đầu tiên trên Store có thể bỏ trống; nếu điền):
 ```
-Phiên bản đầu tiên.
+• Ghi chú bảo mật, thẻ thanh toán, mật khẩu Wi-Fi.
+• Mã 2FA (TOTP), tự chép sau khi điền.
+• Sức khoẻ mật khẩu và kiểm tra mật khẩu bị lộ.
+• Nhập từ LastPass, Chrome, Safari, Bitwarden, 1Password, Firefox.
+• Lưu 5 mật khẩu cũ của mỗi mục.
 ```
 
 ## English
@@ -85,7 +101,7 @@ A password vault encrypted on your iPhone. AutoFill in Safari and apps, unlock w
 
 **Keywords** (100):
 ```
-password,manager,vault,autofill,encryption,security,face id,sync,generator,offline,keychain
+password,manager,vault,autofill,2fa,authenticator,otp,encryption,security,generator,offline
 ```
 
 **Description** (4000):
@@ -101,6 +117,18 @@ SECURE BY DESIGN
 AUTOFILL
 • Fill usernames and passwords in Safari, Chrome and other apps with iOS AutoFill.
 • Suggests the right account for each website's domain.
+
+MORE THAN PASSWORDS
+• Logins, secure notes, payment cards and Wi-Fi passwords.
+• 2FA codes (TOTP): store two-factor keys and get 6-digit codes; after AutoFill the code is already copied.
+• Keeps the 5 most recent previous passwords of each item.
+
+PASSWORD HEALTH
+• Find weak, reused and old passwords, right on your device.
+• Check for breached passwords with Have I Been Pwned: only the first 5 characters of a hash are sent; your passwords never leave the device.
+
+SWITCH EASILY
+• Import CSV files exported from LastPass, Chrome, Safari, Bitwarden, 1Password or Firefox.
 
 EVERYDAY TOOLS
 • Strong password generator: choose the length and character types, skip look-alike characters.
@@ -121,7 +149,11 @@ Note: if you forget your master password, nobody can recover your data, not even
 
 **What's New**:
 ```
-First release.
+• Secure notes, payment cards and Wi-Fi passwords.
+• 2FA codes (TOTP), copied automatically after AutoFill.
+• Password health and breached password check.
+• Import from LastPass, Chrome, Safari, Bitwarden, 1Password and Firefox.
+• Keeps 5 previous passwords per item.
 ```
 
 ## Quyền riêng tư (App Privacy)
