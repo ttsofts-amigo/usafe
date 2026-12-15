@@ -30,17 +30,16 @@ for spec in "iphone-6.9|iPhone 17 Pro Max" "iphone-6.3|iPhone 17 Pro" "ipad-13|i
     for scene in "${SCENES[@]}"; do
       xcrun simctl terminate "$udid" "$BID" 2>/dev/null || true
       SIMCTL_CHILD_USAFE_DEMO=$scene xcrun simctl launch "$udid" "$BID" -AppleLanguages "($lang)" -AppleLocale "$loc" >/dev/null
-      # Máy ảo chậm (nhất là máy Intel) có thể chưa vẽ xong: chụp lặp lại mỗi 3 giây (tối đa ~45 giây),
-      # giữ ảnh lớn nhất; dừng khi ảnh đã khác ảnh đầu tiên và hai lần liền nhau giống nhau.
-      sleep 4
-      best=0; first=""; prev=""
-      for try in $(seq 1 10); do
+      # Máy ảo chậm (nhất là máy Intel) có thể chưa vẽ xong: chụp lại mỗi 3 giây (tối đa ~30 giây)
+      # và lấy khung hình cuối khi hai lần chụp liền nhau giống hệt nhau (màn hình đã đứng yên).
+      sleep 6
+      prev=""
+      for try in $(seq 1 8); do
         xcrun simctl io "$udid" screenshot "$RUNNER_SHOT" >/dev/null
-        size=$(stat -f%z "$RUNNER_SHOT")
-        [ -z "$first" ] && first=$size
-        if [ "$size" -gt "$best" ]; then best=$size; cp "$RUNNER_SHOT" "$out/$n-$scene.png"; fi
-        [ "$size" = "$prev" ] && [ "$size" != "$first" ] && break
-        prev=$size; sleep 3
+        sum=$(md5 -q "$RUNNER_SHOT")
+        cp "$RUNNER_SHOT" "$out/$n-$scene.png"
+        [ "$sum" = "$prev" ] && break
+        prev=$sum; sleep 3
       done
       echo "$out/$n-$scene.png"
       n=$((n+1))
