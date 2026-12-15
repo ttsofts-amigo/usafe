@@ -10,6 +10,10 @@ on:
         description: "Máy chạy: macos-15 (chip Apple) hoặc macos-15-intel khi máy chip Apple bị kẹt hàng chờ."
         required: false
         default: macos-15
+      devices:
+        description: "Máy cần chụp, cách nhau bằng dấu cách (iphone-6.9 iphone-6.3 ipad-13). Bỏ trống = tất cả."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -21,7 +25,7 @@ concurrency:
 jobs:
   shots:
     runs-on: ${{ inputs.runner || 'macos-15' }}
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: Chọn Xcode 26 trở lên (App Store bắt buộc)
@@ -34,6 +38,8 @@ jobs:
           if [ "$major" -lt 26 ]; then echo "::error::Máy build chỉ có Xcode $major, App Store cần Xcode 26 trở lên."; exit 1; fi
       - name: Chụp ảnh
         run: ios/tools/screenshots.sh
+        env:
+          USAFE_SHOT_DEVICES: ${{ inputs.devices }}
       - name: Ảnh thu nhỏ trong log (để xem nhanh khi không tải được artifact)
         run: |
           cd ios/screenshots

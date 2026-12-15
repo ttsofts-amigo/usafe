@@ -15,6 +15,8 @@ RUNNER_SHOT=$(mktemp -t shot).png
 # Khổ App Store yêu cầu: iPhone 6.9", iPhone 6.3" (Dynamic Island, màn hình trung bình) và iPad 13".
 for spec in "iphone-6.9|iPhone 17 Pro Max" "iphone-6.3|iPhone 17 Pro" "ipad-13|iPad Pro 13-inch (M5)"; do
   slug=${spec%%|*}; model=${spec#*|}
+  # USAFE_SHOT_DEVICES="iphone-6.3 ipad-13" để chỉ chụp vài máy.
+  if [ -n "${USAFE_SHOT_DEVICES:-}" ] && [[ " $USAFE_SHOT_DEVICES " != *" $slug "* ]]; then continue; fi
   udid=$(xcrun simctl create "uSafe $slug" "$model")
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b >/dev/null
@@ -32,7 +34,7 @@ for spec in "iphone-6.9|iPhone 17 Pro Max" "iphone-6.3|iPhone 17 Pro" "ipad-13|i
       # giữ ảnh lớn nhất; dừng khi ảnh đã khác ảnh đầu tiên và hai lần liền nhau giống nhau.
       sleep 4
       best=0; first=""; prev=""
-      for try in $(seq 1 15); do
+      for try in $(seq 1 10); do
         xcrun simctl io "$udid" screenshot "$RUNNER_SHOT" >/dev/null
         size=$(stat -f%z "$RUNNER_SHOT")
         [ -z "$first" ] && first=$size
