@@ -53,3 +53,16 @@ export function equivalentSites(pageHost: string, savedHost: string): boolean {
   const a = group(pageHost);
   return a >= 0 && a === group(savedHost);
 }
+
+const SECOND_LEVEL = new Set(["com", "net", "org", "edu", "gov", "co", "ac", "or", "ne", "go", "info", "biz", "name", "int", "health", "pro"]);
+
+/** Tên miền gốc của một host ("login.shop.com.vn" → "shop.com.vn"). Gần đúng, chỉ dùng để biết
+ *  hai trang có cùng một trang web không (ví dụ trang đăng nhập và trang sau khi đăng nhập). */
+export function siteOf(host: string): string {
+  const h = host.toLowerCase().replace(/\.$/, "");
+  if (/^[\d.]+$/.test(h) || h.includes(":")) return h;
+  const p = h.split(".");
+  if (p.length <= 2) return h;
+  const n = p[p.length - 1].length === 2 && SECOND_LEVEL.has(p[p.length - 2]) ? 3 : 2;
+  return p.slice(-n).join(".");
+}

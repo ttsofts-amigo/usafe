@@ -149,6 +149,12 @@ function captureSection(settings: Awaited<ReturnType<typeof loadSettings>>) {
     await saveSettings(settings);
     toast(t().saved);
   });
+  const inline = h("input", { type: "checkbox", checked: settings.inlineFill });
+  inline.addEventListener("change", async () => {
+    settings.inlineFill = inline.checked;
+    await saveSettings(settings);
+    toast(t().saved);
+  });
   const list = h("div", { class: "list" });
   const draw = () => list.replaceChildren(...(settings.neverSave.length
     ? settings.neverSave.map((host) => h("div", { class: "item" },
@@ -164,6 +170,8 @@ function captureSection(settings: Awaited<ReturnType<typeof loadSettings>>) {
     h("h2", {}, t().captureSection),
     h("label", { class: "row" }, on, h("span", {}, t().captureEnable)),
     h("p", { class: "muted" }, t().captureExplain),
+    h("label", { class: "row" }, inline, h("span", {}, t().inlineEnable)),
+    h("p", { class: "muted" }, t().inlineExplain),
     h("p", {}, t().neverList), list);
 }
 

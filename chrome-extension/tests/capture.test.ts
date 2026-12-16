@@ -83,3 +83,83 @@ describe("hỏi lưu ở nền", () => {
     expect(await bg.promptFor(7)).toBeNull();
   });
 });
+
+describe("bắt đăng nhập khó hơn", () => {
+  it("tên miền gốc", async () => {
+    const { siteOf } = await import("../src/core/match");
+    expect(siteOf("login.shop.com.vn")).toBe("shop.com.vn");
+    expect(siteOf("accounts.github.com")).toBe("github.com");
+    expect(siteOf("www.bbc.co.uk")).toBe("bbc.co.uk");
+    expect(siteOf("github.io")).toBe("github.io");
+    expect(siteOf("127.0.0.1")).toBe("127.0.0.1");
+  });
+
+  it("form nằm trong shadow DOM", async () => {
+    const { readCredentials } = await import("../src/capture");
+    document.body.innerHTML = `<div id="host"></div>`;
+    const sr = document.getElementById("host")!.attachShadow({ mode: "open" });
+    sr.innerHTML = `<input name="user" value="minh"><input type="password" value="pw-s">`;
+    expect(readCredentials(document)).toEqual({ username: "minh", password: "pw-s" });
+  });
+
+  it("điền vào nhóm ô của ô đang chọn", async () => {
+    const { fillLogin } = await import("../src/inline");
+    document.body.innerHTML = `<form><input id="u" name="email"><input id="p" type="password"></form>`;
+    // jsdom không tính kích thước: coi mọi ô là đang hiện.
+    for (const el of document.querySelectorAll("input")) el.getBoundingClientRect = () => ({ width: 100, height: 20 }) as DOMRect;
+    fillLogin(document.getElementById("u") as HTMLInputElement, "minh", "pw");
+    expect((document.getElementById("u") as HTMLInputElement).value).toBe("minh");
+    expect((document.getElementById("p") as HTMLInputElement).value).toBe("pw");
+  });
+});
+
+describe("nền: hai bước, tên miền con, gợi ý điền", () => {
+  let fake: ReturnType<typeof makeFakeChrome>;
+  beforeEach(() => {
+    fake = makeFakeChrome("https://github.com/login");
+    (globalThis as any).chrome = fake.chrome;
+    vi.resetModules();
+  });
+
+  async function setup(unlocked = true) {
+    const vault = await import("../src/core/vault");
+    const storage = await import("../src/storage");
+    const created = await vault.createVault("mật khẩu dài dài");
+    await storage.saveVault(created.file);
+    if (unlocked) await storage.rememberKey(created.vaultKey);
+    return { vault, storage, key: created.vaultKey, bg: await import("../src/captureBg"), inline: await import("../src/inlineBg") };
+  }
+
+  it("đăng nhập hai bước giữ tên đăng nhập của bước đầu; hỏi được trên tên miền con khác", async () => {
+    const { bg } = await setup();
+    await bg.rememberUsername(7, "https://accounts.shop.vn/step1", "minh@x.com");
+    await bg.onSubmitted(7, "https://accounts.shop.vn/step2", "", "pw-1");
+    expect((fake.session.capturePending as any)[7].username).toBe("minh@x.com");
+    expect(await bg.promptFor(7, "https://www.shop.vn/home")).toMatchObject({ kind: "new" });
+    expect(await bg.promptFor(7, "https://shop.com/")).toBeNull();
+    // Tên đăng nhập của trang khác không dùng nhầm.
+    await bg.rememberUsername(8, "https://evil.com/", "ke-gian");
+    await bg.onSubmitted(8, "https://github.com/login", "", "pw-2");
+    expect((fake.session.capturePending as any)[8].username).toBe("");
+  });
+
+  it("gợi ý chỉ có tên; mật khẩu chỉ trả cho đúng trang; khoá thì báo khoá", async () => {
+    const { vault, storage, key, inline } = await setup();
+    let file = (await storage.loadVault())!;
+    file = await vault.upsertItem(file, key, "a", { title: "GitHub", username: "minh", password: "pw", urls: ["https://github.com"], notes: "", totp: "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", createdAt: "", updatedAt: "" });
+    file = await vault.upsertItem(file, key, "b", { title: "Khác", username: "x", password: "y", urls: ["https://other.com"], notes: "", createdAt: "", updatedAt: "" });
+    await storage.saveVault(file);
+    expect(await inline.fillOptions("https://github.com/login", false)).toEqual({ items: [{ id: "a", title: "GitHub", username: "minh" }] });
+    expect(JSON.stringify(await inline.fillOptions("https://github.com/login", false))).not.toContain("pw");
+    expect(await inline.fillRequest("https://github.com/login", "a", false)).toEqual({ username: "minh", password: "pw" });
+    expect(await inline.fillRequest("https://evil.com/", "a", false)).toBeNull();
+    expect(await inline.fillRequest("https://github.com/login", "b", false)).toBeNull();
+    expect((await inline.fillRequest("https://github.com/login", "a", true) as any).code).toMatch(/^\d{6}$/);
+    await storage.saveSettings({ ...(await storage.loadSettings()), inlineFill: false });
+    expect(await inline.fillOptions("https://github.com/login", false)).toBeNull();
+    await storage.saveSettings({ ...(await storage.loadSettings()), inlineFill: true });
+    await storage.lock();
+    expect(await inline.fillOptions("https://github.com/login", false)).toEqual({ locked: true });
+    expect(await inline.fillRequest("https://github.com/login", "a", false)).toBeNull();
+  });
+});

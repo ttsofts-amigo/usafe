@@ -169,12 +169,15 @@ function itemRow(e: Entry, withFill: boolean) {
       : k === "wifi" ? e.item.wifi?.ssid ?? "" : typeLabel(k);
   const btn = (title: string, label: string, run: () => void, cls = "icon") =>
     h("button", { class: cls, title, onclick: (ev: Event) => { ev.stopPropagation(); run(); } }, label);
-  return h("div", { class: "item", onclick: () => showEdit(e) },
+  // Mục của trang đang mở: bấm vào cả dòng là điền (như LastPass), nút ✎ để xem/sửa.
+  const fillRow = withFill && k === "login";
+  return h("div", { class: fillRow ? "item fill-row" : "item", title: fillRow ? t().fill : "", onclick: () => fillRow ? void fill(e) : showEdit(e) },
     h("span", { class: "kind", "aria-hidden": "true" }, typeIcon[k]),
     h("div", { class: "text" },
       h("div", { class: "title" }, e.item.title || first || t().untitled),
       h("div", { class: "sub" }, sub)),
-    withFill && k === "login" ? btn(t().fill, t().fill, () => void fill(e), "primary") : null,
+    fillRow ? h("span", { class: "fill-hint" }, t().fill) : null,
+    fillRow ? btn(t().editItem, "✎", () => showEdit(e)) : null,
     k === "card" && tab ? btn(t().fillCard, "↧", () => void fillCardInto(e)) : null,
     e.item.totp ? btn(t().copyTotp, "2FA", () => void copyTotp(e.item.totp!)) : null,
     k === "card" ? btn(t().copyCardNumber, "⧉", () => void copy(e.item.card?.number ?? "", t().copiedCardNumber))

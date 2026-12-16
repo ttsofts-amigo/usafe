@@ -1,7 +1,8 @@
 // Service worker: tự khoá và đồng bộ định kỳ. Không giữ dữ liệu mật khẩu.
 import { AUTOLOCK_ALARM, lock } from "./storage";
 import { runSync } from "./syncRunner";
-import { clearPending, decide, Decision, onSubmitted, Pending, promptFor } from "./captureBg";
+import { clearPending, decide, Decision, onSubmitted, Pending, promptFor, rememberUsername } from "./captureBg";
+import { fillOptions, fillRequest } from "./inlineBg";
 
 const SYNC_ALARM = "sync";
 
@@ -25,11 +26,12 @@ chrome.idle.onStateChanged.addListener((state) => {
   if (state === "locked") void lock();
 });
 
-// Tin nhắn từ popup/trang cài đặt (không có sender.tab) và từ content script hỏi lưu (có sender.tab, chỉ khung chính).
+// Tin nhắn từ popup/trang cài đặt (không có sender.tab) và từ content script trên trang (có sender.tab;
+// form đăng nhập có thể nằm trong iframe, nhưng lời hỏi lưu chỉ hiện ở khung chính).
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (sender.id !== chrome.runtime.id || !msg || typeof msg.type !== "string") return;
   const fromPage = sender.tab?.id !== undefined;
-  if (fromPage && sender.frameId !== 0) return;
+  const topFrame = !fromPage || sender.frameId === 0;
   const tabId = fromPage ? sender.tab!.id! : Number(msg.tabId);
   let work: Promise<unknown> | null = null;
   switch (msg.type) {
@@ -38,13 +40,29 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       break;
     case "login-submitted":
       if (fromPage && sender.url && typeof msg.password === "string")
-        work = onSubmitted(tabId, sender.url, String(msg.username ?? ""), msg.password);
+        work = onSubmitted(tabId, sender.url, String(msg.username ?? ""), msg.password, sender.tab!.url).then((prompt) => {
+          // Hiện lời hỏi ở khung chính (trang có thể đã chuyển đi; khi đó trang mới tự hỏi lại).
+          if (prompt) chrome.tabs.sendMessage(tabId, { type: "show-prompt", prompt }, { frameId: 0 }).catch(() => {});
+          return null;
+        });
+      break;
+    case "username-seen":
+      if (fromPage && sender.url && typeof msg.username === "string") work = rememberUsername(tabId, sender.url, msg.username);
       break;
     case "capture-pending":
-      work = fromPage ? promptFor(tabId, sender.url) : pendingForPopup(tabId);
+      if (topFrame) work = fromPage ? promptFor(tabId, sender.url) : pendingForPopup(tabId);
+      break;
+    case "fill-options":
+      if (fromPage && sender.url) work = fillOptions(sender.url, msg.otp === true);
+      break;
+    case "fill-request":
+      if (fromPage && sender.url && typeof msg.id === "string") work = fillRequest(sender.url, msg.id, msg.otp === true);
+      break;
+    case "open-popup":
+      if (fromPage) work = chrome.action.openPopup().then(() => true, () => false);
       break;
     case "capture-decision":
-      if (["save", "never", "dismiss"].includes(msg.decision))
+      if (topFrame && ["save", "never", "dismiss"].includes(msg.decision))
         work = decide(tabId, msg.decision as Decision).then((r) => {
           if (r.ok && msg.decision === "save") void runSync();
           return r;

@@ -71,3 +71,8 @@ select { font: inherit; color: inherit; background: var(--card); border: 1px sol
 .badge { font-size: 11px; border-radius: 6px; padding: 1px 6px; background: var(--card); border: 1px solid var(--line); margin-left: 6px; }
 .badge.bad { color: var(--danger); border-color: var(--danger); }
 button.link { border: 0; background: none; color: var(--muted); padding: 6px 4px; }
+
+/* Mục của trang đang mở: rê chuột hiện "Điền", bấm cả dòng để điền. */
+.fill-row .fill-hint { display: none; color: var(--accent, #2f6fde); font-weight: 600; font-size: 13px; }
+.fill-row:hover .fill-hint, .fill-row:focus-within .fill-hint { display: inline; }
+.fill-row:hover .title { color: var(--accent, #2f6fde); }

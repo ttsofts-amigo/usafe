@@ -30,7 +30,7 @@ Bạn làm được gì
 • Giữ 5 mật khẩu cũ gần nhất của mỗi mục.
 • Tìm nhanh, sao chép tên đăng nhập hoặc mật khẩu.
 • Tạo mật khẩu ngẫu nhiên: chọn độ dài, loại ký tự, bỏ ký tự dễ nhầm.
-• Điền vào trang đăng nhập khi bạn bấm "Điền". uSafe chỉ điền khi tên miền của trang khớp với mục đã lưu. Để hỏi lưu mật khẩu, uSafe chỉ đọc ô tên đăng nhập và mật khẩu lúc bạn gửi form, không đọc nội dung trang.
+• Gợi ý điền ngay trên trang: bấm vào ô đăng nhập là thấy danh sách tài khoản đã lưu cho trang đó, chọn một cái là điền (cả mã 2FA). Hoặc mở uSafe và bấm vào tài khoản của trang đang xem. uSafe chỉ điền khi tên miền của trang khớp với mục đã lưu. Để hỏi lưu và gợi ý điền, uSafe chỉ đọc các ô tên đăng nhập, mật khẩu và mã 2FA, không đọc nội dung khác của trang.
 • Tự khoá sau một khoảng thời gian không dùng (mặc định 15 phút) và khi máy khoá màn hình.
 • Xuất và nhập file kho (vẫn được mã hoá) để sao lưu hoặc chuyển sang app uSafe trên iPhone.
 • Đồng bộ giữa Chrome và iPhone (tuỳ chọn) qua máy chủ đồng bộ do chính bạn dựng. Mọi mục được mã hoá trên máy trước khi gửi; máy chủ không đọc được nội dung và không biết mật khẩu chính.

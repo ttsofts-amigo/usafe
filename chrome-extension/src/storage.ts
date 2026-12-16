@@ -13,8 +13,10 @@ export interface Settings {
   captureLogins: boolean;
   /** Tên miền không bao giờ hỏi lưu (người dùng chọn "Không bao giờ cho trang này"). */
   neverSave: string[];
+  /** Hiện danh sách tài khoản đã lưu khi bấm vào ô đăng nhập trên trang. */
+  inlineFill: boolean;
 }
-export const DEFAULT_SETTINGS: Settings = { autoLockMinutes: 15, captureLogins: true, neverSave: [] };
+export const DEFAULT_SETTINGS: Settings = { autoLockMinutes: 15, captureLogins: true, neverSave: [], inlineFill: true };
 const ALARM = "autolock";
 
 export async function loadVault(): Promise<VaultFile | null> {

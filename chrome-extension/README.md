@@ -38,7 +38,7 @@ Cần một máy chủ đồng bộ đang chạy (xem `server/README.md`).
 
 ## Kiểm tra
 ```
-npm test          # 71 bài test: mã hoá, so khớp tên miền, điền form và thẻ, popup (hai ngôn ngữ), đồng bộ, hỏi lưu, CSV, TOTP, sức khoẻ
+npm test          # 76 bài test: mã hoá, so khớp tên miền, điền form và thẻ, popup (hai ngôn ngữ), đồng bộ, hỏi lưu, CSV, TOTP, sức khoẻ
 npm run typecheck
 ```
 
@@ -48,6 +48,8 @@ npm run typecheck
 - `src/background.ts`: tự khoá, đồng bộ định kỳ.
 - `src/core/sync.ts`, `src/syncRunner.ts`, `src/syncSettings.ts`: đồng bộ.
 - `src/fill.ts`: đoạn mã chạy trong trang để điền form, chỉ chạy khi bạn bấm Điền.
-- `src/capture.ts` (chạy trong trang) và `src/captureBg.ts`: hỏi lưu khi đăng nhập. Chỉ đọc ô tên đăng nhập/mật khẩu lúc gửi form; mật khẩu chờ giữ trong `chrome.storage.session` tối đa 3 phút.
+- `src/capture.ts` (chạy trong trang, cả iframe) và `src/captureBg.ts`: hỏi lưu khi đăng nhập. Bắt cả trang đăng nhập bằng JavaScript (nút là thẻ `<a>`/`<div>`, trang tự xoá ô mật khẩu), form trong shadow DOM, và đăng nhập hai bước (nhớ tạm tên đăng nhập của bước đầu 5 phút). Mật khẩu chờ giữ trong `chrome.storage.session` tối đa 3 phút.
+- `src/inline.ts` (chạy trong trang) và `src/inlineBg.ts`: gợi ý điền. Bấm vào ô đăng nhập/mật khẩu/mã 2FA thì hiện danh sách tài khoản của trang (chỉ tên và tên đăng nhập, trong shadow DOM đóng). Mật khẩu chỉ gửi tới trang khi người dùng bấm chọn, sau khi nền kiểm tra lại tên miền.
+- `src/fields.ts`: nhận ra ô tên đăng nhập, mật khẩu, mã 2FA.
 - `src/core/totp.ts`, `health.ts`, `pwned.ts`, `csv.ts`: mã 2FA, sức khoẻ mật khẩu, kiểm tra bị lộ, nhập CSV.
 - `public/manifest.json`: quyền của extension. Từ 0.3.0 có quyền trên mọi trang (`https://*/*`, `http://*/*`) cho tính năng hỏi lưu.

@@ -1,58 +1,105 @@
-// Content script: chạy trên mọi trang (khung chính) để hỏi lưu mật khẩu khi bạn đăng nhập.
-// Chỉ đọc ô mật khẩu ngay lúc bạn gửi form đăng nhập; không đọc nội dung khác của trang.
+// Content script: chạy trên mọi trang để hỏi lưu mật khẩu khi bạn đăng nhập, và gợi ý điền khi bạn quay lại.
+// Chỉ đọc các ô đăng nhập (tên đăng nhập, mật khẩu); không đọc nội dung khác của trang.
 // Mật khẩu được gửi cho phần nền của uSafe (trong Chrome), không gửi ra ngoài.
 import { t } from "./i18n";
+import { startInline } from "./inline";
+import { deepInputs, isUserField, TEXTISH, USER_HINT } from "./fields";
+export { deepInputs, isOtpField, isUserField } from "./fields";
 
 export interface CaptureMessage { type: "login-submitted"; username: string; password: string }
 export interface PromptInfo { kind: "new" | "update" | "locked"; host: string; title: string }
 
-const visible = (el: HTMLElement) => {
-  const r = el.getBoundingClientRect();
-  return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden";
-};
-
 /** Tìm tên đăng nhập và mật khẩu trong form (hoặc cả trang nếu không có form). */
 export function readCredentials(root: ParentNode): { username: string; password: string } | null {
-  const inputs = Array.from(root.querySelectorAll("input"));
+  const inputs = deepInputs(root);
   const pws = inputs.filter((i) => i.type === "password" && i.value);
   if (!pws.length) return null;
   // Form đổi mật khẩu: mật khẩu mới thường là ô "new-password", hoặc hai ô cuối trùng nhau.
   const fresh = pws.filter((i) => i.autocomplete === "new-password");
   const password = (fresh.length ? fresh[fresh.length - 1] : pws.length >= 2 && pws[pws.length - 1].value === pws[pws.length - 2].value
     ? pws[pws.length - 1] : pws[0]).value;
-  const before = inputs.slice(0, inputs.indexOf(pws[0])).filter((i) => ["text", "email", "tel", ""].includes(i.type) && i.value.trim());
-  const user = [...before].reverse().find((i) => i.autocomplete === "username" || i.type === "email" || /user|login|email|account|tài khoản/i.test(`${i.name} ${i.id}`))
+  const before = inputs.slice(0, inputs.indexOf(pws[0])).filter((i) => TEXTISH.includes(i.type) && i.value.trim());
+  const user = [...before].reverse().find((i) => i.autocomplete === "username" || i.type === "email" || USER_HINT.test(`${i.name} ${i.id}`))
     ?? before[before.length - 1]
     ?? inputs.find((i) => i.autocomplete === "username" && i.value.trim());
   return { username: user?.value.trim() ?? "", password };
 }
 
+/** Phạm vi để tìm các ô cùng nhóm với một ô: form của nó, hoặc shadow root / cả trang. */
+const scopeOf = (el: HTMLInputElement): ParentNode => el.form ?? (el.getRootNode() as ParentNode);
+
+const targetInput = (e: Event) => {
+  const t = e.composedPath()[0];
+  return t instanceof HTMLInputElement ? t : null;
+};
+
+// ---------- Bắt đăng nhập ----------
+// Không chỉ dựa vào sự kiện submit: nhiều trang đăng nhập bằng JavaScript, nút là thẻ <a> hay <div>,
+// xoá ô mật khẩu trước khi chuyển trang, hoặc tách tên đăng nhập và mật khẩu ra hai bước.
+// Vì vậy uSafe nhớ lần nhập gần nhất trên trang, và gửi khi thấy dấu hiệu đăng nhập.
+let typed: { username: string; password: string } | null = null;
+let typedUser = "";
 let lastSent = "";
-function send(root: ParentNode) {
-  const cred = readCredentials(root);
-  if (!cred) return;
+let lastUserSent = "";
+
+function flush() {
+  if (!typed?.password) return;
+  const cred = { username: typed.username || typedUser, password: typed.password };
   const sig = `${cred.username}\u0000${cred.password}`;
   if (sig === lastSent) return;
   lastSent = sig;
   const msg: CaptureMessage = { type: "login-submitted", ...cred };
-  chrome.runtime.sendMessage(msg).then((p: PromptInfo | null) => p && showPrompt(p), () => {});
+  chrome.runtime.sendMessage(msg).catch(() => {});
 }
 
+function sendUsername() {
+  if (!typedUser || typed?.password || typedUser === lastUserSent) return;
+  lastUserSent = typedUser;
+  chrome.runtime.sendMessage({ type: "username-seen", username: typedUser }).catch(() => {});
+}
+
+function noteInput(el: HTMLInputElement) {
+  if (el.type === "password") {
+    const cred = readCredentials(scopeOf(el));
+    if (cred) typed = { username: cred.username || typedUser, password: cred.password };
+    else if (!el.value) typed = null;
+  } else if (isUserField(el) && el.value.trim()) {
+    typedUser = el.value.trim();
+    if (typed && !typed.username) typed.username = typedUser;
+  }
+}
+
+const TOGGLE = /show|hide|toggle|reveal|eye|visib|hiện|ẩn|xem mật khẩu/i;
+
 function listen() {
+  const onInput = (e: Event) => { const el = targetInput(e); if (el && e.isTrusted) noteInput(el); };
+  document.addEventListener("input", onInput, true);
+  document.addEventListener("change", onInput, true);
   // Gửi form thật.
-  document.addEventListener("submit", (e) => send(e.target as HTMLFormElement), true);
-  // Trang dùng JavaScript (không gửi form): bấm nút hoặc Enter trong ô mật khẩu.
+  document.addEventListener("submit", (e) => {
+    const cred = readCredentials(e.target as HTMLFormElement);
+    if (cred) typed = { username: cred.username || typedUser, password: cred.password };
+    if (typed) flush(); else sendUsername();
+  }, true);
+  // Bấm nút (kể cả thẻ <a>, <div role=button>…). Bỏ qua nút hiện/ẩn mật khẩu.
   document.addEventListener("click", (e) => {
-    const b = (e.target as Element | null)?.closest?.("button, input[type=submit], input[type=button], [role=button]");
-    if (!b) return;
-    const form = b.closest("form");
-    const scope: ParentNode = form ?? document;
-    if (Array.from(scope.querySelectorAll<HTMLInputElement>("input[type=password]")).some((i) => i.value && visible(i))) send(scope);
+    if (!e.isTrusted) return;
+    const el = e.composedPath()[0];
+    if (!(el instanceof Element)) return;
+    const b = el.closest("button, input[type=submit], input[type=button], input[type=image], a, [role=button], [role=link]")
+      ?? (getComputedStyle(el).cursor === "pointer" ? el : null);
+    if (!b || b instanceof HTMLInputElement && !["submit", "button", "image"].includes(b.type)) return;
+    if (TOGGLE.test(`${b.getAttribute("aria-label") ?? ""} ${b.getAttribute("title") ?? ""} ${b.className} ${b.id}`)) return;
+    if (typed) flush(); else sendUsername();
   }, true);
   document.addEventListener("keydown", (e) => {
-    const el = e.target as HTMLInputElement | null;
-    if (e.key === "Enter" && el?.type === "password" && el.value) send(el.form ?? document);
+    const el = targetInput(e);
+    if (e.key !== "Enter" || !el || !e.isTrusted) return;
+    noteInput(el);
+    if (typed) flush(); else if (isUserField(el)) sendUsername();
   }, true);
+  // Trang chuyển đi (kể cả khi trang tự xoá ô mật khẩu trước đó).
+  addEventListener("pagehide", () => flush());
 }
 
 // ---------- Banner hỏi lưu (trong shadow DOM đóng, trang web không đọc được) ----------
@@ -123,6 +170,15 @@ function toastInPage(msg: string) {
 // Chạy khi được Chrome chèn vào trang (không chạy trong môi trường test).
 if (typeof chrome !== "undefined" && chrome.runtime?.id && typeof document !== "undefined" && !(globalThis as { __USAFE_TEST__?: boolean }).__USAFE_TEST__) {
   listen();
-  // Đăng nhập xong trang thường chuyển sang trang khác: hỏi nền xem còn lời hỏi lưu nào cho tab này không.
-  chrome.runtime.sendMessage({ type: "capture-pending" }).then((p: PromptInfo | null) => p && showPrompt(p), () => {});
+  startInline();
+  if (window === window.top) {
+    chrome.runtime.onMessage.addListener((msg, sender) => {
+      if (sender.id === chrome.runtime.id && msg?.type === "show-prompt" && msg.prompt) showPrompt(msg.prompt as PromptInfo);
+    });
+    // Đăng nhập xong trang thường chuyển sang trang khác: hỏi nền xem còn lời hỏi lưu nào cho tab này không.
+    // Hỏi thêm một lần sau đó, phòng khi trang cũ chưa kịp báo xong.
+    const ask = () => chrome.runtime.sendMessage({ type: "capture-pending" }).then((p: PromptInfo | null) => p && showPrompt(p), () => {});
+    void ask();
+    setTimeout(() => { if (!host) void ask(); }, 1500);
+  }
 }

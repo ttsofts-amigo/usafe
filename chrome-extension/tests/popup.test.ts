@@ -56,7 +56,7 @@ describe("popup", () => {
     pass.value = "secret-1";
     submit();
     await until(() => document.body.textContent?.includes("For accounts.example.com"));
-    byText("button", "Fill")!.click();
+    (document.querySelector(".fill-row") as HTMLElement).click();
     await until(() => fake.scriptCalls.length);
   });
 
@@ -99,7 +99,7 @@ describe("popup", () => {
     expect(JSON.stringify(fake.local.vault)).not.toContain("andy");
 
     // 3. Bấm Điền: chèn script vào đúng tab, chỉ khung chính
-    byText("button", "Điền")!.click();
+    (document.querySelector(".fill-row") as HTMLElement).click();
     await until(() => fake.scriptCalls.length);
     const call = fake.scriptCalls[0];
     expect(call.target).toEqual({ tabId: 7, frameIds: [0] });
@@ -136,7 +136,7 @@ describe("popup", () => {
     urls.value = "github.com";
     submit();
     await until(() => document.body.textContent?.includes("Chưa có mục nào cho trang này"));
-    expect(byText("button", "Điền")).toBeUndefined();
+    expect(document.querySelector(".fill-row")).toBeNull();
   }, 30000);
 
   it("tự khoá khi đã quá thời gian", async () => {
@@ -208,14 +208,14 @@ describe("popup", () => {
     await storage.saveVault(await vault.upsertItem(file, vaultKey, "A", future));
     await storage.rememberKey(vaultKey);
     await openPopup(fake);
-    await until(() => byText("button", "Điền"));
-    byText("button", "Điền")!.click();
+    await until(() => document.querySelector(".fill-row"));
+    (document.querySelector(".fill-row") as HTMLElement).click();
     await until(() => (navigator.clipboard.writeText as any).mock.calls.length);
     expect((navigator.clipboard.writeText as any).mock.calls[0][0]).toMatch(/^\d{6}$/);
 
     await openPopup(fake);
     await until(() => document.querySelector(".item .title"));
-    (document.querySelector(".item") as HTMLElement).click();
+    (document.querySelector('.fill-row button[title="Sửa mục"]') as HTMLElement).click();
     await until(() => byText("h1", "Sửa mục"));
     const pass = inputs().find((i) => i.type === "password")!;
     pass.value = "moi";
