@@ -8,6 +8,8 @@
 //   HOST               địa chỉ lắng nghe (mặc định 127.0.0.1; đặt 0.0.0.0 khi chạy trong Docker)
 //   USAFE_DB           đường dẫn file SQLite (mặc định ./data/usafe.sqlite)
 //   USAFE_SIGNUP_CODE  mã cần nhập khi tạo tài khoản. Không đặt thì chỉ tạo được MỘT tài khoản (của bạn).
+//   USAFE_OPEN_SIGNUP  đặt 1 để ai cũng tạo được tài khoản (máy chủ dùng chung; mỗi tài khoản tối đa 20 MB).
+//   USAFE_MAX_ACCOUNT_BYTES  dung lượng tối đa mỗi tài khoản (byte).
 //   USAFE_TRUST_PROXY  đặt 1 nếu chạy sau reverse proxy (Caddy, nginx) để lấy IP thật từ X-Forwarded-For.
 //
 // Luôn đặt máy chủ sau HTTPS khi dùng qua mạng (xem server/README.md).
@@ -15,7 +17,7 @@ import { createServer } from "node:http";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createApp } from "./app.js";
+import { createApp, OPEN_ACCOUNT_BYTES } from "./app.js";
 
 /** Bọc node:sqlite thành giao diện `batch` dùng chung (mỗi batch là một giao dịch). */
 export function sqliteDb(path) {
@@ -79,6 +81,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const db = sqliteDb(dbPath);
   const app = createApp(async () => db, {
     signupCode: process.env.USAFE_SIGNUP_CODE || undefined,
+    openSignup: process.env.USAFE_OPEN_SIGNUP === "1",
+    maxAccountBytes: Number(process.env.USAFE_MAX_ACCOUNT_BYTES) || (process.env.USAFE_OPEN_SIGNUP === "1" ? OPEN_ACCOUNT_BYTES : undefined),
     allowedOrigins: (process.env.USAFE_ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
   });
   createServer(nodeHandler(app, { trustProxy: process.env.USAFE_TRUST_PROXY === "1" }))

@@ -213,3 +213,28 @@ Best regards
 ```
 
 **Contact information**: tên, số điện thoại và email của bạn (Apple dùng để liên hệ khi duyệt, không công khai).
+
+
+## Bản 1.2 (đồng bộ bằng email, máy chủ dùng chung)
+
+Từ bản này app có máy chủ đồng bộ mặc định do bạn vận hành, nên khi gửi duyệt 1.2 cần đổi mấy chỗ:
+
+**App Privacy** (App Store Connect > App Privacy > Edit): không còn là "Data Not Collected". Khai:
+- **Contact Info > Email Address**: Collected, dùng cho **App Functionality**, **Linked to the user**, **không** dùng để theo dõi (tracking).
+- **User Content > Other User Content**: Collected (kho đã mã hoá đầu-cuối), App Functionality, Linked to the user, không tracking.
+  Apple cho phép không khai dữ liệu mã hoá đầu-cuối mà nhà phát triển không đọc được; khai thêm cũng không sao và an toàn hơn khi duyệt.
+
+**Sign-in required**: bật, và tạo một tài khoản thử cho Apple (máy chủ giờ cho đăng ký tự do):
+1. Trên Chrome (hồ sơ thử) hoặc iPhone: tạo kho, thêm vài mục mẫu, Bật đồng bộ với email ví dụ `appreview@usafe.app` và một master password riêng.
+2. Điền email đó vào **User name**, master password vào **Password**.
+
+**Notes** (thay đoạn cũ):
+```
+uSafe works offline without an account: on first launch, create a vault with any master password of at least 10 characters.
+
+Optional sync: Settings > Sync across devices. Sign in with the demo account above (email + master password) and tap "Turn on sync", or on a fresh install tap "Sign in to sync account" on the first screen to download the demo vault.
+
+Account deletion: Settings > Sync across devices > Delete sync account; it removes the account and all of its data on the server.
+
+Encryption: vault data is encrypted on device with AES-256-GCM using a key derived with Argon2id (libsodium). The sync server only stores encrypted data and never receives the master password.
+```

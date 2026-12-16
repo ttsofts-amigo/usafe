@@ -54,7 +54,7 @@ async function openSettings(fake: ReturnType<typeof makeFakeChrome>) {
 describe("cài đặt đồng bộ", () => {
   it("tạo tài khoản ở Chrome 1, đăng nhập ở Chrome 2 và nhận đủ mục", async () => {
     const db = memoryDb();
-    const app = createApp(async () => db);
+    const app = createApp(async () => db, { openSignup: true });
     (globalThis as any).fetch = (url: string, init: RequestInit) => app(new Request(url, init), "10.0.0.1");
     (globalThis as any).confirm = () => true;
 
@@ -69,35 +69,68 @@ describe("cài đặt đồng bộ", () => {
 
     let reload = await openSettings(one);
     fieldByLabel("Địa chỉ máy chủ").value = "http://localhost:8787";
-    fieldByLabel("Tên tài khoản").value = "Andy";
+    fieldByLabel("Email").value = "Andy@x.com";
     fieldByLabel("Master password").value = "sai rồi sai rồi";
-    byText("Tạo tài khoản từ kho này")!.click();
+    byText("Bật đồng bộ")!.click();
     await until(() => document.querySelector(".error")?.textContent?.includes("Sai master password"));
     fieldByLabel("Master password").value = PW;
-    byText("Tạo tài khoản từ kho này")!.click();
+    byText("Bật đồng bộ")!.click();
     await until(() => reload.mock.calls.length);
     const s1: any = one.local.sync;
-    expect(s1.config.account).toBe("andy");
+    expect(s1.config.account).toBe("andy@x.com");
     expect(Object.keys(s1.synced)).toHaveLength(1);
     expect(s1.lastSyncAt).toBeTruthy();
 
     // Sau khi kết nối: hiện trạng thái và nút Đồng bộ ngay
     reload = await openSettings(one);
-    expect(document.body.textContent).toContain('tài khoản "andy"');
+    expect(document.body.textContent).toContain('tài khoản "andy@x.com"');
     byText("Đồng bộ ngay")!.click();
     await until(() => reload.mock.calls.length);
+    // Mã QR để thêm iPhone
+    byText("Thêm iPhone")!.click();
+    expect(document.querySelector<HTMLImageElement>("img.qr")!.src).toMatch(/^data:image\/gif;base64,/);
 
     // Chrome 2 chưa có kho
     const two = makeFakeChrome("https://example.com/");
     reload = await openSettings(two);
-    expect(byText("Tạo tài khoản từ kho này")).toBeUndefined();
+    expect(byText("Bật đồng bộ")).toBeUndefined();
     fieldByLabel("Địa chỉ máy chủ").value = "http://localhost:8787";
-    fieldByLabel("Tên tài khoản").value = "andy";
+    fieldByLabel("Email").value = "andy@x.com";
     fieldByLabel("Master password").value = PW;
     byText("Đăng nhập tài khoản đã có")!.click();
     await until(() => reload.mock.calls.length);
     const key = Uint8Array.from(atob(String(two.session.vaultKey)), (c) => c.charCodeAt(0));
     const items = await decryptAll(key, two.local.vault as any);
     expect(items.map((e) => e.item.password)).toEqual(["bí mật"]);
-  }, 30000);
+
+    // Chrome 3 có kho riêng (mật khẩu khác), đang mở: "Bật đồng bộ" bằng mật khẩu tài khoản thì đăng nhập và gộp.
+    const three = makeFakeChrome("https://example.com/");
+    const v3 = await createVault("mật khẩu khác hẳn", { memoryKiB: 19456, iterations: 2 });
+    three.local.vault = await upsertItem(v3.file, v3.vaultKey, newItemId(),
+      { title: "Shopee", username: "lan", password: "pw-3", urls: ["shopee.vn"], notes: "", createdAt: t, updatedAt: t });
+    three.session.vaultKey = toBase64(v3.vaultKey);
+    three.session.lockAt = Date.now() + 60_000;
+    reload = await openSettings(three);
+    fieldByLabel("Địa chỉ máy chủ").value = "http://localhost:8787";
+    fieldByLabel("Email").value = "andy@x.com";
+    fieldByLabel("Master password").value = PW;
+    byText("Bật đồng bộ")!.click();
+    await until(() => reload.mock.calls.length);
+    const key3 = Uint8Array.from(atob(String(three.session.vaultKey)), (c) => c.charCodeAt(0));
+    expect((await decryptAll(key3, three.local.vault as any)).map((e) => e.item.password).sort()).toEqual(["bí mật", "pw-3"]);
+
+    // Chrome 4 có kho cùng mật khẩu với tài khoản: email đã có tài khoản (409) thì đăng nhập và gộp.
+    const four = makeFakeChrome("https://example.com/");
+    const v4 = await createVault(PW, { memoryKiB: 19456, iterations: 2 });
+    four.local.vault = await upsertItem(v4.file, v4.vaultKey, newItemId(),
+      { title: "Tiki", username: "an", password: "pw-4", urls: ["tiki.vn"], notes: "", createdAt: t, updatedAt: t });
+    reload = await openSettings(four);
+    fieldByLabel("Địa chỉ máy chủ").value = "http://localhost:8787";
+    fieldByLabel("Email").value = "andy@x.com";
+    fieldByLabel("Master password").value = PW;
+    byText("Bật đồng bộ")!.click();
+    await until(() => reload.mock.calls.length);
+    const key4 = Uint8Array.from(atob(String(four.session.vaultKey)), (c) => c.charCodeAt(0));
+    expect((await decryptAll(key4, four.local.vault as any)).map((e) => e.item.password).sort()).toEqual(["bí mật", "pw-3", "pw-4"]);
+  }, 60000);
 });

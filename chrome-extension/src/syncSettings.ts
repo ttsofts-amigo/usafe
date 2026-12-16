@@ -1,17 +1,12 @@
 // Phần "Đồng bộ giữa các thiết bị" trong trang cài đặt.
-import { DecryptError } from "./core/crypto";
-import { SyncApi, SyncError, createAccount, loginAccount, normalizeServer, syncOnce } from "./core/sync";
-import { unlockVault } from "./core/vault";
+import qrcode from "qrcode-generator";
+import { SyncApi, SyncError, connectLink, loginAccount, syncOnce } from "./core/sync";
 import {
   chromeSyncStore, loadSyncState, loadVault, peekKey, rememberKey, saveSyncState, saveVaultAndSync, withVaultLock,
 } from "./storage";
 import { errorText, field, h, toast } from "./ui";
 import { locale, t } from "./i18n";
-
-const defaultDevice = () => {
-  const p = (navigator as any).userAgentData?.platform || navigator.platform || t().computer;
-  return t().defaultDevice(p);
-};
+import { accountForm, enableSync } from "./syncConnect";
 
 export async function syncSection(reload: () => void): Promise<HTMLElement> {
   const state = await loadSyncState();
@@ -19,45 +14,19 @@ export async function syncSection(reload: () => void): Promise<HTMLElement> {
   const err = h("p", { class: "error" });
 
   if (!state.config) {
-    const server = h("input", { type: "url", placeholder: "https://…", autocomplete: "off" });
-    const account = h("input", { type: "text", placeholder: t().accountExample, autocomplete: "off" });
-    const pw = h("input", { type: "password", autocomplete: "current-password" });
-    const device = h("input", { type: "text", value: defaultDevice() });
-    const code = h("input", { type: "text", autocomplete: "off" });
+    const form = accountForm();
     const hasVault = !!(await loadVault());
-
-    const connect = async (mode: "create" | "login", btn: HTMLButtonElement) => {
+    const btn = h("button", { class: "primary" }, hasVault ? t().enableSync : t().loginAccount);
+    btn.addEventListener("click", async () => {
       err.textContent = "";
       const label = btn.textContent;
       btn.disabled = true;
       btn.textContent = t().connecting;
       try {
-        const api = new SyncApi(normalizeServer(server.value));
-        const acct = account.value.trim();
-        if (!acct) throw new SyncError(t().needAccount);
-        if (mode === "create") {
-          const file = await loadVault();
-          if (!file) throw new SyncError(t().noVaultYet);
-          const key = await unlockVault(file, pw.value).catch((e) => {
-            throw e instanceof DecryptError ? new SyncError(t().wrongLocalMaster) : e;
-          });
-          const { state: next } = await createAccount({ api, file, password: pw.value, account: acct, device: device.value, signupCode: code.value });
-          await saveSyncState(next);
-          await rememberKey(key);
-          await syncOnce(chromeSyncStore, key);
-        } else {
-          const file = await loadVault();
-          const localKey = file ? await peekKey() : null;
-          if (file && !localKey) throw new SyncError(t().unlockToMerge);
-          if (file && !confirm(t().confirmMerge(file.items.length, acct))) return;
-          const r = await loginAccount({ api, password: pw.value, account: acct, device: device.value,
-            local: file && localKey ? { file, vaultKey: localKey } : null });
-          await withVaultLock(() => saveVaultAndSync(r.file, r.state));
-          await rememberKey(r.vaultKey);
-          await syncOnce(chromeSyncStore, r.vaultKey);
-        }
-        pw.value = "";
-        toast(t().connected);
+        const r = await enableSync({ ...form.values(), confirmMerge: (n, a) => confirm(t().confirmMerge(n, a)) });
+        if (r === "cancelled") return;
+        form.clearPassword();
+        toast(r === "created" ? t().accountCreated : t().connected);
         reload();
       } catch (e) {
         err.textContent = errorText(e);
@@ -65,22 +34,13 @@ export async function syncSection(reload: () => void): Promise<HTMLElement> {
         btn.disabled = false;
         btn.textContent = label;
       }
-    };
-
-    const createBtn = h("button", { class: "primary" }, t().createAccount);
-    const loginBtn = h("button", { class: hasVault ? "" : "primary" }, t().loginAccount);
-    createBtn.addEventListener("click", () => connect("create", createBtn));
-    loginBtn.addEventListener("click", () => connect("login", loginBtn));
+    });
     box.append(
       h("p", {}, t().syncIntro),
-      field(t().serverUrl, server),
-      field(t().accountName, account),
-      field(t().masterPassword, pw),
-      field(t().deviceName, device),
-      field(t().signupCode, code),
+      ...form.nodes,
       h("p", { class: "muted" }, hasVault ? t().syncHintVault : t().syncHintNoVault),
       err,
-      h("div", { class: "actions" }, hasVault ? createBtn : null, loginBtn),
+      h("div", { class: "actions" }, btn),
     );
     return box;
   }
@@ -143,8 +103,21 @@ export async function syncSection(reload: () => void): Promise<HTMLElement> {
     }
   };
 
+  const qrBox = h("div", {});
+  const showQr = () => {
+    const qr = qrcode(0, "M");
+    qr.addData(connectLink(c.server, c.account));
+    qr.make();
+    qrBox.replaceChildren(
+      h("h2", {}, t().addDeviceTitle),
+      h("img", { class: "qr", src: qr.createDataURL(5, 2), alt: t().addDeviceTitle }),
+      h("ol", { class: "steps" }, h("li", {}, t().addDeviceStep1), h("li", {}, t().addDeviceStep2), h("li", {}, t().addDeviceStep3)),
+      h("p", { class: "muted" }, t().addDeviceManual(c.account)));
+  };
+
   box.append(
     h("div", { class: "actions" },
+      h("button", { onclick: showQr }, t().addDevice),
       h("button", { onclick: () => void showDevices() }, t().showDevices),
       h("button", { class: "danger", onclick: async () => {
         if (!confirm(t().confirmDisconnect)) return;
@@ -164,6 +137,7 @@ export async function syncSection(reload: () => void): Promise<HTMLElement> {
         }
         reload();
       } }, t().syncNow)),
+    qrBox,
     devices);
   return box;
 }

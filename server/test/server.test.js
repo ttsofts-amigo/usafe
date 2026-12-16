@@ -201,3 +201,28 @@ test("thông báo lỗi theo ngôn ngữ của máy gọi (Accept-Language)", as
   assert.equal(fr.status, 404);
   assert.equal(fr.body.error, "Not found.");
 });
+
+test("máy chủ mở: ai cũng đăng ký được, giới hạn theo IP và dung lượng", async () => {
+  const { call, token } = await registered({ openSignup: true, maxAccountBytes: 300 });
+  assert.equal((await call("GET", "/v1/health")).body.signup, "open");
+  const reg = (account, ip) => call("POST", "/v1/register", { account, kdf: KDF, wrappedKey: WRAPPED, authKey: AUTH, device: "x" }, undefined, ip);
+  // "Andy" đã tạo từ 1.2.3.4: thêm 4 tài khoản nữa là đủ 5.
+  for (const a of ["minh@x.com", "lan@y.vn", "c-3", "d-4"]) assert.equal((await reg(a, "1.2.3.4")).status, 200);
+  assert.equal((await reg("e-5", "1.2.3.4")).status, 429);
+  assert.equal((await reg("e-5", "5.6.7.8")).status, 200);
+  assert.equal((await reg("minh@x.com", "5.6.7.8")).status, 409);
+  // Dung lượng: mỗi mục 108 ký tự, tối đa 300.
+  const push = (changes) => call("POST", "/v1/push", { changes }, token);
+  assert.equal((await push([{ id: "A", data: ITEM(1), baseRev: 0 }, { id: "B", data: ITEM(2), baseRev: 0 }])).status, 200);
+  assert.equal((await push([{ id: "C", data: ITEM(3), baseRev: 0 }])).status, 413);
+  // Sửa mục đã có thì không tính thêm.
+  const pulled = await call("GET", "/v1/sync?since=0", undefined, token);
+  const revA = pulled.body.items.find((i) => i.id === "A").rev;
+  assert.equal((await push([{ id: "A", data: ITEM(4), baseRev: revA }])).status, 200);
+});
+
+test("máy chủ một chủ báo kiểu đăng ký", async () => {
+  const { call } = setup();
+  assert.equal((await call("GET", "/v1/health")).body.signup, "owner");
+  assert.equal((await setup({ signupCode: "x" }).call("GET", "/v1/health")).body.signup, "code");
+});

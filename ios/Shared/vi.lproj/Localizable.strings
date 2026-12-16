@@ -16,7 +16,6 @@
 "Chữ số 0-9" = "Chữ số 0-9";
 "Chữ thường a-z" = "Chữ thường a-z";
 "Cài đặt" = "Cài đặt";
-"Các mục đang có trên iPhone sẽ được gộp vào tài khoản. Từ đó kho mở bằng master password của tài khoản." = "Các mục đang có trên iPhone sẽ được gộp vào tài khoản. Từ đó kho mở bằng master password của tài khoản.";
 "Có %lld mục bị sửa ở hai nơi cùng lúc. Bản cũ hơn được giữ lại thành mục có chữ \"bản xung đột\"." = "Có %lld mục bị sửa ở hai nơi cùng lúc. Bản cũ hơn được giữ lại thành mục có chữ \"bản xung đột\".";
 "Cần có tên hoặc địa chỉ trang." = "Cần có tên hoặc địa chỉ trang.";
 "Cần đăng nhập lại đồng bộ trong Cài đặt." = "Cần đăng nhập lại đồng bộ trong Cài đặt.";
@@ -31,7 +30,6 @@
 "Gợi ý cho trang này" = "Gợi ý cho trang này";
 "Hai lần nhập không giống nhau." = "Hai lần nhập không giống nhau.";
 "Hiện mật khẩu" = "Hiện mật khẩu";
-"Hoặc đăng nhập tài khoản đã có" = "Hoặc đăng nhập tài khoản đã có";
 "Huỷ" = "Huỷ";
 "Kho đang khoá" = "Kho đang khoá";
 "Kho đang trống" = "Kho đang trống";
@@ -45,7 +43,6 @@
 "Lỗi Keychain (%lld)." = "Lỗi Keychain (%lld).";
 "Master password cần ít nhất %lld ký tự." = "Master password cần ít nhất %lld ký tự.";
 "Master password của file" = "Master password của file";
-"Master password của kho này" = "Master password của kho này";
 "Master password của tài khoản" = "Master password của tài khoản";
 "Master password dùng để mở khoá mọi thứ. Nên dài ít nhất %lld ký tự, ví dụ một câu ngắn bạn nhớ được." = "Master password dùng để mở khoá mọi thứ. Nên dài ít nhất %lld ký tự, ví dụ một câu ngắn bạn nhớ được.";
 "Máy chủ không nhận phiên đăng nhập của iPhone này nữa (có thể master password đã đổi ở máy khác). Đăng nhập lại bằng master password hiện tại của tài khoản." = "Máy chủ không nhận phiên đăng nhập của iPhone này nữa (có thể master password đã đổi ở máy khác). Đăng nhập lại bằng master password hiện tại của tài khoản.";
@@ -71,7 +68,6 @@
 "Nhập lại" = "Nhập lại";
 "Nhập sẽ thay toàn bộ kho trên iPhone bằng nội dung file." = "Nhập sẽ thay toàn bộ kho trên iPhone bằng nội dung file.";
 "Nhập từ file…" = "Nhập từ file…";
-"Nhập địa chỉ máy chủ." = "Nhập địa chỉ máy chủ.";
 "Nhập" = "Nhập";
 "Sao lưu và chuyển máy" = "Sao lưu và chuyển máy";
 "Sửa mục" = "Sửa mục";
@@ -84,8 +80,6 @@
 "Tên (ví dụ: GitHub)" = "Tên (ví dụ: GitHub)";
 "Tên iPhone này (để nhận ra trong danh sách thiết bị)" = "Tên iPhone này (để nhận ra trong danh sách thiết bị)";
 "Tên iPhone này" = "Tên iPhone này";
-"Tên tài khoản cần ít nhất 3 ký tự." = "Tên tài khoản cần ít nhất 3 ký tự.";
-"Tên tài khoản" = "Tên tài khoản";
 "Tên đăng nhập" = "Tên đăng nhập";
 "Tìm" = "Tìm";
 "Tôi hiểu: quên master password thì không ai lấy lại được dữ liệu." = "Tôi hiểu: quên master password thì không ai lấy lại được dữ liệu.";
@@ -93,8 +87,6 @@
 "Tạo kho" = "Tạo kho";
 "Tạo lại" = "Tạo lại";
 "Tạo mật khẩu" = "Tạo mật khẩu";
-"Tạo tài khoản từ kho này" = "Tạo tài khoản từ kho này";
-"Tạo tài khoản đồng bộ" = "Tạo tài khoản đồng bộ";
 "Tất cả" = "Tất cả";
 "Tắt" = "Tắt";
 "Tự động điền" = "Tự động điền";
@@ -131,7 +123,6 @@
 "Đăng xuất mọi máy khác" = "Đăng xuất mọi máy khác";
 "Để điền mật khẩu trong Safari, Chrome và các app: mở Cài đặt > Cài đặt chung > Tự động điền & mật khẩu (iOS 18 trở lên) hoặc Cài đặt > Mật khẩu > Tuỳ chọn mật khẩu (iOS 17), rồi bật uSafe." = "Để điền mật khẩu trong Safari, Chrome và các app: mở Cài đặt > Cài đặt chung > Tự động điền & mật khẩu (iOS 18 trở lên) hoặc Cài đặt > Mật khẩu > Tuỳ chọn mật khẩu (iOS 17), rồi bật uSafe.";
 "Địa chỉ không hợp lệ: %@" = "Địa chỉ không hợp lệ: %@";
-"Địa chỉ máy chủ (https://…)" = "Địa chỉ máy chủ (https://…)";
 "Địa chỉ trang (mỗi dòng một địa chỉ)" = "Địa chỉ trang (mỗi dòng một địa chỉ)";
 "Đồng bộ giữa các thiết bị" = "Đồng bộ giữa các thiết bị";
 "Đồng bộ lần cuối %@" = "Đồng bộ lần cuối %@";
@@ -199,3 +190,17 @@
 "Định dạng" = "Định dạng";
 "Đổi ngày %@" = "Đổi ngày %@";
 "Mục đăng nhập" = "Mục đăng nhập";
+
+"Bật đồng bộ" = "Bật đồng bộ";
+"Chưa có tài khoản: uSafe tạo tài khoản từ kho này, master password của kho là mật khẩu tài khoản. Đã có tài khoản (trên Chrome hay máy khác): nhập master password của tài khoản, uSafe đăng nhập và gộp kho này vào." = "Chưa có tài khoản: uSafe tạo tài khoản từ kho này, master password của kho là mật khẩu tài khoản. Đã có tài khoản (trên Chrome hay máy khác): nhập master password của tài khoản, uSafe đăng nhập và gộp kho này vào.";
+"Dùng máy chủ khác (tự dựng)" = "Dùng máy chủ khác (tự dựng)";
+"Email" = "Email";
+"Kết nối tài khoản" = "Kết nối tài khoản";
+"Master password" = "Master password";
+"Mở khoá uSafe trước, rồi quét lại mã QR." = "Mở khoá uSafe trước, rồi quét lại mã QR.";
+"Nhập email." = "Nhập email.";
+"Nhập master password của tài khoản %@ để tải kho về iPhone." = "Nhập master password của tài khoản %@ để tải kho về iPhone.";
+"Nhập master password của tài khoản %@. Các mục đang có trên iPhone sẽ được gộp vào tài khoản." = "Nhập master password của tài khoản %@. Các mục đang có trên iPhone sẽ được gộp vào tài khoản.";
+"Tài khoản uSafe" = "Tài khoản uSafe";
+"iPhone này đã đồng bộ với tài khoản %@. Muốn đổi tài khoản, ngắt đồng bộ trong Cài đặt trước." = "iPhone này đã đồng bộ với tài khoản %@. Muốn đổi tài khoản, ngắt đồng bộ trong Cài đặt trước.";
+"Đóng" = "Đóng";

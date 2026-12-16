@@ -47,11 +47,33 @@ public enum SyncError: LocalizedError, Equatable {
     case message(String)
     /// Máy chủ không nhận phiên đăng nhập nữa (đổi mật khẩu ở máy khác, bị đăng xuất…).
     case needsLogin(String)
+    /// Tên tài khoản (email) đã có người dùng: đăng nhập thay vì tạo mới.
+    case accountTaken(String)
+    /// Sai tên tài khoản hoặc mật khẩu khi đăng nhập.
+    case wrongCredentials(String)
+    /// Mật khẩu không mở được kho trên máy này (khi tạo tài khoản từ kho).
+    case wrongLocalPassword
 
     public var errorDescription: String? {
         switch self {
-        case .message(let m), .needsLogin(let m): return m
+        case .message(let m), .needsLogin(let m), .accountTaken(let m), .wrongCredentials(let m): return m
+        case .wrongLocalPassword: return String(localized: "Sai master password.", bundle: .module)
         }
+    }
+}
+
+/// Máy chủ đồng bộ dùng chung của uSafe. Người tự dựng máy chủ vẫn nhập được địa chỉ khác.
+public enum SyncDefaults {
+    public static let server = "https://usafe-sync.ttsofts.workers.dev"
+
+    /// Đọc liên kết kết nối từ mã QR: usafe://connect?server=…&account=…
+    public static func parseConnectLink(_ url: URL) -> (server: String, account: String)? {
+        guard url.scheme?.lowercased() == "usafe", url.host?.lowercased() == "connect",
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return nil }
+        let server = items.first { $0.name == "server" }?.value ?? ""
+        let account = items.first { $0.name == "account" }?.value ?? ""
+        guard !account.isEmpty, account.count <= 64, (try? SyncAPI.normalize(server.isEmpty ? Self.server : server)) != nil else { return nil }
+        return (server.isEmpty ? Self.server : server, account)
     }
 }
 
@@ -150,6 +172,8 @@ public struct SyncAPI: Sendable {
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         let message = (try? JSONDecoder().decode(ErrorResponse.self, from: data))?.error
         if status == 401 && token != nil { throw SyncError.needsLogin(message ?? String(localized: "Cần đăng nhập lại.", bundle: .module)) }
+        if status == 401 { throw SyncError.wrongCredentials(message ?? String(localized: "Máy chủ trả lỗi \(status).", bundle: .module)) }
+        if status == 409 { throw SyncError.accountTaken(message ?? String(localized: "Máy chủ trả lỗi \(status).", bundle: .module)) }
         guard (200..<300).contains(status) else { throw SyncError.message(message ?? String(localized: "Máy chủ trả lỗi \(status).", bundle: .module)) }
         do {
             return try JSONDecoder().decode(T.self, from: data)
@@ -215,7 +239,7 @@ public enum Sync {
     public static func createAccount(api: SyncAPI, file: VaultFile, password: String, account: String,
                                      device: String, signupCode: String?) async throws -> SyncState {
         let master = try Crypto.deriveMasterKey(password: password, params: file.kdf)
-        do { _ = try Vault.unwrap(file.wrappedKey, masterKey: master) } catch { throw SyncError.message("Sai master password.") }
+        do { _ = try Vault.unwrap(file.wrappedKey, masterKey: master) } catch { throw SyncError.wrongLocalPassword }
         let header = try await api.register(.init(account: account, kdf: file.kdf, wrappedKey: file.wrappedKey,
                                                   authKey: authKey(masterKey: master), device: device,
                                                   signupCode: (signupCode?.isEmpty ?? true) ? nil : signupCode))

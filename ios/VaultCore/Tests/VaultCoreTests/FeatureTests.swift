@@ -149,3 +149,16 @@ final class FeatureTests: XCTestCase {
         XCTAssertFalse(DomainMatch.equivalentSites("github.com", "gitlab.com"))
     }
 }
+
+final class ConnectLinkTests: XCTestCase {
+    func testParseConnectLink() {
+        let url = URL(string: "usafe://connect?server=https%3A%2F%2Fsync.example.com&account=hai%40x.com")!
+        let link = SyncDefaults.parseConnectLink(url)
+        XCTAssertEqual(link?.server, "https://sync.example.com")
+        XCTAssertEqual(link?.account, "hai@x.com")
+        XCTAssertEqual(SyncDefaults.parseConnectLink(URL(string: "usafe://connect?account=a@b.c")!)?.server, SyncDefaults.server)
+        XCTAssertNil(SyncDefaults.parseConnectLink(URL(string: "usafe://connect?server=http%3A%2F%2Fevil.com&account=a@b.c")!))
+        XCTAssertNil(SyncDefaults.parseConnectLink(URL(string: "usafe://other?account=a@b.c")!))
+        XCTAssertNil(SyncDefaults.parseConnectLink(URL(string: "https://connect?account=a@b.c")!))
+    }
+}

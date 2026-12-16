@@ -34,13 +34,13 @@
 <p>Trên iPhone, nếu bạn bật mở khoá bằng Face ID hoặc Touch ID, khoá kho được cất trong Keychain của máy và chỉ lấy ra được sau khi xác thực sinh trắc học thành công. uSafe không nhận được dữ liệu khuôn mặt hay vân tay; việc xác thực do iOS thực hiện. Để hiện gợi ý trên bàn phím, uSafe báo cho iOS tên đăng nhập và tên miền của các mục (không có mật khẩu); danh sách này nằm trên máy. Mật khẩu chỉ được giải mã khi bạn chọn một mục.</p>
 
 <h2>Đồng bộ (tuỳ chọn)</h2>
-<p>Đồng bộ chỉ hoạt động khi bạn tự bật và nhập địa chỉ một máy chủ đồng bộ. Máy chủ này do bạn dựng và quản lý, không phải của nhà phát triển. Khi đồng bộ, uSafe gửi tới máy chủ đó:</p>
+<p>Đồng bộ chỉ hoạt động khi bạn tự bật bằng email và mật khẩu chính. Mặc định uSafe dùng máy chủ đồng bộ do nhà phát triển vận hành trên Cloudflare (usafe-sync.ttsofts.workers.dev); bạn cũng có thể nhập địa chỉ một máy chủ do bạn tự dựng. Khi đồng bộ, uSafe gửi tới máy chủ:</p>
 <ul>
-  <li>các mục đã mã hoá (máy chủ không giải mã được);</li>
-  <li>tên tài khoản đồng bộ và tên thiết bị do bạn đặt;</li>
+  <li>các mục đã mã hoá (máy chủ không giải mã được, nhà phát triển cũng không);</li>
+  <li>email bạn dùng làm tên tài khoản, và tên thiết bị do bạn đặt;</li>
   <li>một mã xác thực được tạo từ mật khẩu chính bằng phép biến đổi một chiều. Mật khẩu chính không bao giờ được gửi đi.</li>
 </ul>
-<p>Máy chủ đồng bộ có thể ghi tạm địa chỉ IP để giới hạn số lần đăng nhập sai. Dữ liệu trên máy chủ thuộc quyền quản lý của người vận hành máy chủ đó.</p>
+<p>Email chỉ dùng làm tên đăng nhập: uSafe không gửi thư, không xác minh email và không dùng email cho quảng cáo hay chia sẻ với ai. Máy chủ ghi tạm địa chỉ IP để giới hạn số lần đăng nhập sai và số tài khoản tạo mới. Dữ liệu nằm trên Cloudflare (D1) cho đến khi bạn xoá tài khoản. Nếu dùng máy chủ tự dựng, dữ liệu thuộc quyền quản lý của người vận hành máy chủ đó.</p>
 
 <h2>Quyền truy cập trang web</h2>
 <p>Khi bạn mở uSafe, extension xem địa chỉ của tab đang mở để gợi ý mục có tên miền khớp. Khi bạn bấm Điền, uSafe điền tên đăng nhập và mật khẩu (hoặc thông tin thẻ) vào trang đó, và chỉ khi tên miền khớp với mục đã lưu.</p>
@@ -66,7 +66,7 @@
 <p>Everything you enter or import (entry names, usernames, passwords, site addresses, notes, 2FA keys, payment card and Wi-Fi details, and up to 5 previous passwords per entry) is encrypted with AES-256-GCM using a key derived from your master password with Argon2id, and stored in your browser's or iPhone's local storage. Your master password is never stored. While the vault is unlocked, the decryption key is kept temporarily in browser or app memory and is erased when the vault locks.</p>
 <p>On iPhone, if you turn on Face ID or Touch ID unlock, the vault key is stored in the device Keychain and released only after successful biometric authentication. uSafe never receives face or fingerprint data; iOS performs the check. To show keyboard suggestions, uSafe gives iOS the usernames and domains of your entries (never passwords); this list stays on the device. A password is decrypted only when you choose an entry.</p>
 <h2>Optional sync</h2>
-<p>Sync works only if you turn it on and enter the address of a sync server that you run yourself; it is not operated by the developer. uSafe then sends that server your encrypted entries (which it cannot decrypt), your sync account name and device name, and an authentication value derived one-way from your master password. Your master password is never sent. The sync server may briefly record IP addresses to limit failed sign-in attempts.</p>
+<p>Sync works only if you turn it on with an email and your master password. By default uSafe uses a sync server run by the developer on Cloudflare (usafe-sync.ttsofts.workers.dev); you can also enter the address of a server you run yourself. uSafe then sends the server your encrypted entries (which neither the server nor the developer can decrypt), the email you use as your account name, the device name you choose, and an authentication value derived one-way from your master password. Your master password is never sent. The email is used only as your sign-in name: uSafe does not send you mail, verify it, use it for advertising or share it. The server briefly records IP addresses to limit failed sign-in attempts and new account creation. Data stays on Cloudflare (D1) until you delete your account. On a self-hosted server, its operator manages the data.</p>
 <h2>Website access</h2>
 <p>uSafe looks at the active tab's address to suggest matching entries, and fills a login form (or a payment card form) only when you click Fill and the domain matches the saved entry.</p>
 <p>To offer to save passwords, the extension runs a small script on web pages. It does not read page content; it reads only the username and password fields at the moment you submit a login form. They are held in the extension's memory for at most 3 minutes while it waits for you to choose Save or dismiss, are never written to disk and are never sent anywhere. You can turn this off, or choose "Never for this site", in uSafe's settings; the never list stays on your device.</p>

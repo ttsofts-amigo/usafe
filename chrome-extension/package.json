@@ -9,7 +9,8 @@
   },
   "license": "UNLICENSED",
   "dependencies": {
-    "hash-wasm": "^4.13.0"
+    "hash-wasm": "^4.13.0",
+    "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.10",

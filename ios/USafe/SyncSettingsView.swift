@@ -21,15 +21,12 @@ struct SyncSettingsView: View {
                     Text(String(localized: "Kho được mã hoá trên iPhone trước khi gửi đi. Máy chủ chỉ giữ dữ liệu đã mã hoá, không biết master password và không đọc được mục nào."))
                         .font(.callout).foregroundStyle(.secondary)
                 }
-                Section(String(localized: "Tạo tài khoản từ kho này")) {
-                    SyncLoginForm(mode: .create)
-                }
                 Section {
-                    SyncLoginForm(mode: .login)
+                    SyncLoginForm(mode: .enable)
                 } header: {
-                    Text(String(localized: "Hoặc đăng nhập tài khoản đã có"))
+                    Text(String(localized: "Tài khoản uSafe"))
                 } footer: {
-                    Text(String(localized: "Các mục đang có trên iPhone sẽ được gộp vào tài khoản. Từ đó kho mở bằng master password của tài khoản."))
+                    Text(String(localized: "Chưa có tài khoản: uSafe tạo tài khoản từ kho này, master password của kho là mật khẩu tài khoản. Đã có tài khoản (trên Chrome hay máy khác): nhập master password của tài khoản, uSafe đăng nhập và gộp kho này vào."))
                 }
             }
             ErrorText(message: model.errorMessage)
@@ -158,9 +155,9 @@ extension ISO8601DateFormatter {
     }()
 }
 
-/// Ô nhập dùng chung cho: tạo tài khoản, đăng nhập (cả trên iPhone mới chưa có kho), đăng nhập lại.
+/// Ô nhập dùng chung cho: bật đồng bộ (tạo hoặc đăng nhập), đăng nhập (iPhone mới chưa có kho), đăng nhập lại.
 struct SyncLoginForm: View {
-    enum Mode { case create, login, relogin }
+    enum Mode { case enable, login, relogin }
     @Environment(AppModel.self) private var model
     let mode: Mode
     @State var server = ""
@@ -181,17 +178,22 @@ struct SyncLoginForm: View {
 
     var body: some View {
         if mode != .relogin {
-            TextField(String(localized: "Địa chỉ máy chủ (https://…)"), text: $server)
-                .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-            TextField(String(localized: "Tên tài khoản"), text: $account)
+            TextField(String(localized: "Email"), text: $account)
+                .keyboardType(.emailAddress).textContentType(.username)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
-            TextField(String(localized: "Tên iPhone này (để nhận ra trong danh sách thiết bị)"), text: $device)
         }
-        SecureField(mode == .create ? String(localized: "Master password của kho này") : String(localized: "Master password của tài khoản"), text: $password)
+        SecureField(String(localized: "Master password"), text: $password)
             .textContentType(.password)
-        if mode == .create {
-            TextField(String(localized: "Mã đăng ký (nếu máy chủ có đặt)"), text: $signupCode)
-                .textInputAutocapitalization(.never).autocorrectionDisabled()
+        if mode != .relogin {
+            DisclosureGroup(String(localized: "Dùng máy chủ khác (tự dựng)")) {
+                TextField(SyncDefaults.server, text: $server)
+                    .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField(String(localized: "Tên iPhone này (để nhận ra trong danh sách thiết bị)"), text: $device)
+                if mode == .enable {
+                    TextField(String(localized: "Mã đăng ký (nếu máy chủ có đặt)"), text: $signupCode)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                }
+            }
         }
         ErrorText(message: localError)
         Button {
@@ -204,7 +206,7 @@ struct SyncLoginForm: View {
 
     private var title: String {
         switch mode {
-        case .create: String(localized: "Tạo tài khoản đồng bộ")
+        case .enable: String(localized: "Bật đồng bộ")
         case .login: String(localized: "Đăng nhập")
         case .relogin: String(localized: "Đăng nhập lại")
         }
@@ -212,18 +214,54 @@ struct SyncLoginForm: View {
 
     private func submit() async {
         localError = nil
-        guard !server.trimmingCharacters(in: .whitespaces).isEmpty else { localError = String(localized: "Nhập địa chỉ máy chủ."); return }
-        guard account.trimmingCharacters(in: .whitespaces).count >= 3 else { localError = String(localized: "Tên tài khoản cần ít nhất 3 ký tự."); return }
+        let srv = server.trimmingCharacters(in: .whitespaces).isEmpty ? SyncDefaults.server : server
+        guard account.trimmingCharacters(in: .whitespaces).count >= 3 else { localError = String(localized: "Nhập email."); return }
         let ok: Bool
         switch mode {
-        case .create:
-            ok = await model.createSyncAccount(server: server, account: account, password: password, deviceName: device, signupCode: signupCode)
+        case .enable:
+            ok = await model.enableSync(server: srv, account: account, password: password, deviceName: device, signupCode: signupCode)
         case .login, .relogin:
-            ok = await model.loginSync(server: server, account: account, password: password, deviceName: device)
+            ok = await model.loginSync(server: srv, account: account, password: password, deviceName: device)
         }
         if ok {
             password = ""
             onDone?()
+        }
+    }
+}
+
+/// Mở từ mã QR trên Chrome: email và máy chủ đã điền sẵn, chỉ cần master password.
+struct ConnectSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let link: PendingConnect
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if model.syncConnected {
+                    Section {
+                        Text(String(localized: "iPhone này đã đồng bộ với tài khoản \(model.syncState.config?.account ?? ""). Muốn đổi tài khoản, ngắt đồng bộ trong Cài đặt trước."))
+                    }
+                } else if model.screen == .locked {
+                    Section {
+                        Text(String(localized: "Mở khoá uSafe trước, rồi quét lại mã QR."))
+                    }
+                } else {
+                    Section {
+                        Text(model.file == nil
+                             ? String(localized: "Nhập master password của tài khoản \(link.account) để tải kho về iPhone.")
+                             : String(localized: "Nhập master password của tài khoản \(link.account). Các mục đang có trên iPhone sẽ được gộp vào tài khoản."))
+                            .font(.callout)
+                    }
+                    Section {
+                        SyncLoginForm(mode: model.file == nil ? .login : .enable, server: link.server, account: link.account) { dismiss() }
+                    }
+                    ErrorText(message: model.errorMessage)
+                }
+            }
+            .navigationTitle(String(localized: "Kết nối tài khoản"))
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Đóng")) { dismiss() } } }
         }
     }
 }

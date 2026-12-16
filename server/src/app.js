@@ -12,7 +12,8 @@
  * @typedef {{ sql: string, params?: unknown[] }} Stmt
  * @typedef {{ rows: any[], changes: number }} StmtResult
  * @typedef {{ batch(stmts: Stmt[]): Promise<StmtResult[]> }} Db  batch chạy tất cả trong MỘT giao dịch.
- * @typedef {{ signupCode?: string, allowedOrigins?: string[], now?: () => number }} Options
+ * @typedef {{ signupCode?: string, openSignup?: boolean, maxAccountBytes?: number, allowedOrigins?: string[], now?: () => number }} Options
+ *   openSignup: ai cũng tạo được tài khoản (máy chủ dùng chung). maxAccountBytes: dung lượng tối đa mỗi tài khoản.
  */
 
 export const SCHEMA = [
@@ -42,6 +43,8 @@ const SESSION_DAYS = 90; // phiên đăng nhập hết hạn nếu 90 ngày khô
 const WINDOW_MS = 15 * 60_000;
 const MAX_FAILS_ACCOUNT = 10; // sai mật khẩu quá 10 lần / 15 phút thì tạm khoá tài khoản
 const MAX_FAILS_IP = 50;
+const MAX_SIGNUPS_IP = 5; // máy chủ mở: mỗi địa chỉ IP tạo tối đa 5 tài khoản / 15 phút
+export const OPEN_ACCOUNT_BYTES = 20_000_000; // máy chủ mở: mặc định 20 MB mỗi tài khoản
 
 const ACCOUNT_RE = /^[a-z0-9._@+-]{3,64}$/;
 const ID_RE = /^[A-Za-z0-9-]{1,64}$/;
@@ -205,7 +208,8 @@ export function createApp(getDb, opts = {}) {
 
   // ----- Các đường dẫn -----
   const routes = {
-    "GET /v1/health": async () => ({ ok: true, service: "usafe-sync", version: 1 }),
+    "GET /v1/health": async () => ({ ok: true, service: "usafe-sync", version: 1,
+      signup: opts.signupCode ? "code" : opts.openSignup ? "open" : "owner" }),
 
     // Trả về tham số Argon2id để máy khách sinh khoá. Tài khoản không tồn tại vẫn nhận salt giả
     // (cố định theo tên), để không ai dò được tên nào đã có.
@@ -227,10 +231,12 @@ export function createApp(getDb, opts = {}) {
       const d = await db();
       const ipKey = [[`signup-ip:${ip}`, 20]];
       await checkAttempts(d, ipKey);
+      const madeKey = [[`signup-made:${ip}`, MAX_SIGNUPS_IP]];
+      if (opts.openSignup) await checkAttempts(d, madeKey);
       if (opts.signupCode) {
         const ok = sameHash(await sha256(enc.encode(String(body.signupCode ?? ""))), await sha256(enc.encode(opts.signupCode)));
         if (!ok) { await recordFailure(d, ipKey); throw new HttpError(403, "Mã đăng ký không đúng.", "Wrong sign-up code."); }
-      } else {
+      } else if (!opts.openSignup) {
         const { n } = await one(d, `SELECT COUNT(*) AS n FROM accounts`);
         if (n > 0) throw new HttpError(403, "Máy chủ này đã có chủ. Muốn thêm tài khoản, hãy đặt USAFE_SIGNUP_CODE.",
           "This server already has an owner. To add accounts, set USAFE_SIGNUP_CODE.");
@@ -246,6 +252,7 @@ export function createApp(getDb, opts = {}) {
         if (/UNIQUE|constraint/i.test(String(e?.message ?? e))) throw new HttpError(409, "Tên tài khoản này đã có người dùng.", "This account name is already taken.");
         throw e;
       }
+      if (opts.openSignup) await recordFailure(d, madeKey);
       return { token: session.token, kdf, wrappedKey, keyVersion: 1 };
     },
 
@@ -318,6 +325,15 @@ export function createApp(getDb, opts = {}) {
       }
       const { n } = await one(d, `SELECT COUNT(*) AS n FROM items WHERE account = ?`, [s.account]);
       if (n + clean.length > MAX_ITEMS) throw new HttpError(413, "Kho đã đạt số mục tối đa.", "The vault has reached the maximum number of entries.");
+      if (opts.maxAccountBytes) {
+        const placeholders = clean.map(() => "?").join(",");
+        const [all, replaced] = await d.batch([
+          { sql: `SELECT COALESCE(SUM(LENGTH(data)), 0) AS b FROM items WHERE account = ?`, params: [s.account] },
+          { sql: `SELECT COALESCE(SUM(LENGTH(data)), 0) AS b FROM items WHERE account = ? AND id IN (${placeholders})`, params: [s.account, ...clean.map((c) => c.id)] },
+        ]);
+        const after = all.rows[0].b - replaced.rows[0].b + clean.reduce((sum, c) => sum + (c.data?.length ?? 0), 0);
+        if (after > opts.maxAccountBytes) throw new HttpError(413, "Kho đã đạt dung lượng tối đa trên máy chủ này.", "The vault has reached the storage limit on this server.");
+      }
 
       const t = iso();
       const out = await d.batch([

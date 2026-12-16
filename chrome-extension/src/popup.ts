@@ -11,6 +11,7 @@ import { fillCard, fillCredentials, FillResult } from "./fill";
 import { getKey, loadSyncState, loadVault, lock, rememberKey, saveVault, updateVault } from "./storage";
 import type { SyncReply } from "./syncRunner";
 import { errorText, field, h, render, toast } from "./ui";
+import { accountForm, enableSync } from "./syncConnect";
 import { locale, t } from "./i18n";
 
 const app = document.getElementById("app")!;
@@ -107,6 +108,7 @@ function showSetup() {
     h("div", { class: "actions" },
       h("button", { type: "button", onclick: () => chrome.runtime.openOptionsPage() }, t().importFromFile),
       h("span", { class: "spacer" }), btn),
+    h("p", { class: "center" }, h("button", { type: "button", class: "link", onclick: showSignIn }, t().signInExisting)),
   );
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -124,6 +126,39 @@ function showSetup() {
     await afterUnlock();
   });
   render(app, form);
+}
+
+// ---------- Đăng nhập tài khoản đã có (máy mới) ----------
+function showSignIn() {
+  const form = accountForm();
+  const err = h("p", { class: "error" });
+  const btn = h("button", { class: "primary", type: "submit" }, t().loginAccount);
+  const el = h("form", { class: "section" },
+    h("h1", {}, t().signInTitle),
+    ...form.nodes,
+    err,
+    h("div", { class: "actions" },
+      h("button", { type: "button", onclick: showSetup }, t().cancel),
+      h("span", { class: "spacer" }), btn));
+  el.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    err.textContent = "";
+    btn.disabled = true;
+    btn.textContent = t().connecting;
+    try {
+      await enableSync({ ...form.values(), confirmMerge: () => true });
+      form.clearPassword();
+      file = await loadVault();
+      key = await getKey();
+      await afterUnlock(false);
+      toast(t().connected);
+    } catch (ex) {
+      err.textContent = errorText(ex);
+      btn.disabled = false;
+      btn.textContent = t().loginAccount;
+    }
+  });
+  render(app, el);
 }
 
 // ---------- Mở khoá ----------

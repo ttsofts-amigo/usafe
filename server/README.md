@@ -51,6 +51,7 @@ npx wrangler d1 create usafe       # tạo cơ sở dữ liệu, in ra database_
 
 1. Mở `wrangler.toml`, dán `database_id` vừa in ra vào chỗ `DAN-DATABASE-ID-VAO-DAY`.
 2. (Tuỳ chọn) Cho phép thêm tài khoản khác ngoài bạn: `npx wrangler secret put USAFE_SIGNUP_CODE`. Không đặt thì máy chủ chỉ nhận một tài khoản.
+   Máy chủ dùng chung của uSafe (`usafe-sync.ttsofts.workers.dev`) đặt `USAFE_OPEN_SIGNUP = "1"` trong `wrangler.toml`: ai cũng tạo được tài khoản, mỗi IP tối đa 5 tài khoản / 15 phút, mỗi tài khoản tối đa 20 MB. Máy chủ tự dựng nên xoá dòng này.
 3. Đưa lên: `npx wrangler deploy`. Lệnh in ra địa chỉ dạng `https://usafe-sync.<tên>.workers.dev`.
 4. Kiểm tra: mở `https://usafe-sync.<tên>.workers.dev/v1/health`, phải thấy `{"ok":true,...}`.
 
@@ -81,6 +82,8 @@ Biến môi trường:
 | `PORT`, `HOST` | Cổng và địa chỉ lắng nghe (mặc định `127.0.0.1:8787`) |
 | `USAFE_DB` | File SQLite (mặc định `./data/usafe.sqlite`) |
 | `USAFE_SIGNUP_CODE` | Mã để tạo thêm tài khoản; không đặt thì chỉ một tài khoản |
+| `USAFE_OPEN_SIGNUP` | `1`: ai cũng tạo được tài khoản (máy chủ dùng chung) |
+| `USAFE_MAX_ACCOUNT_BYTES` | Dung lượng tối đa mỗi tài khoản (mặc định 20 MB khi `USAFE_OPEN_SIGNUP=1`) |
 | `USAFE_TRUST_PROXY=1` | Đặt khi chạy sau Caddy/nginx, để lấy đúng IP cho việc chống dò mật khẩu |
 
 **Bắt buộc có HTTPS** khi dùng qua mạng. Ví dụ với Caddy (tự xin chứng chỉ): `sync.ten-mien.com { reverse_proxy 127.0.0.1:8787 }`.

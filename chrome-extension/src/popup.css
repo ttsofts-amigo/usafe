@@ -22,7 +22,7 @@ p { margin: 0; }
 .row { display: flex; gap: 6px; align-items: center; }
 .row > input, .row > textarea { flex: 1; min-width: 0; }
 .row > input[type=checkbox], .row > input[type=radio] { flex: none; margin: 0; }
-input[type=text], input[type=password], input[type=search], input[type=number], input[type=url], textarea {
+input[type=text], input[type=password], input[type=search], input[type=number], input[type=url], input[type=email], textarea {
   font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line);
   border-radius: 8px; padding: 8px 10px;
 }
@@ -76,3 +76,10 @@ button.link { border: 0; background: none; color: var(--muted); padding: 6px 4px
 .fill-row .fill-hint { display: none; color: var(--accent, #2f6fde); font-weight: 600; font-size: 13px; }
 .fill-row:hover .fill-hint, .fill-row:focus-within .fill-hint { display: inline; }
 .fill-row:hover .title { color: var(--accent, #2f6fde); }
+
+/* Đồng bộ: phần máy chủ khác thu gọn, mã QR thêm iPhone. */
+details.advanced { margin: 4px 0 8px; }
+details.advanced summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+img.qr { display: block; width: 200px; height: 200px; image-rendering: pixelated; margin: 8px 0; background: #fff; padding: 6px; border-radius: 8px; }
+ol.steps { padding-left: 20px; margin: 6px 0; }
+.center { text-align: center; }

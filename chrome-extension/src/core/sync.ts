@@ -34,7 +34,17 @@ export interface SyncState {
 
 export const emptySyncState = (): SyncState => ({ config: null, lastSeq: 0, synced: {} });
 
-export class SyncError extends VaultError {}
+export class SyncError extends VaultError {
+  /** Mã HTTP máy chủ trả về (nếu lỗi đến từ máy chủ). */
+  status?: number;
+}
+
+/** Máy chủ đồng bộ dùng chung của uSafe. Người tự dựng máy chủ vẫn nhập được địa chỉ khác. */
+export const DEFAULT_SERVER = "https://usafe-sync.ttsofts.workers.dev";
+
+/** Liên kết để máy khác (iPhone) kết nối cùng tài khoản: quét mã QR chứa liên kết này. */
+export const connectLink = (server: string, account: string) =>
+  `usafe://connect?server=${encodeURIComponent(server)}&account=${encodeURIComponent(account)}`;
 export class SyncAuthError extends SyncError {}
 
 // ---------- Gọi máy chủ ----------
@@ -76,7 +86,7 @@ export class SyncApi {
     let data: any = null;
     try { data = await res.json(); } catch { /* không phải JSON */ }
     if (res.status === 401 && this.token) throw new SyncAuthError(data?.error ?? t().needRelogin);
-    if (!res.ok) throw new SyncError(data?.error ?? t().serverStatus(res.status));
+    if (!res.ok) throw Object.assign(new SyncError(data?.error ?? t().serverStatus(res.status)), { status: res.status });
     return data as T;
   }
 

@@ -24,6 +24,8 @@ final class AppModel {
     var syncNotice: String?
     private let store = SyncFileStore.shared
     var syncConnected: Bool { syncState.config != nil }
+    /// Liên kết kết nối vừa mở từ mã QR (usafe://connect?…), chờ hiện màn hình kết nối.
+    var pendingConnect: PendingConnect?
 
     static let minMasterLength = 10
 
@@ -264,6 +266,40 @@ final class AppModel {
         return t.isEmpty ? "iPhone" : String(t.prefix(60))
     }
 
+    /// Bật đồng bộ bằng email + master password, kiểu "một nút":
+    /// - iPhone chưa có kho: đăng nhập và tải kho về.
+    /// - Có kho: tạo tài khoản từ kho này; email đã có tài khoản, hoặc mật khẩu là của tài khoản (khác kho này),
+    ///   thì đăng nhập và gộp kho vào.
+    func enableSync(server: String, account: String, password: String, deviceName: String, signupCode: String) async -> Bool {
+        let srv = server.trimmingCharacters(in: .whitespaces).isEmpty ? SyncDefaults.server : server
+        guard let file else { return await loginSync(server: srv, account: account, password: password, deviceName: deviceName) }
+        busy = true
+        errorMessage = nil
+        do {
+            let api = SyncAPI(server: try SyncAPI.normalize(srv))
+            let st = try await Sync.createAccount(api: api, file: file, password: password, account: account,
+                                                  device: device(deviceName), signupCode: signupCode)
+            try await store.transact { _, s in s = st }
+            syncState = st
+            busy = false
+            await syncNow(showErrors: true)
+            return true
+        } catch SyncError.accountTaken, SyncError.wrongLocalPassword {
+            busy = false
+            return await loginSync(server: srv, account: account, password: password, deviceName: deviceName)
+        } catch {
+            busy = false
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Mở liên kết kết nối (quét mã QR hiện trong uSafe trên Chrome).
+    func handle(url: URL) {
+        guard let link = SyncDefaults.parseConnectLink(url) else { return }
+        pendingConnect = PendingConnect(server: link.server, account: link.account)
+    }
+
     /// Tạo tài khoản đồng bộ từ kho đang có trên iPhone.
     func createSyncAccount(server: String, account: String, password: String, deviceName: String, signupCode: String) async -> Bool {
         guard let file else { return false }
@@ -380,4 +416,10 @@ final class AppModel {
             return false
         }
     }
+}
+
+struct PendingConnect: Identifiable, Equatable {
+    var id: String { "\(server)|\(account)" }
+    let server: String
+    let account: String
 }
