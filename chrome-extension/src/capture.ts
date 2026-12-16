@@ -151,6 +151,19 @@ function showPrompt(p: PromptInfo) {
   };
   actions.append(button(t().captureNever, "link", "never"), button(t().captureNotNow, "", "dismiss"));
   if (p.kind !== "locked") actions.append(button(p.kind === "update" ? t().captureUpdate : t().captureSave, "primary", "save"));
+  else {
+    // Kho đang khoá: mở popup để nhập master password, uSafe lưu ngay sau khi mở khoá.
+    const b = document.createElement("button");
+    b.textContent = t().captureUnlockSave;
+    b.className = "primary";
+    b.addEventListener("click", async (e) => {
+      if (!e.isTrusted) return;
+      const ok = await chrome.runtime.sendMessage({ type: "capture-unlock-save" }).catch(() => false);
+      if (ok) { host?.remove(); host = null; }
+      else { text.textContent = t().captureUseToolbar(p.host); b.remove(); }
+    });
+    actions.append(b);
+  }
   box.append(head, actions);
   root.append(style, box);
   document.documentElement.append(host);

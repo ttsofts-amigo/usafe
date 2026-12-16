@@ -60,6 +60,12 @@ describe("hỏi lưu ở nền", () => {
     const { storage, bg } = await setup(false);
     expect(await bg.onSubmitted(7, "https://github.com/login", "minh", "pw-1")).toEqual({ kind: "locked", host: "github.com", title: "github.com" });
     expect(await bg.decide(7, "save")).toEqual({ ok: false, locked: true });
+    // "Mở khoá và lưu": đánh dấu lưu ngay sau khi mở khoá, và gia hạn lời hỏi.
+    (fake.session.capturePending as any)[7].at -= 60_000;
+    expect(await bg.markAutoSave(7)).toBe(true);
+    expect((fake.session.capturePending as any)[7]).toMatchObject({ autoSave: true });
+    expect(Date.now() - (fake.session.capturePending as any)[7].at).toBeLessThan(1000);
+    expect(await bg.markAutoSave(9)).toBe(false);
     // Chuyển trang trong cùng tên miền vẫn hỏi; sang trang khác thì không.
     expect(await bg.promptFor(7, "https://github.com/dashboard")).toMatchObject({ kind: "locked" });
     expect(await bg.promptFor(7, "https://evil.com/")).toBeNull();

@@ -242,7 +242,7 @@ function showList() {
 async function showPendingCapture(slot: HTMLElement) {
   if (!tab) return;
   const p = await chrome.runtime.sendMessage({ type: "capture-pending", tabId: tab.id })
-    .catch(() => null) as { kind: "new" | "update" | "locked"; host: string; title: string; username: string } | null;
+    .catch(() => null) as { kind: "new" | "update" | "locked"; host: string; title: string; username: string; autoSave?: boolean } | null;
   if (!p || p.kind === "locked") return;
   const answer = (decision: string) => async () => {
     const r = await chrome.runtime.sendMessage({ type: "capture-decision", tabId: tab!.id, decision }).catch(() => null) as { ok?: boolean; kind?: string } | null;
@@ -253,6 +253,8 @@ async function showPendingCapture(slot: HTMLElement) {
       await afterUnlock();
     }
   };
+  // Người dùng đã bấm "Mở khoá và lưu" trên trang: lưu luôn.
+  if (p.autoSave) return void answer("save")();
   slot.replaceChildren(h("div", { class: "pending" },
     h("strong", {}, p.kind === "update" ? t().captureUpdateTitle(p.title) : t().captureNewTitle(p.host)),
     p.username ? h("span", { class: "muted" }, p.username) : null,

@@ -17,6 +17,8 @@ export interface Pending {
   username: string;
   password: string;
   at: number;
+  /** Người dùng bấm "Mở khoá và lưu": lưu ngay khi kho được mở. */
+  autoSave?: boolean;
 }
 
 type PendingMap = Record<string, Pending>;
@@ -78,6 +80,15 @@ export async function promptFor(tabId: number, pageUrl?: string): Promise<Prompt
     return null;
   }
   return { kind: d.kind, host: baseHost(p.host), title: d.title };
+}
+
+/** Đánh dấu lưu ngay sau khi mở khoá, và cho lời hỏi thêm thời gian để người dùng mở khoá. */
+export async function markAutoSave(tabId: number): Promise<boolean> {
+  const map = await loadPending();
+  if (!map[tabId]) return false;
+  map[tabId] = { ...map[tabId], autoSave: true, at: Date.now() };
+  await savePending(map);
+  return true;
 }
 
 export async function clearPending(tabId: number) {

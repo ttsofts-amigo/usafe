@@ -1,7 +1,7 @@
 // Service worker: tự khoá và đồng bộ định kỳ. Không giữ dữ liệu mật khẩu.
 import { AUTOLOCK_ALARM, lock } from "./storage";
 import { runSync } from "./syncRunner";
-import { clearPending, decide, Decision, onSubmitted, Pending, promptFor, rememberUsername } from "./captureBg";
+import { clearPending, decide, Decision, markAutoSave, onSubmitted, Pending, promptFor, rememberUsername } from "./captureBg";
 import { fillOptions, fillRequest } from "./inlineBg";
 
 const SYNC_ALARM = "sync";
@@ -58,6 +58,10 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     case "fill-request":
       if (fromPage && sender.url && typeof msg.id === "string") work = fillRequest(sender.url, msg.id, msg.otp === true);
       break;
+    case "capture-unlock-save":
+      // Mở popup để mở khoá; popup sẽ tự lưu sau khi mở khoá.
+      if (fromPage && topFrame) work = markAutoSave(tabId).then((ok) => ok && chrome.action.openPopup().then(() => true, () => false));
+      break;
     case "open-popup":
       if (fromPage) work = chrome.action.openPopup().then(() => true, () => false);
       break;
@@ -79,7 +83,8 @@ async function pendingForPopup(tabId: number) {
   const prompt = await promptFor(tabId);
   if (!prompt) return null;
   const { capturePending } = await chrome.storage.session.get("capturePending");
-  return { ...prompt, username: (capturePending as Record<string, Pending> | undefined)?.[tabId]?.username ?? "" };
+  const p = (capturePending as Record<string, Pending> | undefined)?.[tabId];
+  return { ...prompt, username: p?.username ?? "", autoSave: p?.autoSave === true };
 }
 
 chrome.tabs.onRemoved.addListener((tabId) => void clearPending(tabId));
