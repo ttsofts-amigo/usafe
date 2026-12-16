@@ -177,3 +177,7 @@ a:hover { color: var(--blue); }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; }
 }
+a.pill { text-decoration: none; }
+a.pill:hover { background: #1f2f4d; }
+.platforms a.state { text-decoration: none; }
+.platforms a.state:hover { text-decoration: underline; }
