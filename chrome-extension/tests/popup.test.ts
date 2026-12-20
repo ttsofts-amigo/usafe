@@ -83,7 +83,9 @@ describe("popup", () => {
     const stored: any = fake.local.vault;
     expect(stored.format).toBe("pmvault");
     expect(fake.session.vaultKey).toBeTruthy();
-    expect(fake.alarms.autolock).toBeTruthy();
+    // Mặc định "không bao giờ tự khoá": không hẹn giờ khoá, khoá kho được cất trên máy.
+    expect(fake.alarms.autolock).toBeUndefined();
+    expect(fake.local.keptKey).toBe(fake.session.vaultKey);
 
     // 2. Thêm mục cho trang đang mở (địa chỉ được điền sẵn)
     byText("button", "+")!.click();
@@ -110,6 +112,7 @@ describe("popup", () => {
     byText("button", "🔒")!.click();
     await until(() => byText("h1", "uSafe đang khoá"));
     expect(fake.session.vaultKey).toBeUndefined();
+    expect(fake.local.keptKey).toBeUndefined();
     await openPopup(fake);
     await until(() => byText("h1", "uSafe đang khoá"));
     inputs()[0].value = "sai mật khẩu";
@@ -117,6 +120,11 @@ describe("popup", () => {
     await until(() => document.querySelector(".error")?.textContent === "Sai master password.");
     inputs()[0].value = "một câu dài dễ nhớ";
     submit();
+    await until(() => document.body.textContent?.includes("Tất cả (1)"));
+
+    // 5. Tắt Chrome rồi mở lại (bộ nhớ phiên mất): vẫn mở, không phải nhập master password.
+    for (const k of Object.keys(fake.session)) delete fake.session[k];
+    await openPopup(fake);
     await until(() => document.body.textContent?.includes("Tất cả (1)"));
   }, 30000);
 

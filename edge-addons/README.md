@@ -54,7 +54,7 @@ Bạn làm được gì
 • Tìm nhanh, sao chép tên đăng nhập hoặc mật khẩu.
 • Tạo mật khẩu ngẫu nhiên: chọn độ dài, loại ký tự, bỏ ký tự dễ nhầm.
 • Điền vào trang đăng nhập khi bạn bấm "Điền". uSafe chỉ điền khi tên miền của trang khớp với mục đã lưu. Để hỏi lưu mật khẩu, uSafe chỉ đọc ô tên đăng nhập và mật khẩu lúc bạn gửi form, không đọc nội dung trang.
-• Tự khoá sau một khoảng thời gian không dùng (mặc định 15 phút) và khi máy khoá màn hình.
+• Mở khoá một lần là dùng luôn, như LastPass. Muốn chặt hơn: chọn khoá khi tắt trình duyệt, hoặc sau vài phút không dùng và khi máy khoá màn hình.
 • Xuất và nhập file kho (vẫn được mã hoá) để sao lưu hoặc chuyển sang app uSafe trên iPhone.
 • Đồng bộ giữa trình duyệt (Edge, Chrome) và iPhone (tuỳ chọn) qua máy chủ đồng bộ do chính bạn dựng. Mọi mục được mã hoá trên máy trước khi gửi; máy chủ không đọc được nội dung và không biết mật khẩu chính.
 
@@ -82,7 +82,7 @@ What you can do
 • Search quickly and copy a username or password.
 • Generate random passwords: choose the length and character sets, skip look-alike characters.
 • Fill a login page when you click "Fill". uSafe fills only when the page's domain matches the saved entry. To offer to save passwords, it reads only the username and password fields when you submit a form, never the page content.
-• Lock automatically after a period of inactivity (15 minutes by default) and when your computer locks.
+• Unlock once and keep using it, like LastPass. For more protection, lock when the browser closes, or after some minutes of inactivity and when your computer locks.
 • Export and import the vault file (still encrypted) for backup or to move it to the uSafe iPhone app.
 • Optional sync between your browser (Edge, Chrome) and iPhone through a sync server you run yourself. Every entry is encrypted on your device before it is sent; the server cannot read it and never learns your master password.
 

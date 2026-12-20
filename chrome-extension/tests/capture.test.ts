@@ -169,3 +169,27 @@ describe("nền: hai bước, tên miền con, gợi ý điền", () => {
     expect(await inline.fillRequest("https://github.com/login", "a", false)).toBeNull();
   });
 });
+
+describe("chế độ khoá", () => {
+  it("khoá khi tắt Chrome / sau N phút: không cất khoá trên máy; đổi chế độ áp dụng ngay", async () => {
+    const fake = makeFakeChrome("https://github.com/");
+    (globalThis as any).chrome = fake.chrome;
+    vi.resetModules();
+    const storage = await import("../src/storage");
+    const key = new Uint8Array(32).fill(7);
+    await storage.rememberKey(key);
+    expect(fake.local.keptKey).toBeTruthy();
+    await storage.saveSettings({ ...(await storage.loadSettings()), lockMode: "restart" });
+    await storage.applyLockMode();
+    expect(fake.local.keptKey).toBeUndefined();
+    expect(fake.alarms.autolock).toBeUndefined();
+    for (const k of Object.keys(fake.session)) delete fake.session[k];
+    expect(await storage.peekKey()).toBeNull();
+    await storage.saveSettings({ ...(await storage.loadSettings()), lockMode: "timeout", autoLockMinutes: 5 });
+    await storage.rememberKey(key);
+    expect(fake.local.keptKey).toBeUndefined();
+    expect(fake.alarms.autolock.when).toBeGreaterThan(Date.now());
+    (fake.session as any).lockAt = Date.now() - 1;
+    expect(await storage.getKey()).toBeNull();
+  });
+});

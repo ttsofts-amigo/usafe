@@ -1,5 +1,5 @@
 // Service worker: tự khoá và đồng bộ định kỳ. Không giữ dữ liệu mật khẩu.
-import { AUTOLOCK_ALARM, lock } from "./storage";
+import { AUTOLOCK_ALARM, loadSettings, lock } from "./storage";
 import { runSync } from "./syncRunner";
 import { clearPending, decide, Decision, markAutoSave, onSubmitted, Pending, promptFor, rememberUsername } from "./captureBg";
 import { fillOptions, fillRequest } from "./inlineBg";
@@ -21,9 +21,9 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === SYNC_ALARM) void runSync(); // chỉ chạy khi đã kết nối và kho đang mở
 });
 
-// Khoá ngay khi máy bị khoá màn hình hoặc ngủ.
-chrome.idle.onStateChanged.addListener((state) => {
-  if (state === "locked") void lock();
+// Chế độ "khoá sau N phút": khoá luôn khi máy bị khoá màn hình hoặc ngủ.
+chrome.idle.onStateChanged.addListener(async (state) => {
+  if (state === "locked" && (await loadSettings()).lockMode === "timeout") void lock();
 });
 
 // Tin nhắn từ popup/trang cài đặt (không có sender.tab) và từ content script trên trang (có sender.tab;

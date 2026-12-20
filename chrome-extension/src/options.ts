@@ -2,7 +2,7 @@
 // Nhập file nằm ở đây vì cửa sổ popup tự đóng khi Chrome mở hộp chọn file.
 import { DecryptError } from "./core/crypto";
 import { changeMasterPassword, decryptAll, newItemId, parseVaultFile, unlockVault, upsertItem, VaultFile, VaultItem } from "./core/vault";
-import { getKey, loadSettings, loadSyncState, loadVault, lock, removeVault, saveSettings, saveVault, saveVaultAndSync, updateVault, withVaultLock } from "./storage";
+import { applyLockMode, getKey, loadSettings, LockMode, loadSyncState, loadVault, lock, removeVault, saveSettings, saveVault, saveVaultAndSync, updateVault, withVaultLock } from "./storage";
 import { importCsv, newOnly } from "./core/csv";
 import { analyzeHealth } from "./core/health";
 import { pwnedCounts } from "./core/pwned";
@@ -20,16 +20,30 @@ async function start() {
   const sync = await loadSyncState();
   const sections: Node[] = [h("h1", {}, t().settingsTitle)];
 
-  // Tự khoá
+  // Khoá kho
+  const mode = h("select", {},
+    ...(["never", "restart", "timeout"] as const).map((m) => h("option", { value: m, selected: settings.lockMode === m }, t().lockModes[m])));
   const minutes = h("input", { type: "number", min: 1, max: 240, value: settings.autoLockMinutes });
+  const minutesField = field(t().autoLockMinutes, minutes);
+  const note = h("p", { class: "muted" });
+  const refresh = () => {
+    minutesField.hidden = (mode as HTMLSelectElement).value !== "timeout";
+    note.textContent = t().lockModeNotes[(mode as HTMLSelectElement).value as LockMode];
+  };
+  mode.addEventListener("change", refresh);
+  refresh();
   sections.push(h("div", { class: "section" },
     h("h2", {}, t().autoLock),
-    field(t().autoLockMinutes, minutes),
-    h("p", { class: "muted" }, t().autoLockNote),
+    field(t().lockModeLabel, mode),
+    minutesField,
+    note,
     h("div", { class: "actions" }, h("button", { class: "primary", onclick: async () => {
       const m = Math.round(Number(minutes.value));
-      if (!(m >= 1 && m <= 240)) return toast(t().autoLockRange);
-      await saveSettings({ ...settings, autoLockMinutes: m });
+      const lockMode = (mode as HTMLSelectElement).value as LockMode;
+      if (lockMode === "timeout" && !(m >= 1 && m <= 240)) return toast(t().autoLockRange);
+      Object.assign(settings, { lockMode, autoLockMinutes: m >= 1 && m <= 240 ? m : settings.autoLockMinutes });
+      await saveSettings(settings);
+      await applyLockMode();
       toast(t().saved);
     } }, t().save))));
 

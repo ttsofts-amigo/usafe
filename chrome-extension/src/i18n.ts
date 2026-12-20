@@ -98,9 +98,16 @@ const vi = {
 
   // Cài đặt
   settingsTitle: "Cài đặt uSafe",
-  autoLock: "Tự khoá",
+  autoLock: "Khoá kho",
   autoLockMinutes: "Khoá sau bao nhiêu phút không dùng",
   autoLockNote: "Kho cũng tự khoá khi bạn khoá màn hình máy tính hoặc tắt Chrome.",
+  lockModeLabel: "Khi nào khoá kho",
+  lockModes: { never: "Không bao giờ tự khoá (giống LastPass)", restart: "Khi tắt Chrome", timeout: "Sau một khoảng thời gian không dùng" } as Record<"never" | "restart" | "timeout", string>,
+  lockModeNotes: {
+    never: "Mở khoá một lần là dùng luôn, kể cả sau khi tắt Chrome hay khởi động lại máy. Khoá kho được cất trên máy này, nên ai dùng được tài khoản máy tính của bạn cũng mở được kho. Bấm 🔒 trong uSafe để khoá bằng tay.",
+    restart: "Kho giữ mở đến khi bạn tắt Chrome. Mở lại Chrome thì nhập master password một lần. Khoá kho không bao giờ nằm trên ổ đĩa.",
+    timeout: "Kho khoá sau số phút không dùng, khi bạn khoá màn hình máy tính, và khi tắt Chrome. An toàn nhất.",
+  } as Record<"never" | "restart" | "timeout", string>,
   autoLockRange: "Chọn từ 1 đến 240 phút",
   backupTitle: "Sao lưu và chuyển sang máy khác",
   backupNote: "File xuất ra vẫn được mã hoá bằng master password hiện tại. Dùng để sao lưu, hoặc nhập vào app iOS.",
@@ -378,9 +385,16 @@ const en: Messages = {
   needTitleOrUrl: "Enter a name or a site address.",
 
   settingsTitle: "uSafe settings",
-  autoLock: "Auto-lock",
+  autoLock: "Lock",
   autoLockMinutes: "Lock after this many minutes of inactivity",
   autoLockNote: "The vault also locks when you lock your computer or close Chrome.",
+  lockModeLabel: "When to lock the vault",
+  lockModes: { never: "Never lock automatically (like LastPass)", restart: "When Chrome closes", timeout: "After a period of inactivity" },
+  lockModeNotes: {
+    never: "Unlock once and keep using it, even after closing Chrome or restarting the computer. The vault key is kept on this computer, so anyone who can use your computer account can open the vault. Click 🔒 in uSafe to lock it manually.",
+    restart: "The vault stays open until you close Chrome. After reopening Chrome, enter your master password once. The vault key is never written to disk.",
+    timeout: "The vault locks after the chosen minutes of inactivity, when you lock your computer, and when Chrome closes. Most secure.",
+  },
   autoLockRange: "Choose between 1 and 240 minutes",
   backupTitle: "Back up and move to another device",
   backupNote: "The exported file stays encrypted with your current master password. Use it as a backup or to import into the iOS app.",
