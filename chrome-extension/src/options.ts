@@ -1,8 +1,8 @@
 // Trang cài đặt (mở trong tab riêng): tự khoá, xuất/nhập file vault, đổi master password, xoá kho.
 // Nhập file nằm ở đây vì cửa sổ popup tự đóng khi Chrome mở hộp chọn file.
 import { DecryptError } from "./core/crypto";
-import { changeMasterPassword, decryptAll, newItemId, parseVaultFile, unlockVault, upsertItem, VaultFile, VaultItem } from "./core/vault";
-import { applyLockMode, getKey, loadSettings, LockMode, loadSyncState, loadVault, lock, removeVault, saveSettings, saveVault, saveVaultAndSync, updateVault, withVaultLock } from "./storage";
+import { changeMasterPassword, createVault, decryptAll, newItemId, parseVaultFile, unlockVault, upsertItem, VaultFile, VaultItem } from "./core/vault";
+import { applyLockMode, getKey, loadSettings, LockMode, loadSyncState, loadVault, lock, rememberKey, removeVault, saveSettings, saveVault, saveVaultAndSync, updateVault, withVaultLock } from "./storage";
 import { importCsv, newOnly } from "./core/csv";
 import { analyzeHealth } from "./core/health";
 import { pwnedCounts } from "./core/pwned";
@@ -61,6 +61,9 @@ async function start() {
       sections.push(healthSection(entries));
       sections.push(csvSection(key, entries.map((e) => e.item)));
     }
+  } else {
+    // Chưa có kho: nhập CSV (từ LastPass, Chrome…) và tạo kho mới trong một bước.
+    sections.push(csvNewVaultSection());
   }
 
   // Đồng bộ
@@ -94,7 +97,9 @@ async function start() {
       try {
         const f = picker.files?.[0];
         if (!f) throw new Error(t().noFile);
-        const incoming = parseVaultFile(JSON.parse(await f.text()));
+        const text = await f.text();
+        if (!text.trimStart().startsWith("{")) throw new Error(t().csvUseOther);
+        const incoming = parseVaultFile(JSON.parse(text));
         (await unlockVault(incoming, importPw.value)).fill(0); // kiểm tra mật khẩu đúng
         if (file && !confirm(t().confirmReplace(file.items.length, incoming.items.length))) return;
         await lock();
@@ -280,6 +285,60 @@ function csvSection(key: Uint8Array, existing: VaultItem[]) {
     h("p", {}, t().csvHelp),
     h("p", { class: "error" }, t().csvWarn),
     field(t().file, picker), msg, actions);
+}
+
+function csvNewVaultSection() {
+  const picker = h("input", { type: "file", accept: ".csv,text/csv" });
+  const pw = h("input", { type: "password", autocomplete: "new-password" });
+  const pw2 = h("input", { type: "password", autocomplete: "new-password" });
+  const ack = h("input", { type: "checkbox" });
+  const msg = h("p", {});
+  const btn = h("button", { class: "primary", disabled: true }, t().csvCreateAndImport(0));
+  let items: VaultItem[] = [];
+  picker.addEventListener("change", async () => {
+    msg.className = "";
+    msg.textContent = "";
+    items = [];
+    btn.disabled = true;
+    const f = picker.files?.[0];
+    if (!f) return;
+    try {
+      const parsed = importCsv(await f.text());
+      items = newOnly([], parsed.items).add;
+      if (!items.length) return void (msg.textContent = t().csvNothing);
+      msg.textContent = t().csvFound(items.length, parsed.format, 0);
+      btn.textContent = t().csvCreateAndImport(items.length);
+      btn.disabled = false;
+    } catch (ex) {
+      msg.className = "error";
+      msg.textContent = errorText(ex) === "csv-unknown" ? t().csvUnknown : errorText(ex);
+    }
+  });
+  btn.addEventListener("click", async () => {
+    msg.className = "error";
+    if ([...pw.value].length < 10) return void (msg.textContent = t().minLength(10));
+    if (pw.value !== pw2.value) return void (msg.textContent = t().mismatch);
+    if (!ack.checked) return void (msg.textContent = t().setupNeedAck);
+    btn.disabled = true;
+    btn.textContent = t().creating;
+    const created = await createVault(pw.value);
+    let next = created.file;
+    for (const it of items) next = await upsertItem(next, created.vaultKey, newItemId(), it);
+    await saveVault(next);
+    await rememberKey(created.vaultKey);
+    toast(t().csvImported(items.length));
+    setTimeout(() => location.reload(), 900);
+  });
+  return h("div", { class: "section" },
+    h("h2", {}, t().csvTitle),
+    h("p", {}, t().csvNewHelp),
+    h("p", { class: "error" }, t().csvWarn),
+    field(t().file, picker),
+    field(t().masterPassword, pw),
+    field(t().repeat, pw2),
+    h("label", { class: "row" }, ack, h("span", {}, t().setupAck)),
+    msg,
+    h("div", { class: "actions" }, btn));
 }
 
 function exportFile(file: VaultFile) {
