@@ -33,7 +33,8 @@ Bạn làm được gì
 • Gợi ý điền ngay trên trang: bấm vào ô đăng nhập là thấy danh sách tài khoản đã lưu cho trang đó, chọn một cái là điền (cả mã 2FA). Hoặc mở uSafe và bấm vào tài khoản của trang đang xem. uSafe chỉ điền khi tên miền của trang khớp với mục đã lưu. Để hỏi lưu và gợi ý điền, uSafe chỉ đọc các ô tên đăng nhập, mật khẩu và mã 2FA, không đọc nội dung khác của trang.
 • Mở khoá một lần là dùng luôn. Muốn chặt hơn: chọn khoá khi tắt trình duyệt, hoặc sau vài phút không dùng và khi máy khoá màn hình.
 • Xuất và nhập file kho (vẫn được mã hoá) để sao lưu hoặc chuyển sang app uSafe trên iPhone.
-• Đồng bộ giữa Chrome và iPhone (tuỳ chọn) qua máy chủ đồng bộ do chính bạn dựng. Mọi mục được mã hoá trên máy trước khi gửi; máy chủ không đọc được nội dung và không biết mật khẩu chính.
+• Lần đầu mở, chọn: chỉ dùng trên máy này (không cần tài khoản), tạo tài khoản bằng email, hoặc đăng nhập tài khoản đã có.
+• Đồng bộ giữa Chrome, Edge và iPhone (tuỳ chọn) bằng tài khoản email; thêm iPhone bằng mã QR. Mọi mục được mã hoá trên máy trước khi gửi; máy chủ không đọc được nội dung và không biết mật khẩu chính. Muốn thì vẫn tự dựng máy chủ riêng.
 
 Mã hoá
 Mật khẩu chính → Argon2id → khoá chính, dùng để mở khoá kho. Từng mục được mã hoá riêng bằng AES-256-GCM. uSafe dùng WebCrypto của trình duyệt và thư viện hash-wasm, không tự viết thuật toán mã hoá.
@@ -61,7 +62,8 @@ What you can do
 • Fill a login page when you click "Fill". uSafe fills only when the page's domain matches the saved entry. To offer to save passwords, it reads only the username and password fields when you submit a form, never the page content.
 • Unlock once and keep using it. For more protection, lock when the browser closes, or after some minutes of inactivity and when your computer locks.
 • Export and import the vault file (still encrypted) for backup or to move it to the uSafe iPhone app.
-• Optional sync between Chrome and iPhone through a sync server you run yourself. Every entry is encrypted on your device before it is sent; the server cannot read it and never learns your master password.
+• On first launch, choose: use on this device only (no account), create an account with your email, or sign in to an existing one.
+• Optional sync between Chrome, Edge and iPhone with an email account; add your iPhone with a QR code. Every entry is encrypted on your device before it is sent; the server cannot read it and never learns your master password. You can still run your own server.
 
 Encryption
 Master password → Argon2id → master key, which unlocks the vault. Each entry is encrypted separately with AES-256-GCM, using the browser's WebCrypto and the hash-wasm library.
@@ -118,7 +120,8 @@ Lưu ý: vì bản 0.3.0 thêm quyền trên mọi trang, Chrome sẽ tạm tắ
 - Đánh dấu **Personally identifiable information**: tên đăng nhập (thường là email) và tên chủ thẻ người dùng lưu trong kho.
 - Đánh dấu **Financial and payment information**: từ 0.3.0 người dùng lưu được số thẻ thanh toán.
 - Đánh dấu **Authentication information**: mật khẩu, mã 2FA mà người dùng lưu.
-- Cả ba đều được mã hoá trên máy; nếu bật đồng bộ, dữ liệu đã mã hoá được gửi tới máy chủ do chính người dùng chọn và vận hành, không gửi cho nhà phát triển.
+- Cả ba đều được mã hoá trên máy. Nếu người dùng tạo tài khoản, email của tài khoản và kho đã mã hoá được gửi tới máy chủ đồng bộ của uSafe (hoặc máy chủ người dùng tự dựng). Nhà phát triển không đọc được nội dung kho.
+- Từ 0.4.x: email tài khoản đồng bộ thuộc **Personally identifiable information** (đã đánh dấu ở trên).
 - Không đánh dấu các mục còn lại (sức khoẻ, liên lạc cá nhân, vị trí, lịch sử duyệt web, hoạt động người dùng, nội dung trang web).
 - Đánh dấu cả ba cam kết:
   - I do not sell or transfer user data to third parties, outside of the approved use cases

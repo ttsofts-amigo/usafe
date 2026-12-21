@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>uSafe: trình quản lý mật khẩu mã hoá ngay trên máy bạn</title>
-  <meta name="description" content="uSafe lưu mật khẩu trong một kho được mã hoá trên máy bạn, điền vào trang đăng nhập khi bạn bấm, và đồng bộ giữa Chrome và iPhone qua máy chủ của chính bạn.">
+  <meta name="description" content="uSafe lưu mật khẩu trong một kho được mã hoá trên máy bạn, tự lưu khi bạn đăng nhập, gợi ý điền khi quay lại trang, và đồng bộ giữa Chrome, Edge và iPhone.">
   <link rel="canonical" href="https://usafe.amigostudio.app/">
   <link rel="alternate" hreflang="vi" href="https://usafe.amigostudio.app/">
   <link rel="alternate" hreflang="en" href="https://usafe.amigostudio.app/en/">
@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/icon-128.png">
   <meta property="og:title" content="uSafe: mật khẩu mã hoá ngay trên máy bạn">
-  <meta property="og:description" content="Trình quản lý mật khẩu cho Chrome và iPhone. Máy chủ đồng bộ chỉ nhận dữ liệu đã mã hoá.">
+  <meta property="og:description" content="Trình quản lý mật khẩu cho Chrome, Edge và iPhone. Máy chủ đồng bộ chỉ nhận dữ liệu đã mã hoá.">
   <meta property="og:image" content="https://usafe.amigostudio.app/icon-128.png">
   <link rel="preload" href="/fonts/bvp-800-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site.css">
@@ -33,7 +33,7 @@
       <div class="wrap">
         <div>
           <h1>Mật khẩu của bạn chỉ mở được trên máy của bạn.</h1>
-          <p class="lede">uSafe lưu mật khẩu trong một kho được mã hoá ngay trên máy, khoá bằng một mật khẩu chính chỉ bạn biết. Khi đồng bộ giữa Chrome và iPhone, thứ rời khỏi máy chỉ là chuỗi ký tự không ai đọc được.</p>
+          <p class="lede">uSafe lưu mật khẩu trong một kho được mã hoá ngay trên máy, khoá bằng một mật khẩu chính chỉ bạn biết. Khi đồng bộ giữa các thiết bị, thứ rời khỏi máy chỉ là chuỗi ký tự không ai đọc được.</p>
           <p class="status"><a class="pill" href="https://chromewebstore.google.com/detail/usafe/ilddgccaliefidakfanhimifkgaimmbh?hl=vi">Thêm vào Chrome</a> App iPhone đang chờ Apple duyệt.</p>
         </div>
 
@@ -59,23 +59,23 @@
     <section class="band" aria-labelledby="lam-gi">
       <div class="wrap">
         <h2 id="lam-gi">Những việc uSafe làm cho bạn</h2>
-        <p>Không cần tài khoản nào để bắt đầu. Cài extension, đặt mật khẩu chính, rồi thêm mật khẩu đầu tiên.</p>
+        <p>Cài extension rồi chọn: chỉ dùng trên máy này, không cần tài khoản; hoặc tạo tài khoản bằng email để đồng bộ giữa các thiết bị. Nhập sẵn mật khẩu cũ từ file CSV của trình quản lý khác.</p>
         <dl class="features">
           <div>
-            <dt>Điền khi bạn bấm</dt>
-            <dd>Mở uSafe trên trang đăng nhập, bấm Điền. uSafe chỉ điền khi tên miền khớp với mục đã lưu, nên trang giả mạo không lấy được mật khẩu.</dd>
+            <dt>Tự lưu, gợi ý điền</dt>
+            <dd>Đăng nhập một trang mới, uSafe hỏi có lưu không. Lần sau quay lại, bấm vào ô đăng nhập là có gợi ý điền. uSafe chỉ điền khi tên miền khớp với mục đã lưu, nên trang giả mạo không lấy được mật khẩu.</dd>
           </div>
           <div>
             <dt>Tạo mật khẩu mạnh</dt>
             <dd>Chọn độ dài và loại ký tự, bỏ những ký tự dễ nhìn nhầm như l, 1 và O, 0.</dd>
           </div>
           <div>
-            <dt>Tự khoá</dt>
-            <dd>Kho khoá lại sau 15 phút không dùng (bạn đổi được) và ngay khi máy khoá màn hình.</dd>
+            <dt>Tiện như bạn muốn</dt>
+            <dd>Mặc định mở khoá một lần là dùng mãi trên máy đó. Muốn chặt hơn thì chọn khoá khi tắt trình duyệt hoặc sau vài phút không dùng.</dd>
           </div>
           <div>
-            <dt>Đồng bộ qua máy chủ của bạn</dt>
-            <dd>Dùng chung kho giữa Chrome và iPhone. Máy chủ do bạn dựng, miễn phí trên Cloudflare, và chỉ giữ dữ liệu đã mã hoá.</dd>
+            <dt>Đồng bộ bằng tài khoản</dt>
+            <dd>Đăng nhập cùng email trên Chrome, Edge và iPhone, hoặc quét mã QR để thêm iPhone. Máy chủ chỉ giữ dữ liệu đã mã hoá; muốn thì bạn vẫn tự dựng máy chủ riêng.</dd>
           </div>
           <div>
             <dt>Sao lưu bằng file</dt>
@@ -122,7 +122,7 @@
           </section>
           <section>
             <h3>Máy chủ đồng bộ</h3>
-            <p>Tự dựng trên Cloudflare Workers với gói miễn phí, hoặc chạy trên máy của bạn bằng Node.js hay Docker.</p>
+            <p>Dùng sẵn máy chủ của uSafe, chỉ cần tạo tài khoản. Hoặc tự dựng trên Cloudflare Workers, Node.js hay Docker.</p>
             <span class="state">Sẵn sàng</span>
           </section>
         </div>

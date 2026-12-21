@@ -230,11 +230,34 @@ Từ bản này app có máy chủ đồng bộ mặc định do bạn vận hà
 
 **Notes** (thay đoạn cũ):
 ```
-uSafe works offline without an account: on first launch, create a vault with any master password of at least 10 characters.
+uSafe works offline without an account: on first launch choose "Use on this device only" and set any master password of at least 10 characters.
 
-Optional sync: Settings > Sync across devices. Sign in with the demo account above (email + master password) and tap "Turn on sync", or on a fresh install tap "Sign in to sync account" on the first screen to download the demo vault.
+Sync with an account: on first launch choose "I have an account" and sign in with the demo account above (email + master password) to download the demo vault. "Create account" makes a new account on the uSafe sync server in one step. On an existing local vault: Settings > Sync across devices.
 
 Account deletion: Settings > Sync across devices > Delete sync account; it removes the account and all of its data on the server.
 
 Encryption: vault data is encrypted on device with AES-256-GCM using a key derived with Argon2id (libsodium). The sync server only stores encrypted data and never receives the master password.
 ```
+
+**Promotional text** cho 1.2 (thay đoạn cũ, có thể đổi bất cứ lúc nào không cần duyệt):
+```
+Kho mật khẩu mã hoá ngay trên iPhone. Tự động điền trong Safari và app, mở bằng Face ID, đồng bộ với Chrome và Edge bằng tài khoản email. Không quảng cáo, không theo dõi.
+```
+```
+A password vault encrypted on your iPhone. AutoFill in Safari and apps, unlock with Face ID, and sync with Chrome and Edge using your email account. No ads, no tracking.
+```
+
+**What's New** 1.2:
+```
+• Màn hình chào mới: chỉ dùng trên máy này, tạo tài khoản, hoặc đăng nhập tài khoản đã có.
+• Tạo tài khoản bằng email và bật đồng bộ chỉ với một lần bấm.
+• Thêm iPhone bằng cách quét mã QR hiện trong uSafe trên Chrome hoặc Edge.
+• Đồng bộ ổn định với kho lớn (hàng nghìn mục).
+```
+```
+• New welcome screen: use on this device only, create an account, or sign in.
+• Create an account with your email and turn on sync in one tap.
+• Add your iPhone by scanning the QR code shown in uSafe on Chrome or Edge.
+• Reliable sync for large vaults (thousands of entries).
+```
+

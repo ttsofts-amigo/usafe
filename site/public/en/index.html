@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>uSafe: a password manager that encrypts on your device</title>
-  <meta name="description" content="uSafe keeps your passwords in a vault encrypted on your device, fills login pages when you click, and syncs between Chrome and iPhone through a server you run yourself.">
+  <meta name="description" content="uSafe keeps your passwords in a vault encrypted on your device, saves logins as you sign in, offers to fill when you come back, and syncs between Chrome, Edge and iPhone.">
   <link rel="canonical" href="https://usafe.amigostudio.app/en/">
   <link rel="alternate" hreflang="vi" href="https://usafe.amigostudio.app/">
   <link rel="alternate" hreflang="en" href="https://usafe.amigostudio.app/en/">
@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/icon-128.png">
   <meta property="og:title" content="uSafe: passwords encrypted on your device">
-  <meta property="og:description" content="A password manager for Chrome and iPhone. The sync server only ever receives encrypted data.">
+  <meta property="og:description" content="A password manager for Chrome, Edge and iPhone. The sync server only ever receives encrypted data.">
   <meta property="og:image" content="https://usafe.amigostudio.app/icon-128.png">
   <link rel="preload" href="/fonts/bvp-800-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site.css">
@@ -33,7 +33,7 @@
       <div class="wrap">
         <div>
           <h1>Your passwords open only on your devices.</h1>
-          <p class="lede">uSafe keeps your passwords in a vault that is encrypted on your device and locked with a master password only you know. When it syncs between Chrome and iPhone, all that leaves your device is text nobody can read.</p>
+          <p class="lede">uSafe keeps your passwords in a vault that is encrypted on your device and locked with a master password only you know. When it syncs between your devices, all that leaves your device is text nobody can read.</p>
           <p class="status"><a class="pill" href="https://chromewebstore.google.com/detail/usafe/ilddgccaliefidakfanhimifkgaimmbh?hl=en">Add to Chrome</a> iPhone app awaiting App Store review.</p>
         </div>
 
@@ -59,23 +59,23 @@
     <section class="band" aria-labelledby="what">
       <div class="wrap">
         <h2 id="what">What uSafe does for you</h2>
-        <p>You don't need an account to start. Install the extension, set a master password, then add your first password.</p>
+        <p>Install the extension, then choose: use it on this device only, no account needed; or create an account with your email to sync across devices. Bring your old passwords in from another manager's CSV file.</p>
         <dl class="features">
           <div>
-            <dt>Fills when you click</dt>
-            <dd>Open uSafe on a login page and click Fill. uSafe fills only when the domain matches the saved entry, so look-alike sites can't get your password.</dd>
+            <dt>Saves and fills for you</dt>
+            <dd>Sign in to a new site and uSafe offers to save it. Next time, click the login field to fill. uSafe fills only when the domain matches the saved entry, so look-alike sites can't get your password.</dd>
           </div>
           <div>
             <dt>Generates strong passwords</dt>
             <dd>Choose the length and character sets, and skip characters that are easy to confuse, like l, 1 and O, 0.</dd>
           </div>
           <div>
-            <dt>Locks itself</dt>
-            <dd>The vault locks after 15 minutes of inactivity (you can change this) and as soon as your computer's screen locks.</dd>
+            <dt>As convenient as you like</dt>
+            <dd>By default, unlock once and keep using it on that computer. Want it stricter? Lock when the browser closes, or after a few idle minutes.</dd>
           </div>
           <div>
-            <dt>Syncs through your own server</dt>
-            <dd>Share your vault between Chrome and iPhone. You run the server, free on Cloudflare, and it only ever holds encrypted data.</dd>
+            <dt>Syncs with an account</dt>
+            <dd>Sign in with the same email on Chrome, Edge and iPhone, or scan a QR code to add your iPhone. The server only holds encrypted data, and you can still run your own.</dd>
           </div>
           <div>
             <dt>Backs up to a file</dt>
@@ -122,7 +122,7 @@
           </section>
           <section>
             <h3>Sync server</h3>
-            <p>Run it yourself on Cloudflare Workers' free plan, or on your own machine with Node.js or Docker.</p>
+            <p>Use the uSafe server: just create an account. Or run your own on Cloudflare Workers, Node.js or Docker.</p>
             <span class="state">Ready</span>
           </section>
         </div>
