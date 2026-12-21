@@ -204,7 +204,7 @@ function itemRow(e: Entry, withFill: boolean) {
       : k === "wifi" ? e.item.wifi?.ssid ?? "" : typeLabel(k);
   const btn = (title: string, label: string, run: () => void, cls = "icon") =>
     h("button", { class: cls, title, onclick: (ev: Event) => { ev.stopPropagation(); run(); } }, label);
-  // Mục của trang đang mở: bấm vào cả dòng là điền (như LastPass), nút ✎ để xem/sửa.
+  // Mục của trang đang mở: bấm vào cả dòng là điền, nút ✎ để xem/sửa.
   const fillRow = withFill && k === "login";
   return h("div", { class: fillRow ? "item fill-row" : "item", title: fillRow ? t().fill : "", onclick: () => fillRow ? void fill(e) : showEdit(e) },
     h("span", { class: "kind", "aria-hidden": "true" }, typeIcon[k]),

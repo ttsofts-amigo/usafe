@@ -102,7 +102,7 @@ const vi = {
   autoLockMinutes: "Khoá sau bao nhiêu phút không dùng",
   autoLockNote: "Kho cũng tự khoá khi bạn khoá màn hình máy tính hoặc tắt Chrome.",
   lockModeLabel: "Khi nào khoá kho",
-  lockModes: { never: "Không bao giờ tự khoá (giống LastPass)", restart: "Khi tắt Chrome", timeout: "Sau một khoảng thời gian không dùng" } as Record<"never" | "restart" | "timeout", string>,
+  lockModes: { never: "Không bao giờ tự khoá", restart: "Khi tắt Chrome", timeout: "Sau một khoảng thời gian không dùng" } as Record<"never" | "restart" | "timeout", string>,
   lockModeNotes: {
     never: "Mở khoá một lần là dùng luôn, kể cả sau khi tắt Chrome hay khởi động lại máy. Khoá kho được cất trên máy này, nên ai dùng được tài khoản máy tính của bạn cũng mở được kho. Bấm 🔒 trong uSafe để khoá bằng tay.",
     restart: "Kho giữ mở đến khi bạn tắt Chrome. Mở lại Chrome thì nhập master password một lần. Khoá kho không bao giờ nằm trên ổ đĩa.",
@@ -389,7 +389,7 @@ const en: Messages = {
   autoLockMinutes: "Lock after this many minutes of inactivity",
   autoLockNote: "The vault also locks when you lock your computer or close Chrome.",
   lockModeLabel: "When to lock the vault",
-  lockModes: { never: "Never lock automatically (like LastPass)", restart: "When Chrome closes", timeout: "After a period of inactivity" },
+  lockModes: { never: "Never lock automatically", restart: "When Chrome closes", timeout: "After a period of inactivity" },
   lockModeNotes: {
     never: "Unlock once and keep using it, even after closing Chrome or restarting the computer. The vault key is kept on this computer, so anyone who can use your computer account can open the vault. Click 🔒 in uSafe to lock it manually.",
     restart: "The vault stays open until you close Chrome. After reopening Chrome, enter your master password once. The vault key is never written to disk.",

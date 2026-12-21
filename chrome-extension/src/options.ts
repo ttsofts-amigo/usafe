@@ -27,7 +27,7 @@ async function start() {
   const minutesField = field(t().autoLockMinutes, minutes);
   const note = h("p", { class: "muted" });
   const refresh = () => {
-    minutesField.hidden = (mode as HTMLSelectElement).value !== "timeout";
+    minutesField.style.display = (mode as HTMLSelectElement).value === "timeout" ? "" : "none";
     note.textContent = t().lockModeNotes[(mode as HTMLSelectElement).value as LockMode];
   };
   mode.addEventListener("change", refresh);

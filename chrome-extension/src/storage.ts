@@ -2,7 +2,7 @@
 // - chrome.storage.local: file vault đã mã hoá và cài đặt (nằm trên ổ đĩa).
 // - chrome.storage.session: khoá vault khi đang mở khoá. Chỉ nằm trong bộ nhớ,
 //   mất khi tắt Chrome, và content script của trang web không đọc được.
-// - Chế độ "Không bao giờ tự khoá" (mặc định, giống LastPass): khoá vault được cất thêm vào
+// - Chế độ "Không bao giờ tự khoá" (mặc định): khoá vault được cất thêm vào
 //   chrome.storage.local (trên ổ đĩa máy này) để mở Chrome lại không phải nhập master password.
 //   Bấm khoá bằng tay hoặc đổi sang chế độ khác thì khoá trên ổ đĩa bị xoá.
 import { fromBase64, toBase64 } from "./core/crypto";
