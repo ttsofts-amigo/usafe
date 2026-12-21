@@ -294,6 +294,32 @@ final class AppModel {
         }
     }
 
+    /// Màn hình đầu, "Tạo tài khoản": tạo kho, tạo tài khoản trên máy chủ mặc định và bật đồng bộ trong một bước.
+    /// Kho chỉ được lưu khi tạo tài khoản thành công, để lỗi thì người dùng làm lại từ đầu.
+    func createWithAccount(email: String, password: String) async -> Bool {
+        let ok = await run {
+            let (newFile, newKey) = try await Task.detached { try Vault.create(masterPassword: password) }.value
+            let api = SyncAPI(server: try SyncAPI.normalize(SyncDefaults.server))
+            let st: SyncState
+            do {
+                st = try await Sync.createAccount(api: api, file: newFile, password: password, account: email,
+                                                  device: self.device("iPhone"), signupCode: nil)
+            } catch SyncError.accountTaken {
+                throw SyncError.message(String(localized: "Email này đã có tài khoản uSafe. Nếu là của bạn, chọn \"Đã có tài khoản\"."))
+            }
+            try await self.store.transact { f, s in
+                f = newFile
+                s = st
+            }
+            BiometricKeyStore.remove()
+            self.file = newFile
+            self.syncState = st
+            self.open(with: newKey, entries: [])
+        }
+        if ok { await syncNow(showErrors: true) }
+        return ok
+    }
+
     /// Mở liên kết kết nối (quét mã QR hiện trong uSafe trên Chrome).
     func handle(url: URL) {
         guard let link = SyncDefaults.parseConnectLink(url) else { return }
