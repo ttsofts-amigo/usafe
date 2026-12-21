@@ -278,16 +278,23 @@ function showList() {
     const forTab = tab ? entries.filter((e) => itemType(e.item) === "login" && urlMatches(tab!.url, e.item.urls)) : [];
     const shown = entries.filter((e) => matches(e, query));
     const nodes: Node[] = [];
-    if (tab && !query) {
-      nodes.push(h("h2", {}, t().forSite(tab.host)));
-      nodes.push(forTab.length
-        ? h("div", { class: "list" }, ...forTab.map((e) => itemRow(e, true)))
-        : h("p", { class: "muted" }, t().noneForSite));
-      nodes.push(h("h2", {}, t().all(entries.length)));
+    if (!query) {
+      // Chưa gõ gì: chỉ hiện mục của trang đang mở; cả kho chỉ hiện khi bắt đầu tìm.
+      if (!entries.length) nodes.push(h("p", { class: "muted" }, t().emptyVault));
+      else {
+        if (tab) {
+          nodes.push(h("h2", {}, t().forSite(tab.host)));
+          nodes.push(forTab.length
+            ? h("div", { class: "list" }, ...forTab.map((e) => itemRow(e, true)))
+            : h("p", { class: "muted" }, t().noneForSite));
+        }
+        nodes.push(h("p", { class: "muted center" }, t().typeToSearch(entries.length)));
+      }
+    } else {
+      nodes.push(shown.length
+        ? h("div", { class: "list" }, ...shown.map((e) => itemRow(e, false)))
+        : h("p", { class: "muted" }, t().notFound));
     }
-    nodes.push(shown.length
-      ? h("div", { class: "list" }, ...shown.map((e) => itemRow(e, false)))
-      : h("p", { class: "muted" }, entries.length ? t().notFound : t().emptyVault));
     body.replaceChildren(...nodes);
   };
   search.addEventListener("input", () => { query = search.value.trim(); draw(); });

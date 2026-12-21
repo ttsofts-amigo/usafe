@@ -129,12 +129,12 @@ describe("popup", () => {
     await until(() => document.querySelector(".error")?.textContent === "Sai master password.");
     inputs()[0].value = "một câu dài dễ nhớ";
     submit();
-    await until(() => document.body.textContent?.includes("Tất cả (1)"));
+    await until(() => document.body.textContent?.includes("tìm trong 1 mục"));
 
     // 5. Tắt Chrome rồi mở lại (bộ nhớ phiên mất): vẫn mở, không phải nhập master password.
     for (const k of Object.keys(fake.session)) delete fake.session[k];
     await openPopup(fake);
-    await until(() => document.body.textContent?.includes("Tất cả (1)"));
+    await until(() => document.body.textContent?.includes("tìm trong 1 mục"));
   }, 30000);
 
   it("mục của trang khác không có nút Điền và không điền được", async () => {
@@ -193,6 +193,12 @@ describe("popup", () => {
     exp.value = "01/29";
     cvv.value = "123";
     submit();
+    // Chưa gõ tìm kiếm thì không liệt kê cả kho.
+    await until(() => document.body.textContent?.includes("tìm trong 1 mục"));
+    expect(document.body.textContent).not.toContain("•••• 1111");
+    const search = document.querySelector<HTMLInputElement>("input[type=search]")!;
+    search.value = "visa";
+    search.dispatchEvent(new Event("input"));
     await until(() => document.body.textContent?.includes("•••• 1111"));
     (document.querySelector('button[title="Điền thẻ"]') as HTMLButtonElement).click();
     await until(() => fake.scriptCalls.length);
@@ -209,6 +215,10 @@ describe("popup", () => {
     ntitle.value = "Mã két sắt";
     content.value = "1234";
     submit();
+    await until(() => document.querySelector("input[type=search]"));
+    const search2 = document.querySelector<HTMLInputElement>("input[type=search]")!;
+    search2.value = "két";
+    search2.dispatchEvent(new Event("input"));
     await until(() => document.body.textContent?.includes("Mã két sắt"));
     expect(JSON.stringify(fake.local.vault)).not.toContain("1234");
   }, 30000);
@@ -237,7 +247,7 @@ describe("popup", () => {
     const pass = inputs().find((i) => i.type === "password")!;
     pass.value = "moi";
     submit();
-    await until(() => document.body.textContent?.includes("Tất cả (1)"));
+    await until(() => document.body.textContent?.includes("tìm trong 1 mục"));
     const [e] = await vault.decryptAll(vaultKey, (await storage.loadVault())!);
     expect(e.item.password).toBe("moi");
     expect(e.item.history?.map((h) => h.password)).toEqual(["cu"]);
