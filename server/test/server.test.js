@@ -12,7 +12,12 @@ const ITEM = (n) => b64(80, n);
 
 function setup(opts = {}) {
   let t = Date.parse("2026-12-12T00:00:00Z");
-  const db = sqliteDb(":memory:");
+  const raw = sqliteDb(":memory:");
+  // Giống D1: mỗi câu lệnh tối đa 100 tham số.
+  const db = { batch: (stmts) => {
+    for (const st of stmts) if ((st.params?.length ?? 0) > 100) throw new Error("too many SQL variables");
+    return raw.batch(stmts);
+  } };
   const handle = createApp(async () => db, { now: () => t, ...opts });
   const call = async (method, path, body, token, ip = "1.2.3.4", headers = {}) => {
     const res = await handle(new Request(`http://x${path}`, {
@@ -225,4 +230,18 @@ test("máy chủ một chủ báo kiểu đăng ký", async () => {
   const { call } = setup();
   assert.equal((await call("GET", "/v1/health")).body.signup, "owner");
   assert.equal((await setup({ signupCode: "x" }).call("GET", "/v1/health")).body.signup, "code");
+});
+
+test("đẩy một lần nhiều mục (vượt giới hạn 100 tham số của D1) và xung đột hàng loạt", async () => {
+  const { call, token } = await registered({ maxAccountBytes: 20_000_000 });
+  const ids = Array.from({ length: 300 }, (_, i) => `id-${String(i).padStart(4, "0")}`);
+  const first = await call("POST", "/v1/push", { changes: ids.map((id) => ({ id, baseRev: 0, data: ITEM(1) })) }, token);
+  assert.equal(first.status, 200, JSON.stringify(first.body));
+  assert.ok(first.body.results.every((r) => r.ok));
+  // Gửi lại với baseRev cũ: cả 300 mục bị từ chối và máy chủ trả bản hiện tại của từng mục.
+  const again = await call("POST", "/v1/push", { changes: ids.map((id) => ({ id, baseRev: 0, data: ITEM(2) })) }, token);
+  assert.equal(again.status, 200, JSON.stringify(again.body));
+  assert.ok(again.body.results.every((r) => !r.ok && r.current?.data === ITEM(1)));
+  const pulled = await call("GET", "/v1/sync?since=0", null, token);
+  assert.equal(pulled.status, 200, JSON.stringify(pulled.body));
 });

@@ -37,6 +37,9 @@ const KDF_LIMITS = { minMemoryKiB: 19456, maxMemoryKiB: 262144, minIterations: 2
 const MAX_BODY = 2_000_000; // byte
 const MAX_ITEM_DATA = 65_536; // ký tự base64 cho một mục
 const MAX_CHANGES = 500; // số thay đổi mỗi lần gửi
+// D1 cho phép tối đa 100 tham số mỗi câu lệnh: câu "IN (?, ?, …)" phải chia thành nhiều phần.
+const IN_CHUNK = 90;
+const chunks = (arr, n = IN_CHUNK) => Array.from({ length: Math.ceil(arr.length / n) }, (_, i) => arr.slice(i * n, i * n + n));
 const MAX_ITEMS = 20_000; // số mục mỗi tài khoản (kể cả mục đã xoá)
 const PAGE = 1000; // số mục trả về mỗi lần tải
 const SESSION_DAYS = 90; // phiên đăng nhập hết hạn nếu 90 ngày không dùng
@@ -326,12 +329,15 @@ export function createApp(getDb, opts = {}) {
       const { n } = await one(d, `SELECT COUNT(*) AS n FROM items WHERE account = ?`, [s.account]);
       if (n + clean.length > MAX_ITEMS) throw new HttpError(413, "Kho đã đạt số mục tối đa.", "The vault has reached the maximum number of entries.");
       if (opts.maxAccountBytes) {
-        const placeholders = clean.map(() => "?").join(",");
-        const [all, replaced] = await d.batch([
+        const [all, ...replaced] = await d.batch([
           { sql: `SELECT COALESCE(SUM(LENGTH(data)), 0) AS b FROM items WHERE account = ?`, params: [s.account] },
-          { sql: `SELECT COALESCE(SUM(LENGTH(data)), 0) AS b FROM items WHERE account = ? AND id IN (${placeholders})`, params: [s.account, ...clean.map((c) => c.id)] },
+          ...chunks(clean.map((c) => c.id)).map((ids) => ({
+            sql: `SELECT COALESCE(SUM(LENGTH(data)), 0) AS b FROM items WHERE account = ? AND id IN (${ids.map(() => "?").join(",")})`,
+            params: [s.account, ...ids],
+          })),
         ]);
-        const after = all.rows[0].b - replaced.rows[0].b + clean.reduce((sum, c) => sum + (c.data?.length ?? 0), 0);
+        const old = replaced.reduce((sum, r) => sum + r.rows[0].b, 0);
+        const after = all.rows[0].b - old + clean.reduce((sum, c) => sum + (c.data?.length ?? 0), 0);
         if (after > opts.maxAccountBytes) throw new HttpError(413, "Kho đã đạt dung lượng tối đa trên máy chủ này.", "The vault has reached the storage limit on this server.");
       }
 
@@ -352,10 +358,11 @@ export function createApp(getDb, opts = {}) {
       const rejected = clean.filter((_, i) => out[i + 1].changes === 0);
       const current = new Map();
       if (rejected.length) {
-        const placeholders = rejected.map(() => "?").join(",");
-        const [r] = await d.batch([{ sql: `SELECT id, data, deleted, rev FROM items WHERE account = ? AND id IN (${placeholders})`,
-          params: [s.account, ...rejected.map((c) => c.id)] }]);
-        for (const row of r.rows) current.set(row.id, { data: row.deleted ? null : row.data, deleted: !!row.deleted, rev: row.rev });
+        const found = await d.batch(chunks(rejected.map((c) => c.id)).map((ids) => ({
+          sql: `SELECT id, data, deleted, rev FROM items WHERE account = ? AND id IN (${ids.map(() => "?").join(",")})`,
+          params: [s.account, ...ids],
+        })));
+        for (const row of found.flatMap((r) => r.rows)) current.set(row.id, { data: row.deleted ? null : row.data, deleted: !!row.deleted, rev: row.rev });
       }
       return {
         seq,
