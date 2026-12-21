@@ -238,11 +238,19 @@ function healthSection(entries: Entry[]) {
       pwnedBtn.textContent = t().pwnedRun;
     }
   });
+  // Danh sách có thể rất dài: mặc định chỉ hiện tóm tắt, bấm nút mới mở chi tiết (dựng lúc mở).
+  const details = h("div", { hidden: true });
+  const toggle = h("button", { type: "button" }, t().healthShow(flagged.length));
+  toggle.addEventListener("click", () => {
+    if (!details.childElementCount) details.append(h("ul", { class: "health-list" }, ...flagged.map(row)), h("p", { class: "muted" }, t().healthFix));
+    details.hidden = !details.hidden;
+    toggle.textContent = details.hidden ? t().healthShow(flagged.length) : t().healthHide;
+  });
   return h("div", { class: "section" },
     h("h2", {}, t().healthTitle),
     h("p", {}, flagged.length ? t().healthSummary(r.weak.length, reusedCount, r.old.length, r.total) : t().healthAllGood),
-    flagged.length ? h("ul", { class: "health-list" }, ...flagged.map(row)) : null,
-    flagged.length ? h("p", { class: "muted" }, t().healthFix) : null,
+    flagged.length ? h("div", { class: "actions" }, toggle) : null,
+    details,
     h("h2", {}, t().pwnedTitle),
     h("p", { class: "muted" }, t().pwnedExplain),
     h("div", { class: "actions" }, pwnedBtn),
