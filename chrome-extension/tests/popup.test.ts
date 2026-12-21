@@ -31,6 +31,13 @@ async function openPopup(fake: ReturnType<typeof makeFakeChrome>) {
   await tick();
 }
 
+// Màn hình đầu mặc định là tạo tài khoản; chuyển sang "chỉ dùng trên máy này".
+async function chooseLocalOnly() {
+  await until(() => byText("h1", "Tạo tài khoản uSafe"));
+  byText("button", "Chỉ dùng trên máy này, không tạo tài khoản")!.click();
+  await until(() => byText("h1", "Tạo kho mật khẩu"));
+}
+
 describe("popup", () => {
   beforeEach(() => {
     Object.assign(navigator, { clipboard: { writeText: vi.fn(async () => {}) } });
@@ -40,8 +47,10 @@ describe("popup", () => {
   it("Chrome dùng tiếng Anh thì giao diện bằng tiếng Anh", async () => {
     const fake = makeFakeChrome("https://accounts.example.com/login", "en-US");
     await openPopup(fake);
-    await until(() => byText("h1", "Create your vault"));
+    await until(() => byText("h1", "Create your uSafe account"));
     expect(document.documentElement.lang).toBe("en");
+    byText("button", "Use on this device only, without an account")!.click();
+    await until(() => byText("h1", "Create your vault"));
     const [pw, pw2, ack] = inputs();
     pw.value = pw2.value = "a long sentence I remember";
     submit();
@@ -62,7 +71,7 @@ describe("popup", () => {
 
   it("Chrome dùng ngôn ngữ khác (không phải tiếng Việt) thì dùng tiếng Anh", async () => {
     await openPopup(makeFakeChrome("https://accounts.example.com/login", "fr"));
-    await until(() => byText("h1", "Create your vault"));
+    await until(() => byText("h1", "Create your uSafe account"));
   });
 
   it("tạo kho, thêm mục, điền vào đúng trang, khoá và mở lại", async () => {
@@ -70,7 +79,7 @@ describe("popup", () => {
 
     // 1. Lần đầu: màn hình tạo kho
     await openPopup(fake);
-    await until(() => byText("h1", "Tạo kho mật khẩu"));
+    await chooseLocalOnly();
     const [pw, pw2, ack] = inputs();
     pw.value = "ngắn";
     pw2.value = "ngắn";
@@ -131,7 +140,7 @@ describe("popup", () => {
   it("mục của trang khác không có nút Điền và không điền được", async () => {
     const fake = makeFakeChrome("https://github.com.evil.io/login");
     await openPopup(fake);
-    await until(() => byText("h1", "Tạo kho mật khẩu"));
+    await chooseLocalOnly();
     const [pw, pw2, ack] = inputs();
     pw.value = pw2.value = "một câu dài dễ nhớ";
     ack.checked = true;
@@ -150,7 +159,7 @@ describe("popup", () => {
   it("tự khoá khi đã quá thời gian", async () => {
     const fake = makeFakeChrome("https://example.com/");
     await openPopup(fake);
-    await until(() => byText("h1", "Tạo kho mật khẩu"));
+    await chooseLocalOnly();
     const [pw, pw2, ack] = inputs();
     pw.value = pw2.value = "một câu dài dễ nhớ";
     ack.checked = true;
@@ -165,7 +174,7 @@ describe("popup", () => {
   it("thêm thẻ thanh toán và ghi chú bảo mật; thẻ có nút điền và chép số", async () => {
     const fake = makeFakeChrome("https://shop.example.com/checkout");
     await openPopup(fake);
-    await until(() => byText("h1", "Tạo kho mật khẩu"));
+    await chooseLocalOnly();
     const [pw, pw2, ack] = inputs();
     pw.value = pw2.value = "một câu dài dễ nhớ";
     ack.checked = true;

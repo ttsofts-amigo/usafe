@@ -30,6 +30,13 @@ const vi = {
 
   // Popup: tạo kho
   setupTitle: "Tạo kho mật khẩu",
+  setupAccountTitle: "Tạo tài khoản uSafe",
+  setupAccountIntro: (n: number) => `Một tài khoản để dùng cùng kho trên Chrome, Edge và iPhone. Kho được mã hoá trên máy bằng master password; máy chủ không đọc được và không khôi phục được mật khẩu này. Nên dài ít nhất ${n} ký tự, ví dụ một câu ngắn bạn nhớ được.`,
+  createAccountBtn: "Tạo tài khoản",
+  needEmail: "Nhập email hợp lệ.",
+  emailTaken: "Email này đã có tài khoản uSafe. Nếu là của bạn, chọn \"Đã có tài khoản uSafe? Đăng nhập\".",
+  localOnlyInstead: "Chỉ dùng trên máy này, không tạo tài khoản",
+  useAccountInstead: "Tạo tài khoản để đồng bộ giữa các thiết bị",
   setupIntro: (n: number) => `Master password dùng để mở khoá mọi thứ. Nên dài ít nhất ${n} ký tự, ví dụ một câu ngắn bạn nhớ được.`,
   setupAck: "Tôi hiểu: quên master password thì không ai lấy lại được dữ liệu.",
   setupNeedAck: "Bạn cần đánh dấu ô xác nhận ở trên.",
@@ -327,6 +334,13 @@ const en: Messages = {
   minLength: (n) => `The master password needs at least ${n} characters.`,
 
   setupTitle: "Create your vault",
+  setupAccountTitle: "Create your uSafe account",
+  setupAccountIntro: (n) => `One account for the same vault in Chrome, Edge and on iPhone. Your vault is encrypted on your device with your master password; the server can't read it and can't recover this password. Use at least ${n} characters, for example a short sentence you can remember.`,
+  createAccountBtn: "Create account",
+  needEmail: "Enter a valid email.",
+  emailTaken: "This email already has a uSafe account. If it's yours, choose \"Already have a uSafe account? Sign in\".",
+  localOnlyInstead: "Use on this device only, without an account",
+  useAccountInstead: "Create an account to sync across devices",
   setupIntro: (n) => `The master password unlocks everything. Use at least ${n} characters, for example a short sentence you can remember.`,
   setupAck: "I understand: if I forget the master password, nobody can recover my data.",
   setupNeedAck: "Please tick the confirmation box above.",

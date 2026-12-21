@@ -133,4 +133,50 @@ describe("cài đặt đồng bộ", () => {
     const key4 = Uint8Array.from(atob(String(four.session.vaultKey)), (c) => c.charCodeAt(0));
     expect((await decryptAll(key4, four.local.vault as any)).map((e) => e.item.password).sort()).toEqual(["bí mật", "pw-3", "pw-4"]);
   }, 60000);
+
+  it("màn hình đầu của popup: một bước tạo kho, tạo tài khoản và bật đồng bộ", async () => {
+    const db = memoryDb();
+    const app = createApp(async () => db, { openSignup: true });
+    (globalThis as any).fetch = (url: string, init: RequestInit) => app(new Request(url, init), "10.0.0.1");
+    const until = async (fn: () => unknown) => {
+      for (let i = 0; i < 1000 && !fn(); i++) await new Promise((r) => setTimeout(r, 20));
+      if (!fn()) throw new Error("hết giờ chờ: " + document.body.textContent);
+    };
+    const open = async (fake: ReturnType<typeof makeFakeChrome>) => {
+      (globalThis as any).chrome = fake.chrome;
+      document.body.innerHTML = `<main id="app"></main>`;
+      vi.resetModules();
+      await import("../src/popup");
+    };
+    const fill = (email: string) => {
+      const [mail, pw, pw2, ack] = [...document.querySelectorAll<HTMLInputElement>("input")];
+      mail.value = email;
+      pw.value = pw2.value = PW;
+      ack.checked = true;
+      document.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true }));
+    };
+
+    const one = makeFakeChrome("https://example.com/");
+    await open(one);
+    await until(() => document.querySelector("h1")?.textContent === "Tạo tài khoản uSafe");
+    fill("khong-phai-email");
+    await until(() => document.querySelector(".error")?.textContent === "Nhập email hợp lệ.");
+    fill("andy@example.com");
+    await until(() => document.body.textContent?.includes("Kho đang trống"));
+    const state: any = one.local.sync;
+    expect(state.config.account).toBe("andy@example.com");
+    expect(one.local.vault).toBeTruthy();
+
+    // Máy khác dùng lại email đó để tạo mới (mật khẩu khác) thì báo đã có tài khoản, không để lại kho dở.
+    const two = makeFakeChrome("https://example.com/");
+    await open(two);
+    await until(() => document.querySelector("h1")?.textContent === "Tạo tài khoản uSafe");
+    const [mail, pw, pw2, ack] = [...document.querySelectorAll<HTMLInputElement>("input")];
+    mail.value = "andy@example.com";
+    pw.value = pw2.value = "một mật khẩu hoàn toàn khác";
+    ack.checked = true;
+    document.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true }));
+    await until(() => document.querySelector(".error")?.textContent?.includes("đã có tài khoản"));
+    expect(two.local.vault).toBeUndefined();
+  }, 60000);
 });

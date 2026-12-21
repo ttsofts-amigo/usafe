@@ -8,7 +8,8 @@ import { parseTotp, totpCode, totpRemaining } from "./core/totp";
 import { hostOf, urlMatches } from "./core/match";
 import { DEFAULT_GENERATOR, generatePassword, GeneratorOptions } from "./core/generator";
 import { fillCard, fillCredentials, FillResult } from "./fill";
-import { getKey, loadSyncState, loadVault, lock, rememberKey, saveVault, updateVault } from "./storage";
+import { getKey, loadSyncState, loadVault, lock, rememberKey, removeVault, saveVault, updateVault } from "./storage";
+import { SyncError } from "./core/sync";
 import type { SyncReply } from "./syncRunner";
 import { errorText, field, h, render, toast } from "./ui";
 import { accountForm, enableSync } from "./syncConnect";
@@ -92,15 +93,18 @@ function requestSync() {
 }
 
 // ---------- Tạo vault ----------
-function showSetup() {
-  const pw = h("input", { type: "password", autocomplete: "new-password", autofocus: true });
+// Mặc định: tạo tài khoản uSafe (kho + đồng bộ) trong một bước. Có thể chọn chỉ dùng trên máy này.
+function showSetup(localOnly = false) {
+  const email = h("input", { type: "email", autocomplete: "username", placeholder: t().emailExample, autofocus: !localOnly });
+  const pw = h("input", { type: "password", autocomplete: "new-password", autofocus: localOnly });
   const pw2 = h("input", { type: "password", autocomplete: "new-password" });
   const ack = h("input", { type: "checkbox" });
   const err = h("p", { class: "error" });
-  const btn = h("button", { class: "primary", type: "submit" }, t().createVault);
+  const btn = h("button", { class: "primary", type: "submit" }, localOnly ? t().createVault : t().createAccountBtn);
   const form = h("form", { class: "section" },
-    h("h1", {}, t().setupTitle),
-    h("p", { class: "muted" }, t().setupIntro(MIN_MASTER)),
+    h("h1", {}, localOnly ? t().setupTitle : t().setupAccountTitle),
+    h("p", { class: "muted" }, localOnly ? t().setupIntro(MIN_MASTER) : t().setupAccountIntro(MIN_MASTER)),
+    localOnly ? null : field(t().accountName, email),
     field(t().masterPassword, pw),
     field(t().repeat, pw2),
     h("label", { class: "row" }, ack, h("span", {}, t().setupAck)),
@@ -109,10 +113,14 @@ function showSetup() {
       h("button", { type: "button", onclick: () => chrome.runtime.openOptionsPage() }, t().importFromFile),
       h("span", { class: "spacer" }), btn),
     h("p", { class: "center" }, h("button", { type: "button", class: "link", onclick: showSignIn }, t().signInExisting)),
+    h("p", { class: "center" }, h("button", { type: "button", class: "link", onclick: () => showSetup(!localOnly) },
+      localOnly ? t().useAccountInstead : t().localOnlyInstead)),
   );
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     err.textContent = "";
+    const mail = email.value.trim();
+    if (!localOnly && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return void (err.textContent = t().needEmail);
     if ([...pw.value].length < MIN_MASTER) return void (err.textContent = t().minLength(MIN_MASTER));
     if (pw.value !== pw2.value) return void (err.textContent = t().mismatch);
     if (!ack.checked) return void (err.textContent = t().setupNeedAck);
@@ -121,9 +129,22 @@ function showSetup() {
     const created = await createVault(pw.value);
     await saveVault(created.file);
     await rememberKey(created.vaultKey);
-    file = created.file;
-    key = created.vaultKey;
-    await afterUnlock();
+    if (!localOnly) {
+      try {
+        await enableSync({ account: mail, password: pw.value, confirmMerge: () => true });
+      } catch (ex) {
+        // Không tạo được tài khoản: bỏ kho vừa tạo để làm lại từ đầu.
+        await removeVault();
+        err.textContent = ex instanceof SyncError && ex.status === 401 ? t().emailTaken : errorText(ex);
+        btn.disabled = false;
+        btn.textContent = t().createAccountBtn;
+        return;
+      }
+    }
+    file = await loadVault();
+    key = await getKey();
+    await afterUnlock(false);
+    if (!localOnly) toast(t().accountCreated);
   });
   render(app, form);
 }
@@ -138,7 +159,7 @@ function showSignIn() {
     ...form.nodes,
     err,
     h("div", { class: "actions" },
-      h("button", { type: "button", onclick: showSetup }, t().cancel),
+      h("button", { type: "button", onclick: () => showSetup() }, t().cancel),
       h("span", { class: "spacer" }), btn));
   el.addEventListener("submit", async (e) => {
     e.preventDefault();
