@@ -83,3 +83,12 @@ details.advanced summary { cursor: pointer; color: var(--muted); font-size: 13px
 img.qr { display: block; width: 200px; height: 200px; image-rendering: pixelated; margin: 8px 0; background: #fff; padding: 6px; border-radius: 8px; }
 ol.steps { padding-left: 20px; margin: 6px 0; }
 .center { text-align: center; }
+
+/* Màn hình chào: ba lựa chọn */
+.choices { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 4px; }
+button.choice { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; padding: 12px; border-radius: 10px; }
+button.choice:hover { border-color: var(--accent, #2f6fe0); }
+.choice-icon { font-size: 20px; line-height: 1.2; }
+.choice-text { display: flex; flex-direction: column; gap: 2px; }
+.choice-text strong { font-size: 14px; }
+button.choice .choice-text span.muted { font-size: 12px; font-weight: normal; line-height: 1.35; }

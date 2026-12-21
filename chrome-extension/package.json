@@ -1,6 +1,6 @@
 {
   "name": "usafe-extension",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Extension Chrome quản lý mật khẩu cá nhân",
   "scripts": {
     "build": "node build.mjs",

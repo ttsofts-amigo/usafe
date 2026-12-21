@@ -158,6 +158,8 @@ describe("cài đặt đồng bộ", () => {
 
     const one = makeFakeChrome("https://example.com/");
     await open(one);
+    await until(() => document.querySelectorAll("button.choice").length === 3);
+    document.querySelectorAll<HTMLButtonElement>("button.choice")[1].click();
     await until(() => document.querySelector("h1")?.textContent === "Tạo tài khoản uSafe");
     fill("khong-phai-email");
     await until(() => document.querySelector(".error")?.textContent === "Nhập email hợp lệ.");
@@ -170,6 +172,8 @@ describe("cài đặt đồng bộ", () => {
     // Máy khác dùng lại email đó để tạo mới (mật khẩu khác) thì báo đã có tài khoản, không để lại kho dở.
     const two = makeFakeChrome("https://example.com/");
     await open(two);
+    await until(() => document.querySelectorAll("button.choice").length === 3);
+    document.querySelectorAll<HTMLButtonElement>("button.choice")[1].click();
     await until(() => document.querySelector("h1")?.textContent === "Tạo tài khoản uSafe");
     const [mail, pw, pw2, ack] = [...document.querySelectorAll<HTMLInputElement>("input")];
     mail.value = "andy@example.com";

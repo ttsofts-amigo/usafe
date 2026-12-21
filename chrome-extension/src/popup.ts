@@ -43,7 +43,7 @@ async function currentTab(): Promise<Tab | null> {
 async function start() {
   tab = await currentTab();
   file = await loadVault();
-  if (!file) return showSetup();
+  if (!file) return showWelcome();
   key = await getKey();
   if (!key) return showUnlock();
   await afterUnlock();
@@ -92,9 +92,25 @@ function requestSync() {
   });
 }
 
+// ---------- Màn hình chào: ba lựa chọn ----------
+function showWelcome() {
+  const choice = (icon: string, title: string, desc: string, onclick: () => void) =>
+    h("button", { type: "button", class: "choice", onclick },
+      h("span", { class: "choice-icon" }, icon),
+      h("span", { class: "choice-text" }, h("strong", {}, title), h("span", { class: "muted" }, desc)));
+  render(app, h("div", { class: "section" },
+    h("h1", {}, t().welcomeTitle),
+    h("p", { class: "muted" }, t().welcomeIntro),
+    h("div", { class: "choices" },
+      choice("💻", t().choiceLocal, t().choiceLocalDesc, () => showSetup(true)),
+      choice("☁️", t().choiceAccount, t().choiceAccountDesc, () => showSetup(false)),
+      choice("🔑", t().choiceSignIn, t().choiceSignInDesc, showSignIn)),
+    h("p", { class: "center" }, h("button", { type: "button", class: "link", onclick: () => chrome.runtime.openOptionsPage() }, t().importFromFile))));
+}
+
 // ---------- Tạo vault ----------
-// Mặc định: tạo tài khoản uSafe (kho + đồng bộ) trong một bước. Có thể chọn chỉ dùng trên máy này.
-function showSetup(localOnly = false) {
+// localOnly: chỉ tạo kho trên máy. Ngược lại: tạo kho, tạo tài khoản và bật đồng bộ trong một bước.
+function showSetup(localOnly: boolean) {
   const email = h("input", { type: "email", autocomplete: "username", placeholder: t().emailExample, autofocus: !localOnly });
   const pw = h("input", { type: "password", autocomplete: "new-password", autofocus: localOnly });
   const pw2 = h("input", { type: "password", autocomplete: "new-password" });
@@ -110,11 +126,8 @@ function showSetup(localOnly = false) {
     h("label", { class: "row" }, ack, h("span", {}, t().setupAck)),
     err,
     h("div", { class: "actions" },
-      h("button", { type: "button", onclick: () => chrome.runtime.openOptionsPage() }, t().importFromFile),
+      h("button", { type: "button", onclick: showWelcome }, t().back),
       h("span", { class: "spacer" }), btn),
-    h("p", { class: "center" }, h("button", { type: "button", class: "link", onclick: showSignIn }, t().signInExisting)),
-    h("p", { class: "center" }, h("button", { type: "button", class: "link", onclick: () => showSetup(!localOnly) },
-      localOnly ? t().useAccountInstead : t().localOnlyInstead)),
   );
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -159,7 +172,7 @@ function showSignIn() {
     ...form.nodes,
     err,
     h("div", { class: "actions" },
-      h("button", { type: "button", onclick: () => showSetup() }, t().cancel),
+      h("button", { type: "button", onclick: showWelcome }, t().back),
       h("span", { class: "spacer" }), btn));
   el.addEventListener("submit", async (e) => {
     e.preventDefault();

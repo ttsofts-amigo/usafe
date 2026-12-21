@@ -33,8 +33,8 @@ async function openPopup(fake: ReturnType<typeof makeFakeChrome>) {
 
 // Màn hình đầu mặc định là tạo tài khoản; chuyển sang "chỉ dùng trên máy này".
 async function chooseLocalOnly() {
-  await until(() => byText("h1", "Tạo tài khoản uSafe"));
-  byText("button", "Chỉ dùng trên máy này, không tạo tài khoản")!.click();
+  await until(() => byText("h1", "Chào mừng đến với uSafe"));
+  document.querySelectorAll<HTMLButtonElement>("button.choice")[0].click();
   await until(() => byText("h1", "Tạo kho mật khẩu"));
 }
 
@@ -47,9 +47,9 @@ describe("popup", () => {
   it("Chrome dùng tiếng Anh thì giao diện bằng tiếng Anh", async () => {
     const fake = makeFakeChrome("https://accounts.example.com/login", "en-US");
     await openPopup(fake);
-    await until(() => byText("h1", "Create your uSafe account"));
+    await until(() => byText("h1", "Welcome to uSafe"));
     expect(document.documentElement.lang).toBe("en");
-    byText("button", "Use on this device only, without an account")!.click();
+    document.querySelectorAll<HTMLButtonElement>("button.choice")[0].click();
     await until(() => byText("h1", "Create your vault"));
     const [pw, pw2, ack] = inputs();
     pw.value = pw2.value = "a long sentence I remember";
@@ -71,7 +71,7 @@ describe("popup", () => {
 
   it("Chrome dùng ngôn ngữ khác (không phải tiếng Việt) thì dùng tiếng Anh", async () => {
     await openPopup(makeFakeChrome("https://accounts.example.com/login", "fr"));
-    await until(() => byText("h1", "Create your uSafe account"));
+    await until(() => byText("h1", "Welcome to uSafe"));
   });
 
   it("tạo kho, thêm mục, điền vào đúng trang, khoá và mở lại", async () => {
